@@ -425,7 +425,7 @@ const sc=SCN.find(s=>s.id===id);const area=ZN.indexOf(VIEW[id]||sc.area),evZ=ZN.
   if(sc.custom)sc.evs.slice(1).forEach(e=>{const t=(EV+e.w-1)*WK,d=BE[e.id],txt=d.what(e.p),c={t,at:t,key:"ev2",shot:"pressure",card:true,title:"Week "+e.w+": "+(e.id==="market"?"Enter "+MKTS[e.p.m][0]:d.name),text:txt,say:"Week "+e.w+". "+txt};
     [S.today.ch,S.auto.ch,S.splitCh].forEach(L=>{L.push(Object.assign({},c));L.sort((x,y)=>x.t-y.t)})});
   addIntro(S);addFillers(S);addStaff(S);
-  P.S=S;P.counted=false;$("tScene").textContent=sc.title;["lobby","result","finale","assump"].forEach(x=>$(x).classList.remove("on"));
+  P.S=S;P.counted=false;$("tScene").textContent=sc.title;["lobby","result","finale"].forEach(x=>$(x).classList.remove("on"));
   buildTimeline();start();titleCard(GROUP[id].k+" · what if",sc.title,3.2);P.slowUntil=performance.now()+2600;if(cb)cb()}
 function staffTot(){let n=0,t=0,e=0,p=0;Object.values(STAFF.staff).forEach(o=>{n+=o.N+o.prod;t+=o.tech+o.prod;e+=o.N;p+=o.prod});return{n,t,e,p,f:t-n}}
 function addStaff(S){const fT=freeT("auto",S);if(!isFinite(fT)||fT>=S.W1*WK-60)return;const id=S.sc.id,T=staffTot();
@@ -446,9 +446,9 @@ function buildSplitChapters(S){const hire=S.sc.id==="hire";const ch=S.auto.ch.ma
     else if(c.key==="event")c.say=S.sc.what.replace(/GC3/g,"G C 3")+(A.evN?` That's ${A.evN} new pieces of work, shown in blue.`:"")+(hire?" On the left, the two hires join. On the right, automation switches on.":" On the left, the team handles it the way it does today. On the right, the factory switches on.")+" Watch where the folders pile up.";
     else if(c.key==="pressure"||c.key==="absorb"||c.key==="peak")c.say=`Day ${dayOf(m)}. ${L}: ${nw(wv(T,z,m))} in ${zn}, and each one takes about ${lv(T,z,m)} days. On the right, ${rr(nw(wv(A,z,m)))}, and a request takes about ${lv(A,z,m)} days.`+(c.key==="peak"?" This is where today's set-up hurts most.":"");
     else if(c.key==="knock"){const kz=+c.shot.split(":")[1];c.say=`Next door, ${ZNAME[kz].replace("GC3 / gOnline","G C 3")} feels it too. Today its queue reaches ${wv(T,kz,m)}. ${Rr[0].toUpperCase()+Rr.slice(1)}, it's ${wv(A,kz,m)}.`}
-    else if(c.key==="finish"){if(A.evN&&A.t90!=null)c.say=`Day ${dayOf(A.t90)}. ${Rr[0].toUpperCase()+Rr.slice(1)}, ninety percent of the work is done.`+(T.t90!=null?` Today, the same work takes until day ${dayOf(T.t90)}.`:" Today, it still isn't finished.")+(isWin(id)?" Every day in between is a day the new business could already be earning.":"");
+    else if(c.key==="finish"){if(A.evN&&A.t90!=null)c.say=`Day ${dayOf(A.t90)}. ${Rr[0].toUpperCase()+Rr.slice(1)}, ninety percent of the work is done.`+(T.t90!=null?` Today, the same work takes until day ${dayOf(T.t90)}.`:" Today, it still isn't finished.");
       else c.say=`Day ${dayOf(m)}. Today, ${zn} is only now getting back to normal. ${Rr[0].toUpperCase()+Rr.slice(1)}, ${nw(wv(A,z,m))}.`}
-    else if(c.key==="end"){c.say=A.evN&&A.t90!=null&&T.t90!=null?`So here's the difference. ${Rr[0].toUpperCase()+Rr.slice(1)}, this is done on day ${dayOf(A.t90)}. Today, it's day ${dayOf(T.t90)}. Let's look at what that's worth.`:`So here's the difference. ${Rr[0].toUpperCase()+Rr.slice(1)}, a typical ${zn} request takes about ${lv(A,z,S.W1*WK-1)} days. Today, it's ${lv(T,z,S.W1*WK-1)}. Let's look at what that's worth.`}});
+    else if(c.key==="end"){c.say=A.evN&&A.t90!=null&&T.t90!=null?`So here's the difference. ${Rr[0].toUpperCase()+Rr.slice(1)}, this is done on day ${dayOf(A.t90)}. Today, it's day ${dayOf(T.t90)}. Let's look at the result.`:`So here's the difference. ${Rr[0].toUpperCase()+Rr.slice(1)}, a typical ${zn} request takes about ${lv(A,z,S.W1*WK-1)} days. Today, it's ${lv(T,z,S.W1*WK-1)}. Let's look at the result.`}});
   function rr(x){return x}
   if(S.sc.market){const mk=S.sc.market,nm=mk.name.replace("the ",""),MT=T.mk,MF=A.mk,dd=x=>Math.round(calDays(x-E)),W1=S.W1*WK;
     let out=ch.filter(c=>c.key!=="finish"&&c.key!=="end");
@@ -627,10 +627,10 @@ function setCine(on){if(!on&&POV.on)setPov(false);P.cine=on;ctl.enabled=!on;docu
 
 /* ================= money: groups, cost ================= */
 const PIPE="https://claude.ai/artifact/N6hYuP8sWkFtoUjS52WFAq#pipeline",DASH="https://claude.ai/artifact/N6hYuP8sWkFtoUjS52WFAq";
-const GROUP={new_app:{g:"grow",k:"Revenue"},chain:{g:"grow",k:"Revenue"},country:{g:"grow",k:"Revenue"},
+const GROUP={new_app:{g:"grow",k:"New market"},chain:{g:"grow",k:"New market"},country:{g:"grow",k:"New market"},
   gc3:{g:"save",k:"Operations"},support:{g:"save",k:"Operations"},ramadan:{g:"save",k:"Operations"},hire:{g:"save",k:"Operations"},leaves:{g:"save",k:"Operations"},
   outage:{g:"win",k:"Operations"},api_change:{g:"win",k:"Operations"},webhooks:{g:"win",k:"Operations"}};
-["spain","portugal","uk","germany"].forEach(k=>GROUP["market_"+k]={g:"grow",k:"Revenue"});
+["spain","portugal","uk","germany"].forEach(k=>GROUP["market_"+k]={g:"grow",k:"New market"});
 let MKT="spain";try{MKT=localStorage.getItem("gt_mkt")||"spain"}catch(e){}
 const ORDER_BASE=["MARKET","new_app","chain","gc3","support","ramadan","hire","leaves","outage","api_change","webhooks"];
 const ORDER_IDS=()=>ORDER_BASE.map(x=>x==="MARKET"?"market_"+MKT:x);
@@ -668,7 +668,7 @@ function moneyStrip(t){const S=P.S,id=S.sc.id,c=t>EV*WK?costCmp(S,t):null,el=$("
     h+=`<div class="mn big"><span>Restaurant locations live in ${S.sc.market.name.replace("the ","")}</span><b><span class="o">${locsLive(mT,t)}</span> today · <span class="g">${locsLive(mF,t)}</span> with the factory</b><em>Market opens: today ${d(mT.open)}, factory ${d(mF.open)}</em></div>`}
   else if(r&&r.today.proj&&GROUP[id].g!=="save"){const dd=daysSooner(id);h+=`<div class="mn big"><span>${GROUP[id].g==="grow"?"Goes live":"Restaurants back to normal"}</span><b class="g">${Math.max(0,dd).toFixed(0)} days sooner</b><em>Median of 12 runs: ${r.today.proj.days.toFixed(0)} days today, ${r.auto.proj.days.toFixed(0)} with the factory</em></div>`}
   h+=`<div class="mn"><span>Engineer time saved so far</span><b class="${c&&c.tot>=0?"g":""}">${c?k$(Math.max(0,c.tot)):"—"}</b><button class="lnk" data-open2="stagePop">per stage</button></div>`;
-  h+=`<div class="mn tot"><span>Where the money goes</span><b>Workflow pipeline</b><a class="lnk" href="${PIPE}" target="_blank" rel="noopener">open ↗</a></div>`;
+  h+=`<div class="mn tot"><span>The workflow, step by step</span><b>Workflow pipeline</b><a class="lnk" href="${PIPE}" target="_blank" rel="noopener">open ↗</a></div>`;
   el.innerHTML=h;el.querySelectorAll("[data-open2]").forEach(b=>b.onclick=()=>openOv(b.dataset.open2));
   if($("stagePop").classList.contains("on"))stageTable(t)}
 function stageTable(t){const S=P.S,c=costCmp(S,t),k=k$;let h=`<h3>Cost of the work since the event</h3><p class="sub2">Engineer time at each team's pay rate, all teams. The same work priced at today's cost per request, against what it took with the factory. The full step-by-step picture is in the <a href="${PIPE}" target="_blank" rel="noopener">workflow pipeline</a>.</p>`;
@@ -681,11 +681,11 @@ function openOv(id){if(id==="finale")renderFinale();if(id==="stagePop"&&P.S)stag
 /* summary: grow, save, win */
 function renderFinale(){const m=RES.sc["market_"+MKT],sp=SCN.find(s=>s.id==="market_"+MKT).market,b=RES.base.median.Integrations,a=RES.autoBase.median.Integrations,o=RES.sc.outage;
   $("fBody").innerHTML=`<div class="fbig3">
-   <div><span>Revenue</span><b>${Math.round(m.auto.market.open)} days</b><em>to open in ${sp.name.replace("the ","")} with the factory, against ${Math.round(m.today.market.open)} today. By day 90, ${m.auto.market.l90} of ${sp.locs} locations live, against ${m.today.market.l90}.</em></div>
-   <div><span>Operations: cost</span><b>up to $1.22M</b><em>of engineering time a year that automation can take on once mature ($101.8k a month, 76% of engineering work). Year one: about $517k ($43.1k a month, 32%).</em></div>
+   <div><span>New market</span><b>${Math.round(m.auto.market.open)} days</b><em>to open in ${sp.name.replace("the ","")} with the factory, against ${Math.round(m.today.market.open)} today. By day 90, ${m.auto.market.l90} of ${sp.locs} locations live, against ${m.today.market.l90}.</em></div>
+   <div><span>Operations: capacity</span><b>76%</b><em>of engineering work that the factory can take on once mature. Year one: about 32%.</em></div>
    <div><span>Operations: speed</span><b>${b.toFixed(1)} → ${a.toFixed(1)} days</b><em>for a typical integration request. Outage fixes: ${o.today.proj.days.toFixed(0)} → ${o.auto.proj.days.toFixed(0)} days to 90% fixed.</em></div></div>
-  <p class="src">Revenue and speed: medians of 12 runs of our simulation of GrubTech's 66 engineers, fitted to six months of Jira. Cost: GrubTech's end-to-end workflow pipeline, step by step, after the factory's running cost (4.3% of pay).</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="${PIPE}" target="_blank" rel="noopener" style="text-decoration:none">See where the money goes ↗</a><a class="btn" href="${DASH}" target="_blank" rel="noopener" style="text-decoration:none">Open the dashboard ↗</a></div>`}
+  <p class="src">Speed: medians of 12 runs of our simulation of GrubTech's 66 engineers, fitted to six months of Jira. Capacity: GrubTech's end-to-end workflow pipeline, step by step.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="${PIPE}" target="_blank" rel="noopener" style="text-decoration:none">See the workflow step by step ↗</a><a class="btn" href="${DASH}" target="_blank" rel="noopener" style="text-decoration:none">Open the dashboard ↗</a></div>`}
 /* result card */
 function showResult(){const S=P.S,sc=S.sc,r=RES.sc[sc.id],z=S.area,vz=VIEW[sc.id]?ZN.indexOf(VIEW[sc.id]):z,hire=sc.id==="hire",id=sc.id,g=GROUP[id].g;
   const a=hire?"Hire two engineers":"Today",b=hire?"Automate instead":"With the factory";
@@ -706,7 +706,7 @@ function showResult(){const S=P.S,sc=S.sc,r=RES.sc[sc.id],z=S.area,vz=VIEW[sc.id
   else if(g==="win")head=`Everything behind the fixes: <b>${r.today.win.Integrations.toFixed(1)} → ${r.auto.win.Integrations.toFixed(1)} days</b> a request`;
   else if(hire)head=`Automation beats two hires: <b>${r.today.win.Integrations.toFixed(1)} → ${r.auto.win.Integrations.toFixed(1)} days</b> a request`;
   else head=`<b class="g">${k$(C1?Math.max(0,C1.tot):0)}</b> of engineer time saved in ${S.W1-EV} weeks`;
-  $("rG").textContent={grow:"Revenue",save:"Operations: workload",win:"Operations: reliability"}[g];
+  $("rG").textContent={grow:"New market",save:"Operations: workload",win:"Operations: reliability"}[g];
   $("rH").innerHTML=head;$("rT").textContent=sc.title;$("rTab").innerHTML=rows;
   const N={new_app:"The model checks out against reality: the real 2025 Keeta build took 73 days; the model gives 68.",gc3:"The migration crowds out other integration work today; with the factory it runs alongside it.",leaves:"One leaver stays within the model's normal variation. The risk is two or three leaving, or one leaving mid-launch.",hire:"Two more engineers shave under a day off a typical request. Automation takes it under two days, with no new hires.",ramadan:"Store apps feel the peak most; support itself copes.",support:"A support surge spills into GC3 and store apps, where the fixes land.",outage:"Urgent fixes jump the queue either way; the factory clears them faster and protects the work behind them.",webhooks:"Small job, real risk: worth doing now either way.",api_change:"The fixes finish in about two weeks either way; the difference is everything queued behind them.",chain:"A big chain mostly loads store apps; integrations carries the connector part."};
   $("rN").innerHTML=(sc.market?`Today, opening a market stops other integration work for months. With the factory, it runs alongside it. ${sc.src}`:(N[id]||""))+(C1?`<br><span class="sub2">In this film the work done with the factory would have cost ${k$(C1.base.reduce((a,b)=>a+b,0))} of engineer time the old way; it took ${k$(C1.F.reduce((a,b)=>a+b,0))}, including the factory's running cost.</span>`:"");
@@ -722,11 +722,11 @@ function buildLobby(){const T=totals();
     return PRE[id]?`${k$(Math.max(0,PRE[id].saved))} engineer time saved in ${PRE[id].weeks} weeks`:"working out the saving…"};
   const card=id=>{const s=SCN.find(x=>x.id===id),g=GROUP[id].g;
     const sel=s.market?`<span class="mks">${["spain","portugal","uk","germany"].map(k=>`<i data-mk="${k}" class="${k===MKT?"on":""}">${SCN.find(x=>x.id==="market_"+k).market.name.replace("the United Kingdom","UK")}</i>`).join("")}</span>`:"";
-    return `<button class="lcard${s.market?" hero":""}" data-id="${id}"><small>${s.market?"The growth case":GROUP[id].k}</small><b>${s.market?"Enter a new European market":s.title}</b>${sel}<span>${s.what}</span><em class="${g}">${head(id)}</em><span class="go">▶ Watch${TOT.films[id]?" again":" film"}</span></button>`};
+    return `<button class="lcard${s.market?" hero":""}" data-id="${id}"><small>${s.market?"The new-market case":GROUP[id].k}</small><b>${s.market?"Enter a new European market":s.title}</b>${sel}<span>${s.what}</span><em class="${g}">${head(id)}</em><span class="go">▶ Watch${TOT.films[id]?" again":" film"}</span></button>`};
   const col=(g,title,sub)=>`<div class="lcol ${g}"><h2>${title}</h2><p>${sub}</p><div class="lcards">${ORDER_IDS().filter(id=>GROUP[id].g===g).map(card).join("")}</div></div>`;
-  $("lgrid").innerHTML=col("grow","Revenue","New markets, new apps and new chains: how fast the team can take them on.")+col("save","Operations: workload","Heavy loads and team changes: where engineer time goes.")+col("win","Operations: reliability","When things break: how fast fixes reach restaurants.");
+  $("lgrid").innerHTML=col("grow","New market","New markets, new apps and new chains: how fast engineering can take them on.")+col("save","Operations: workload","Heavy loads and team changes: where engineer time goes.")+col("win","Operations: reliability","When things break: how fast fixes reach restaurants.");
   $("lgrid").querySelectorAll(".lcard").forEach(b=>b.onclick=e=>{const mk=e.target.closest("[data-mk]");if(mk){e.stopPropagation();MKT=mk.dataset.mk;try{localStorage.setItem("gt_mkt",MKT)}catch(_){}buildLobby();return}loadScene(b.dataset.id)});
-  $("ltot").innerHTML=`<div><span>Films watched</span><b>${T.n} of 11</b></div><div><span>Engineer time saved in those films</span><b class="g">${k$(T.cost)}</b></div><div><span>Where the money goes, step by step</span><b><a href="${PIPE}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">Workflow pipeline ↗</a></b></div>`;
+  $("ltot").innerHTML=`<div><span>Films watched</span><b>${T.n} of 11</b></div><div><span>Engineer time saved in those films</span><b class="g">${k$(T.cost)}</b></div><div><span>The workflow, step by step</span><b><a href="${PIPE}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">Workflow pipeline ↗</a></b></div>`;
   precompute()}
 
 /* ================= HUD ================= */
@@ -786,7 +786,7 @@ function hover(e){if(!P.S||!G.ray)return;const vps=viewports(),ws=active();let w
   if(!h){tip.hidden=true;return}tip.innerHTML=h;tip.hidden=false;const tw=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+tw>innerWidth-8)x=e.clientX-tw-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+"px";tip.style.top=y+"px"}
 
 /* ================= controls ================= */
-function closeOv(){["result","finale","assump","stagePop"].forEach(x=>$(x).classList.remove("on"))}
+function closeOv(){["result","finale","stagePop"].forEach(x=>$(x).classList.remove("on"))}
 function updPlay(){$("bPlay").innerHTML=P.playing?"❚❚":"▶";$("bPlay").setAttribute("aria-label",P.playing?"Pause":"Play");if(!P.playing){if(VO.cur&&VO.cur.pause)VO.cur.pause();if(window.speechSynthesis)speechSynthesis.pause()}else{if(VO.cur&&VO.cur.paused&&!VO.cur.ended&&VO.cur.play)VO.cur.play().catch(()=>{});if(window.speechSynthesis)speechSynthesis.resume()}}
 function wire(){
   $("bPlay").onclick=()=>{if(P.ended){closeOv();start();return}P.playing=!P.playing;updPlay()};

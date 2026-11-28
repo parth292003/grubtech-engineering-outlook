@@ -209,7 +209,7 @@ body.pov #stage{cursor:grab}
 <div id="lobby" class="ov on"><div class="ovi">
   <p class="eb">GrubTech · What-If Theatre</p>
   <h1>What happens if…</h1>
-  <p class="lede"><b style="color:var(--text)">Choose a film below to watch it.</b> Each film runs our simulation of GrubTech's 66 engineers, request by request, in an office of their real teams. Today plays on the left; the same weeks with the software factory play on the right, with a narrator. Every film ends on its result, and links to the workflow pipeline for the money behind it.</p>
+  <p class="lede"><b style="color:var(--text)">Choose a film below to watch it.</b> Each film runs our simulation of GrubTech's 66 engineers, request by request, in an office of their real teams. Today plays on the left; the same weeks with the software factory play on the right, with a narrator. Every film ends on its result, and links to the workflow pipeline for the step-by-step detail.</p>
   <div id="ltot"></div>
   <div class="lact"><button class="btn pri" data-open="finale">Summary ›</button>
    <a class="btn" href="https://claude.ai/artifact/N6hYuP8sWkFtoUjS52WFAq" target="_blank" rel="noopener" style="text-decoration:none">Dashboard ↗</a><a class="btn" href="https://claude.ai/artifact/N6hYuP8sWkFtoUjS52WFAq#pipeline" target="_blank" rel="noopener" style="text-decoration:none">Workflow pipeline ↗</a><a class="btn" href="https://claude.ai/artifact/D6LVT2unNkHVWMNqSu54LH" target="_blank" rel="noopener" style="text-decoration:none">Review pack ↗</a>
@@ -234,20 +234,13 @@ body.pov #stage{cursor:grab}
   <table id="rTab"></table>
   <p id="rN" style="font-size:14px;margin:14px 0 0;line-height:1.5"></p>
   <p class="src">Median of 12 simulated runs. Automation package: scope 77%, code 95%, review 70%, QA 70%, PO review 80%, support 86%, coordination freed, all our estimates from the workflow map.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="rNext">Next film ›</button><button class="btn" id="rAgain">Watch again</button><a class="btn" href="https://claude.ai/artifact/3vBDBPkxkCT1ve8ZnbnoYz" target="_blank" rel="noopener" style="text-decoration:none">See where the money goes ↗</a><button class="btn" id="rAll">All films</button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="rNext">Next film ›</button><button class="btn" id="rAgain">Watch again</button><a class="btn" href="https://claude.ai/artifact/3vBDBPkxkCT1ve8ZnbnoYz" target="_blank" rel="noopener" style="text-decoration:none">See the workflow step by step ↗</a><button class="btn" id="rAll">All films</button></div>
 </div></div></div>
 
 <div id="finale" class="ov"><div class="ovi"><div class="sheet">
   <button class="btn x" data-close="finale">Close</button>
-  <p class="eb">Summary</p><h1 style="font-size:clamp(26px,4vw,42px)">Revenue and operations</h1>
+  <p class="eb">Summary</p><h1 style="font-size:clamp(26px,4vw,42px)">How engineering runs, with and without the factory</h1>
   <div id="fBody"></div>
-</div></div></div>
-
-<div id="assump" class="ov" style="z-index:12"><div class="ovi"><div class="sheet" style="max-width:860px;margin:0 auto">
-  <button class="btn x" data-close="assump">Done</button>
-  <p class="eb">Revenue assumptions</p><h1 style="font-size:clamp(24px,3.4vw,36px)">Example values, until GrubTech gives us theirs</h1>
-  <p class="sub2">Pick low, middle or high, or type GrubTech's own numbers. Everything updates live and is saved in this browser.</p>
-  <div id="aBody"></div>
 </div></div></div>
 
 <div id="stagePop" class="ov"><div class="ovi"><div class="sheet"><button class="btn x" data-close="stagePop">Close</button><div id="stageBody"></div></div></div></div>
