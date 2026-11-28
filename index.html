@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GrubTech Engineering Outlook</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <style>
 :root{
   --bg:#f5f5f7;--card:#ffffff;--card2:#fbfbfd;--text:#1d1d1f;--sub:#6e6e73;--faint:#86868b;--line:#d2d2d7;--hair:#e8e8ed;
@@ -227,7 +225,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 .gtm div.m{box-shadow:inset 0 4px 0 var(--ps)}.gkey{display:inline-block;width:22px;height:4px;background:var(--ps);vertical-align:3px;margin-right:8px}
 @media(max-width:900px){.gtm{grid-template-columns:1fr 1fr}.gtm div{border-bottom:1px solid var(--hair)}}
 .films{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-#filmsRev{grid-template-columns:1fr}#filmsRev .fcol{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#films{grid-template-columns:repeat(2,1fr)}
+#filmsRev{grid-template-columns:1fr}#filmsRev .fcol{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#films{grid-template-columns:repeat(3,1fr)}
 @media(max-width:860px){.films,#films,#filmsRev .fcol{grid-template-columns:1fr}}
 .fcol h3{font-size:17px;margin:0 0 8px}.fcol.grow h3{color:var(--pg)}.fcol.save h3{color:var(--ps)}.fcol.win h3{color:var(--pw)}
 .film{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;text-decoration:none;color:var(--text);cursor:pointer}
@@ -235,6 +233,21 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 .film .pl{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--fc);color:#fff;font-size:14px}
 .fcol.grow .film{--fc:var(--pg)}.fcol.save .film{--fc:var(--ps)}.fcol.win .film{--fc:var(--pw)}
 .film b{display:block;font-size:15px}.film span{display:block;font-size:13px;color:var(--sub)}.film em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--fc);margin-top:2px}
+
+/* process optimisation sections */
+.stb{display:flex;flex-direction:column;gap:10px}
+.stb .bar{grid-template-columns:200px 1fr 64px;font-size:13px}
+.rt.st{font-size:14px}.rt.st td{padding:8px}
+.hstat{margin-top:14px;gap:10px}.hstat div{background:var(--card2);border:1px solid var(--hair);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.hstat b{font-size:17px;font-variant-numeric:tabular-nums}
+.flow{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:4px}
+.flow .fs{flex:1 1 0;min-width:118px;border:1px solid var(--hair);border-radius:12px;padding:10px 12px;background:var(--card2);display:flex;flex-direction:column;gap:4px}
+.flow .fs b{font-size:14px;line-height:1.3}.flow .fs span{font-size:13px;color:var(--sub);line-height:1.35}
+.flow .fs.w{border-color:var(--red);background:var(--redBg)}.flow .fs.p{border-color:var(--grey)}.flow .fs.a{border-color:var(--green);background:var(--greenBg)}
+.flow .fa{align-self:center;font-style:normal;color:var(--faint);flex:none}
+.rules{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+#pats .find .n{font-size:34px}
+#lvSeg,#hSeg{margin-top:4px}
+@media(max-width:700px){.stb .bar{grid-template-columns:120px 1fr 52px}.flow{flex-direction:column}.flow .fa{transform:rotate(90deg)}.flow .fs{min-width:0}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -242,7 +255,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <body>
 <nav><div class="wrap" id="nav">
   <b>Engineering Outlook</b>
-  <a href="#overview">Overview</a><a href="#grow">1. Revenue</a><a href="#money">2. Operations</a><a href="#pipeline">Workflow pipeline</a><a href="#whatif">Simulations</a><a href="#method">Method</a>
+  <a href="#overview">Overview</a><a href="#findings">Findings</a><a href="#patterns">Patterns</a><a href="#levers">Where to optimise</a><a href="#stats">Statistics</a><a href="#flow">Optimal flow</a><a href="#pipeline">Workflow</a><a href="#whatif">Simulations</a><a href="#theatre">Theatre</a><a href="#method">Method</a>
   <a href="review.html" target="_blank" rel="noopener">Review pack ↗</a>
   <button id="themeBtn" class="thm" type="button" aria-label="Switch theme"></button>
 </div></nav>
@@ -251,65 +264,32 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 
 <!-- 1 OVERVIEW -->
 <section id="overview" class="hero">
-  <p class="eyebrow">GrubTech engineering: a work analysis</p>
-  <h1>What six months of engineering<br>data show</h1>
-  <p class="lede">An analysis of your Jira, your team map and your end-to-end workflow, with a discrete-event simulation of your 66 engineers working through it, today and with a software factory. It looks at two things: where revenue can grow, and where internal operations spend their time and money.</p>
+  <p class="eyebrow">GrubTech engineering: a process analysis</p>
+  <h1>Where your engineering<br>process loses time</h1>
+  <p class="lede">An analysis of six months of your Jira, your team map and your end-to-end workflow, with a discrete-event simulation of your 66 engineers working through it. It finds where requests wait, loop back and stall, tests each fix on its own over 100 simulated half-years, and shows how an automated engineering flow should run.</p>
   <div class="card led">
     <div class="lr">
-      <div class="lh"><h3>Revenue</h3><p>Days to open a new European market</p></div>
-      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i id="lgT"></i></div><b><span id="oGrowT">68</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lgF"></i></div><b id="oGrow">16 days</b></div></div>
-      <p class="src">Simulation of entering Spain, median of 12 runs. <span class="est">model</span></p>
+      <div class="lh"><h3>Speed</h3><p>Days for a typical integration request, from ticket to done</p></div>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i id="lwT"></i></div><b><span id="oWinT">6.9</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lwF"></i></div><b><span id="oWinA">1.5</span> days</b></div></div>
+      <p class="src">Median lead time, average of 100 simulated half-years. <span class="est">model</span></p>
     </div>
     <div class="lr">
-      <div class="lh"><h3>Operations: cost</h3><p>Engineering time that automation can take on, per year, after running cost</p></div>
-      <div class="lb"><div class="ln f2"><span>Year one</span><div class="tr"><i style="width:42.4%"></i></div><b>$517k</b></div><div class="ln f"><span>Once mature</span><div class="tr"><i style="width:100%"></i></div><b>$1.22M</b></div></div>
-      <p class="src">End-to-end workflow pipeline: $43.1k a month at 32% automated, $101.8k at 76%. <span class="est">estimate</span></p>
+      <div class="lh"><h3>Predictability</h3><p>Days for the slowest 1 in 10 integration requests</p></div>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i style="width:100%"></i></div><b><span id="oP90T">31</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lpF"></i></div><b><span id="oP90F">9.4</span> days</b></div></div>
+      <p class="src">90th percentile lead time, 100 runs. <span class="est">model</span></p>
     </div>
     <div class="lr">
-      <div class="lh"><h3>Operations: speed</h3><p>Days for a typical integration request to reach the restaurant</p></div>
-      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i id="lwT"></i></div><b><span id="oWinT">7.2</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lwF"></i></div><b><span id="oWinA">1.6</span> days</b></div></div>
-      <p class="src">Simulation, normal period, median of 12 runs. <span class="est">model</span></p>
+      <div class="lh"><h3>Queues</h3><p>Days an integration request waits for an engineer, review and QA</p></div>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i style="width:100%"></i></div><b><span id="oQT">4.8</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lqF"></i></div><b><span id="oQF">0.05</span> days</b></div></div>
+      <p class="src">Average internal waiting time per request, 100 runs. <span class="est">model</span></p>
     </div>
   </div>
-</section>
-
-<!-- GROW -->
-<section id="grow">
-  <p class="eyebrow">1 · Revenue</p>
-  <h2>New markets, and how fast GrubTech can reach them</h2>
-  <p class="lede">Food delivery markets by country, from published research. Every coloured country has at least one delivery app, taken from the operators' own country lists. Click one to see its addressable market, delivery apps, entry route, and what automation changes there.</p>
-  <div class="card mapcard">
-    <div class="mapbar">
-      <div class="mleg"><span class="home">Home region</span><span class="tal">Talabat markets</span><span class="exp">Expansion markets, simulated</span><span class="app">Other markets with delivery apps</span></div>
-      <div class="mbtns"><button class="tb" id="mEU">Europe</button><button class="tb" id="mME">Middle East</button><button class="mb" id="mapIn" aria-label="Zoom in">+</button><button class="mb" id="mapOut" aria-label="Zoom out">−</button><button class="mb" id="mapRe" aria-label="Reset map">⟲</button></div>
-    </div>
-    <div class="mapgrid"><div class="mapwrap"><div id="map"></div></div><aside id="mpop" class="mpop"><p class="mhint">Click a coloured country, or one of the names below the map.</p></aside></div>
-    <div id="mchips" class="mchips"><span>Go to</span><button data-id="724">Spain</button><button data-id="620">Portugal</button><button data-id="826">UK</button><button data-id="276">Germany</button><button data-id="250">France</button><button data-id="356">India</button><button data-id="682">Saudi Arabia</button><button data-id="784">UAE</button><button data-id="818">Egypt</button><button data-id="840">USA</button><button data-id="076">Brazil</button><button data-id="410">South Korea</button><button data-id="360">Indonesia</button></div>
-    <p class="small" style="margin:10px 0 0">Drag to pan, scroll or use + and − to zoom.</p>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>Global food delivery, by region</h3><p class="small" style="margin:4px 0 12px">USD 320B in 2025, USD 351B in 2026, growing about 9.6% a year to 2034.</p><div class="bars" id="regBars"></div>
-      <span class="src"><a href="https://www.fortunebusinessinsights.com/online-food-delivery-market-110672" target="_blank" rel="noopener">Fortune Business Insights, Online Food Delivery Market</a>; regional shares for 2025, Latin America not reported</span></div>
-    <div class="card"><h3>Europe</h3><div class="big" style="font-size:40px">USD 31.2B</div><div class="k">online food delivery in 2024, forecast USD 70B by 2033 (about 9.4% a year)</div>
-      <p class="small" style="margin:12px 0 0">The largest rival, Deliverect, serves 100K+ locations in 80+ countries, with plans from €79 a month in Spain. Integration speed decides who wins the chains in each new market.</p>
-      <span class="src"><a href="https://www.globenewswire.com/news-release/2025/05/16/3082898/0/en/Europe-Online-Food-Delivery-Market-Analysis-Report-2025-2033-Cloud-Kitchen-Boom-and-Restaurant-Delivery-Platform-Collaborations-Accelerate-Expansion.html" target="_blank" rel="noopener">Research and Markets, May 2025</a>; <a href="https://www.deliverect.com/en/about-us" target="_blank" rel="noopener">Deliverect</a>; <a href="https://us.fitgap.com/products/004497/deliverect" target="_blank" rel="noopener">FitGap</a></span></div>
-  </div>
-  <div class="card callout" style="margin-top:16px"><b>With the software factory and automated workflows, GrubTech can enter these markets much faster.</b> In our simulation of your own team, a new European market with three delivery apps opens in about <b id="cOpen">16</b> days instead of <b id="cOpenT">68</b>, and the rest of the integration work keeps moving instead of stalling for months.</div>
-
-  <h3 style="margin:34px 0 6px">Selling into a new market can be automated too</h3>
-  <p class="small" style="margin:0 0 14px;max-width:760px">A sketch of a go-to-market pipeline built the same way as the software factory: machines do the research and the paperwork, people do the conversations.</p>
-  <p class="small" style="margin:0 0 10px"><span class="gkey"></span>Steps with a gold rule run automatically. The others are led by people, with drafts prepared for them.</p>
-  <div class="gtm" id="gtm"></div>
-  <p class="src">Illustrative pipeline. Not part of the cost or simulation figures on this page.</p>
-  <h3 style="margin:34px 0 6px">Revenue scenarios in the simulation</h3>
-  <p class="small" style="margin:0 0 14px;max-width:760px">Each plays in the simulation below: the same weeks with today's team and with the software factory.</p>
-  <div class="films" id="filmsRev"></div>
 </section>
 
 <!-- 2 MONEY -->
 <section id="money">
-  <p class="eyebrow">2 · Internal operations</p>
-  <h2>$140k a month, by team</h2>
+  <p class="eyebrow">Where engineering time goes</p>
+  <h2>$140k a month of engineering, by team</h2>
   <p class="lede">Each bar is one team's monthly pay. The red part is the share of their logged time spent fixing things that broke.</p>
   <div class="card">
     <div class="legend"><span style="--c:var(--blue)">New work</span><span style="--c:var(--red)">Repairs</span></div>
@@ -323,35 +303,99 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 
 <!-- 3 FINDINGS -->
 <section id="findings">
-  <p class="eyebrow">Internal operations</p>
+  <p class="eyebrow">Findings from your Jira</p>
   <h2>Six patterns in the data</h2>
-  <p class="lede">What each one costs, and what it means for the business.</p>
+  <p class="lede">What each one costs your engineering teams, and the fix.</p>
   <div class="grid g3" id="finds"></div>
 </section>
 
+<!-- PATTERNS (simulation) -->
+<section id="patterns">
+  <p class="eyebrow">Patterns the simulation found</p>
+  <h2>Eight things the averages hide</h2>
+  <p class="lede">We ran your 66 engineers through <b>100 simulated half-years</b> for every setting below, with the same random seeds on each side, and compared the results statistically. These patterns don't show in a Jira report, because they come from how the queues interact.</p>
+  <div class="grid g2" id="pats"></div>
+</section>
+
+<!-- LEVERS -->
+<section id="levers">
+  <p class="eyebrow">Where process optimisation happens</p>
+  <h2>Each fix tested on its own</h2>
+  <p class="lede">Where a request's time goes, step by step, today and with each automation lever switched on by itself, then all together. Bars are average days per request; the grey part is time with the partner.</p>
+  <div class="seg" id="lvSeg"></div>
+  <div class="card" style="margin-top:14px">
+    <div class="legend" id="stLeg"></div>
+    <div id="stBars" class="stb"></div>
+    <span class="src">Discrete-event simulation, 100 runs per setting, requests created in weeks 14 to 30 of each run. "In work" is elapsed time while someone works on it, including the time they spend on other things. Automation levels are our estimates. <span class="est">model</span></span>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Days saved per typical request, with 95% confidence</h3><p class="small" style="margin:4px 0 10px">Difference from today in the median lead time. A bar whose whisker crosses zero is not a real effect.</p><div id="forest"></div>
+      <span class="src">Welch's t-test on 100 runs per side. <span class="est">model</span></span></div>
+    <div class="card"><h3>How sure we are</h3><div class="tw"><table class="rt st" id="lvTab"></table></div>
+      <span class="src">p: chance of a difference this large if the lever did nothing. d: Cohen's effect size (0.2 small, 0.5 medium, 0.8 large). <span class="est">model</span></span></div>
+  </div>
+</section>
+
+<!-- STATISTICS -->
+<section id="stats">
+  <p class="eyebrow">The statistics</p>
+  <h2>Lead times as distributions, not single numbers</h2>
+  <p class="lede">An average hides what matters to a partner waiting on a fix: how wide the spread is and how long the tail runs. These charts show the whole distribution.</p>
+  <div class="card">
+    <h3>Integration lead time per request, on a log scale</h3>
+    <p class="small" style="margin:4px 0 10px">Bars are every simulated request; the curve is the fitted normal distribution of log lead time (a log-normal fit). The dashed lines mark the median and the slowest 10%.</p>
+    <div class="seg" id="hSeg"><button data-k="base" class="on">Today</button><button data-k="full">With the factory</button><button data-k="partner">Factory + faster partner turnaround</button></div>
+    <div id="hist" style="margin-top:10px"></div>
+    <div class="grid g3 hstat" id="hStat"></div>
+    <span class="src">About 37,000 simulated integration requests per setting (100 runs). <span class="est">model</span></span>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>How much a result moves from run to run</h3><p class="small" style="margin:4px 0 10px">Each curve is the normal approximation of the typical (median) integration lead time over 100 simulated half-years; the ticks under it are the 100 actual results. Curves that don't overlap are clearly different.</p><div id="norms"></div><div class="legend" id="nLeg" style="margin-top:8px"></div>
+      <span class="src">Normal curve with each setting's mean and standard deviation. The real results lean slightly right (Shapiro–Wilk p &lt; 0.05), so the ticks are shown too. <span class="est">model</span></span></div>
+    <div class="card"><h3>More automation, diminishing returns</h3><p class="small" style="margin:4px 0 10px">Every lever scaled together from none to the full factory. The shaded band is the 95% confidence interval.</p><div id="dose"></div>
+      <span class="src">50 runs per level. <span class="est">model</span></span></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Every team, today and with the factory</h3><div class="tw"><table class="rt st" id="tmTab"></table></div>
+    <span class="src">Median and p90 lead time in calendar days, averaged over 100 runs each. Change is the median, with its 95% confidence interval. <span class="est">model</span></span></div>
+</section>
+
+<!-- OPTIMAL FLOW -->
+<section id="flow">
+  <p class="eyebrow">How it should work</p>
+  <h2>An automated engineering flow, step by step</h2>
+  <p class="lede">The same integration request, today and in an engineering flow built around the software factory. Days are the simulated average per request.</p>
+  <div class="card"><h3 style="margin-bottom:12px">Today</h3><div class="flow" id="flT"></div><p class="small" id="flTn" style="margin:12px 0 0"></p></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-bottom:12px">With the software factory</h3><div class="flow f" id="flF"></div><p class="small" id="flFn" style="margin:12px 0 0"></p></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Five rules the data points to</h3><ol class="small rules" id="rules"></ol></div>
+    <div class="card"><h3>Automation levels in the model</h3><p class="small" style="margin:4px 0 10px">Share of each step's effort the factory takes on. These are our estimates; the lever tests above show which ones matter most.</p><div class="tw"><table class="rt st" id="alTab"></table></div></div>
+  </div>
+</section>
+
+
 <!-- SAVE: savings ramp from the pipeline -->
 <section id="savings">
-  <p class="eyebrow">Internal operations</p>
-  <h2>How much engineering time automation can take on</h2>
-  <p class="lede">From your end-to-end workflow pipeline: every step from scoping to support, what it costs today, and what the factory takes over. Two settings: a realistic first year, and the mature end state.</p>
+  <p class="eyebrow">Capacity</p>
+  <h2>How much engineering time automation frees</h2>
+  <p class="lede">From your end-to-end workflow pipeline: every step from scoping to support, how much time it takes today, and what the factory takes over. Two settings: a realistic first year, and the mature end state.</p>
   <div class="grid g2">
-    <div class="card"><h3 style="margin:0">Year one</h3><div class="big gold">$43.1k<span style="font-size:.45em"> a month</span></div><div class="k">$517.5k a year · 32% of engineering work automated · 21 people's time freed for new work</div></div>
-    <div class="card"><h3 style="margin:0">Mature</h3><div class="big green">$101.8k<span style="font-size:.45em"> a month</span></div><div class="k">$1.22M a year · 76% of engineering work automated · 50 people's time freed for new work</div></div>
+    <div class="card"><h3 style="margin:0">Year one</h3><div class="big gold">32%<span style="font-size:.45em"> of engineering work automated</span></div><div class="k">21 people's time freed for new work · worth $43.1k a month of engineering time</div></div>
+    <div class="card"><h3 style="margin:0">Mature</h3><div class="big green">76%<span style="font-size:.45em"> of engineering work automated</span></div><div class="k">50 people's time freed for new work · worth $101.8k a month of engineering time</div></div>
   </div>
   <p class="small" style="margin-top:14px">Freed time is capacity, not a headcount cut: it is what lets the same team open new markets in weeks.</p>
   <span class="src">Figures after the factory's running cost (4.3% of pay). Steps and time shares: GrubTech workflow map (BPMN part 2); automation levels: our estimates. <span class="est">estimate</span></span>
 </section>
 
 <section id="pipeline">
-  <p class="eyebrow">Internal operations, step by step</p>
-  <h2>Every step, every dollar</h2>
-  <p class="lede">Your end-to-end workflow, from scoping to support. Each step costs people's time; move the slider or switch on automation for a step and watch the money move from human work to savings.</p>
+  <p class="eyebrow">Your workflow, step by step</p>
+  <h2>Every step of the workflow</h2>
+  <p class="lede">Your end-to-end workflow, from scoping to support. Each step costs people's time; move the slider or switch on automation for a step and watch the hours move from people to the factory.</p>
   <div class="pipeframe"><iframe id="pipeFrame" src="pipeline.html" title="End-to-end workflow pipeline" loading="lazy"></iframe></div>
 </section>
 
 <!-- 4 CAPACITY -->
 <section id="capacity">
-  <p class="eyebrow">Internal operations</p>
+  <p class="eyebrow">Capacity</p>
   <h2>How much your teams can take</h2>
   <p class="lede">How full each team is today, in the model. Past about 80%, waits grow fast. Over 100% means the team is already borrowing time from neighbours.</p>
   <div class="seg" id="capSeg"><button data-m="today" class="on">Today</button><button data-m="auto">With automation</button></div>
@@ -361,12 +405,12 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 
 <!-- 5 WHAT IF -->
 <section id="whatif">
-  <p class="eyebrow">Internal operations: simulations</p>
+  <p class="eyebrow">Simulations</p>
   <h2>When the floor gets hit</h2>
-  <p class="lede">Each scenario runs the discrete-event simulation through one event that affects internal operations, today on the left and with the software factory on the right. Choose one and it plays just below. In the theatre you can also build your own what-if from any mix of events and markets.</p>
+  <p class="lede">Each scenario runs the discrete-event simulation through one event: a new market, a heavy load or a failure, today on the left and with the software factory on the right. Choose one and it plays just below. In the theatre you can also build your own what-if from any mix of events and markets.</p>
   <div class="films" id="films"></div>
   <details class="card" style="margin-top:18px"><summary>Or preview a scenario on this page</summary>
-  <div class="seg" id="kindSeg" style="margin-bottom:12px"><button data-k="all" class="on">All</button><button data-k="growth">Opportunities</button><button data-k="risk">Risks</button><button data-k="load">Heavy loads</button><button data-k="choice">Choices</button></div>
+  <div class="seg" id="kindSeg" style="margin-bottom:12px"><button data-k="all" class="on">All</button><button data-k="growth">New work</button><button data-k="risk">Risks</button><button data-k="load">Heavy loads</button><button data-k="choice">Choices</button></div>
   <div class="scenes" id="scenes"></div>
   <div class="card player">
     <h3 id="scT">—</h3>
@@ -417,12 +461,12 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
       <li>GrubTech Jira, 6 May to 2 Nov 2026: 4,194 resolved tickets, 736 of them in Integrations.</li>
       <li>The engineering team map: 66 people, job titles only, and how their time splits across areas.</li>
       <li>The end-to-end workflow (BPMN), from scoping to support, with time shares per step.</li>
-      <li>Market figures from published research; each is cited on its country card.</li></ul></div>
+      <li>Lever tests: 100 simulated half-years per setting (34 weeks each, requests created in weeks 14 to 30 measured), with the same random seeds on every side.</li></ul></div>
     <div class="card"><h3>Model</h3><ul class="small" style="margin:8px 0 0;padding-left:18px">
       <li>A discrete-event simulation of the 66 engineers, tuned so it reproduces Jira's lead times.</li>
       <li>Each scenario runs 12 times with the same random seeds on both sides; figures are the middle result.</li>
       <li>Software factory figures are modelled estimates, marked as such on the page.</li>
-      <li>Restaurant counts × published per-location prices give the addressable market; estimates are labelled.</li></ul></div>
+      <li>Differences tested with Welch's t-test, with 95% confidence intervals and Cohen's d; ticket lead times fitted with a log-normal distribution. The scenario films use 12 runs, so their figures differ slightly from the 100-run figures, within the run-to-run spread.</li></ul></div>
   </div>
 </section>
 
@@ -450,13 +494,13 @@ $("repTot").textContent="$"+Math.round(rep).toLocaleString();$("repPct").textCon
 
 /* ---------- findings ---------- */
 const F=[
- ["cost","Repairs eat a fifth of the budget",fmt$(rep)+"/mo","Every month","Half of all finished tickets are fixes, not new product. Repairs take "+Math.round(rep/TOTAL*100)+"% of pay.","Each repair hour is an hour not spent on partner launches or features.","Automated testing and monitoring catch faults before release; triage handles the known ones.","Jira baseline: 2,106 of 4,128 non-epic tickets; logged-hours share by team × team-map pay"],
- ["time","Requests spend 94% of their life waiting","94%","6.9 days median","An integration request is worked on for a few hours but takes about 7 days end to end. It waits for an engineer, for review, for QA and for the partner.","Partners and restaurants wait a week for changes that take an afternoon.","Automated code review and QA remove the two internal waits; engineers approve instead of queue.","Jira baseline, integration tickets: created → done, time in each status"],
- ["cost","42% of integration effort is unplanned","$15.7k/mo","42% of hours","1,132 of 2,713 integration hours sit on tickets with no epic: work nobody planned for.","Roadmap dates slip because the plan only covers 58% of the team's time.","Triage tags and routes unplanned work so it is visible and can be automated or refused.","Jira baseline: 160 of 465 integration tickets (34%), 1,132 of 2,713 hours (42%) with no epic; 42% × $37,325"],
- ["time","One in five incidents is a setting change","20%","~10-day fix","54 of 273 incidents are config issues or items marked unavailable (“86-ing”). The median incident takes about 236 hours (10 days) to close.","A restaurant can lose sales on an item for days because a switch was not flipped.","A self-serve switchboard for common settings; support triage closes the rest.","Jira baseline: 31 config + 23 item-availability incidents of 273; median incident 236 h; INT-8596 ≈ 120 h/mo"],
+ ["cost","Repairs eat a fifth of the budget",fmt$(rep)+"/mo","Every month","Half of all finished tickets are fixes, not new product. Repairs take "+Math.round(rep/TOTAL*100)+"% of pay.","Each repair hour is an hour not spent on planned work.","Automated testing and monitoring catch faults before release; triage handles the known ones.","Jira baseline: 2,106 of 4,128 non-epic tickets; logged-hours share by team × team-map pay"],
+ ["time","Requests spend 94% of their life waiting","94%","6.9 days median","An integration request is worked on for a few hours but takes about 7 days end to end. It waits for an engineer, for review, for QA and for the partner.","Work that takes an afternoon reaches the partner a week later.","Automated code review and QA remove the two internal waits; engineers approve instead of queue.","Jira baseline, integration tickets: created → done, time in each status"],
+ ["cost","42% of integration effort is unplanned","$15.7k/mo","42% of hours","1,132 of 2,713 integration hours sit on tickets with no epic: work nobody planned for.","Plans cover only 58% of the team's time, so dates slip.","Triage tags and routes unplanned work so it is visible and can be automated or refused.","Jira baseline: 160 of 465 integration tickets (34%), 1,132 of 2,713 hours (42%) with no epic; 42% × $37,325"],
+ ["time","One in five incidents is a setting change","20%","~10-day fix","54 of 273 incidents are config issues or items marked unavailable (“86-ing”). The median incident takes about 236 hours (10 days) to close.","A settings change that takes a minute holds a ticket open for days.","A self-serve switchboard for common settings; support triage closes the rest.","Jira baseline: 31 config + 23 item-availability incidents of 273; median incident 236 h; INT-8596 ≈ 120 h/mo"],
  ["cost","Paying twice for the GC3 move","$27k","1,910 hours","The 24 largest GC3 adaptation tickets carried about 1,910 hours of engineering to re-fit work that already existed.","Migration work competes directly with new partners for the same engineers.","The factory adapts connectors from a specification; engineers review.","Jira baseline: 24 GC3 adaptation tickets, logged hours × $14/h integration rate"],
- ["risk","12 order webhooks have no caller check","12","open, To Do","Twelve aggregator order webhooks accept calls without checking who is calling.","Risk of fake or replayed orders reaching restaurants. Cost unknown until tested.","Add caller authentication; the what-if shows it takes about 11 days with automation vs 17 today.","Jira baseline: 12 webhook-authentication tickets, status To Do"]];
-$("finds").innerHTML=F.map(([t,h,n,n2,what,biz,fix,src])=>`<div class="card find"><span class="tag ${t}">${t==="cost"?"Costs money":t==="time"?"Costs time":"Risk"}</span><h3>${h}</h3><div><span class="n ${t==="time"?"":"red"}">${n}</span> <span class="sub" style="font-size:14px">${n2}</span></div><p class="small" style="margin:0">${what}</p><div class="row"><b>Business</b><span>${biz}</span></div><div class="row"><b>With automation</b><span>${fix}</span></div><span class="src">${src}</span></div>`).join("");
+ ["risk","12 order webhooks have no caller check","12","open, To Do","Twelve aggregator order webhooks accept calls without checking who is calling.","Risk of fake or replayed orders reaching restaurants; the effort to fix is unknown until tested.","Add caller authentication; the what-if shows it takes about 11 days with automation vs 17 today.","Jira baseline: 12 webhook-authentication tickets, status To Do"]];
+$("finds").innerHTML=F.map(([t,h,n,n2,what,biz,fix,src])=>`<div class="card find"><span class="tag ${t}">${t==="cost"?"Costs money":t==="time"?"Costs time":"Risk"}</span><h3>${h}</h3><div><span class="n ${t==="time"?"":"red"}">${n}</span> <span class="sub" style="font-size:14px">${n2}</span></div><p class="small" style="margin:0">${what}</p><div class="row"><b>Effect on engineering</b><span>${biz}</span></div><div class="row"><b>With automation</b><span>${fix}</span></div><span class="src">${src}</span></div>`).join("");
 
 /* ---------- simulation data ---------- */
 let D=null;
@@ -473,8 +517,7 @@ const STAFF={"Integrations": {"load": 32, "loadToday": 99, "tech": 13, "prod": 6
 
 function initSim(){
   const b=D.base,a=D.autoBase,na=D.scenes.find(s=>s.id==="new_app");
-  $("oWinT").textContent=b.median.Integrations.toFixed(1);$("oWinA").textContent=a.median.Integrations.toFixed(1);$("lwT").style.width="100%";$("lwF").style.width=(a.median.Integrations/b.median.Integrations*100)+"%";
-  renderCaps("today");init3d();buildScenes("all");pick("new_app");
+    renderCaps("today");init3d();buildScenes("all");pick("new_app");
 }
 
 /* ---------- capacity ---------- */
@@ -650,212 +693,119 @@ function render3d(){if(!G||!window.__FLV)return;if(flyT){G.cam.position.lerp(fly
 
 /* ---------- grow: map, regions, sales pipeline ---------- */
 const RESM={"market_spain":{"today":{"proj":{"days":67.9,"hours":2208},"market":{"open":67.87602719680575,"all":80.39455965968689,"l60":0,"l90":180,"l120":250},"win":{"Integrations":75.82,"GC3":4.5,"Store apps":11.19,"Support":0.91,"Other":5.93},"median":{"Integrations":60.13,"GC3":4.32,"Store apps":14,"Support":0.91,"Other":7.81}},"auto":{"proj":{"days":15.5,"hours":556},"market":{"open":15.545191649226473,"all":29.394980547407634,"l60":130,"l90":200,"l120":250},"win":{"Integrations":1.78,"GC3":0.8,"Store apps":1.27,"Support":0.24,"Other":1.04},"median":{"Integrations":1.7,"GC3":0.8,"Store apps":1.23,"Support":0.24,"Other":1.02}}},"market_portugal":{"today":{"proj":{"days":66.1,"hours":1928},"market":{"open":66.09637517176277,"all":80.42320007707642,"l60":0,"l90":90,"l120":120},"win":{"Integrations":71.42,"GC3":6.04,"Store apps":9.1,"Support":0.94,"Other":9},"median":{"Integrations":47.46,"GC3":7.56,"Store apps":9.56,"Support":0.94,"Other":8.29}},"auto":{"proj":{"days":15.4,"hours":450},"market":{"open":15.36063183241448,"all":29.48036722452297,"l60":70,"l90":100,"l120":120},"win":{"Integrations":1.88,"GC3":0.78,"Store apps":1.32,"Support":0.25,"Other":1},"median":{"Integrations":1.69,"GC3":0.78,"Store apps":1.24,"Support":0.24,"Other":1.01}}},"market_uk":{"today":{"proj":{"days":67.5,"hours":2382},"market":{"open":67.45911329048475,"all":81.34018522358522,"l60":0,"l90":210,"l120":300},"win":{"Integrations":79.94,"GC3":6.64,"Store apps":17.48,"Support":0.95,"Other":6.18},"median":{"Integrations":64.74,"GC3":5.82,"Store apps":20.26,"Support":0.95,"Other":7.11}},"auto":{"proj":{"days":15.6,"hours":580},"market":{"open":15.55221850209964,"all":29.110530060240308,"l60":150,"l90":240,"l120":300},"win":{"Integrations":1.69,"GC3":0.83,"Store apps":1.27,"Support":0.24,"Other":1.03},"median":{"Integrations":1.66,"GC3":0.79,"Store apps":1.24,"Support":0.24,"Other":1.01}}},"market_germany":{"today":{"proj":{"days":66.4,"hours":2087},"market":{"open":66.42860486955436,"all":80.39340881628235,"l60":0,"l90":140,"l120":200},"win":{"Integrations":71.91,"GC3":6.94,"Store apps":10,"Support":0.9,"Other":9.02},"median":{"Integrations":61.67,"GC3":5.94,"Store apps":11.23,"Support":0.92,"Other":9.72}},"auto":{"proj":{"days":15.5,"hours":508},"market":{"open":15.545191649226473,"all":29.429335944634488,"l60":110,"l90":170,"l120":200},"win":{"Integrations":1.71,"GC3":0.78,"Store apps":1.29,"Support":0.25,"Other":1.01},"median":{"Integrations":1.64,"GC3":0.78,"Store apps":1.25,"Support":0.24,"Other":0.99}}}},RESX={"new_app":{"t":67.7,"a":15,"wt":17.81,"wa":1.8},"api_change":{"t":14.4,"a":13.9,"wt":8.27,"wa":1.73},"chain":{"t":32.9,"a":21.8,"wt":8.23,"wa":1.53},"country":{"t":77.2,"a":25.3,"wt":70.29,"wa":1.53},"ramadan":{"t":null,"a":null,"wt":7.92,"wa":1.62},"outage":{"t":13.3,"a":8.5,"wt":7.92,"wa":1.62},"leaves":{"t":null,"a":null,"wt":7.38,"wa":1.62},"gc3":{"t":96.5,"a":34.7,"wt":60.04,"wa":1.78},"support":{"t":null,"a":null,"wt":7.22,"wa":1.51},"webhooks":{"t":16.8,"a":10.7,"wt":7.57,"wa":1.6},"hire":{"t":null,"a":null,"wt":6.54,"wa":1.67},"market_spain":{"t":67.9,"a":15.5,"wt":75.82,"wa":1.78},"market_portugal":{"t":66.1,"a":15.4,"wt":71.42,"wa":1.88},"market_uk":{"t":67.5,"a":15.6,"wt":79.94,"wa":1.69},"market_germany":{"t":66.4,"a":15.5,"wt":71.91,"wa":1.71}};
-/* ---------- GROW: world market map ---------- */
-const SRC={
- fbi:["Fortune Business Insights, Online Food Delivery Market (2025)","https://www.fortunebusinessinsights.com/online-food-delivery-market-110672"],
- eur:["Research and Markets via GlobeNewswire, Europe Online Food Delivery Market (May 2025)","https://www.globenewswire.com/news-release/2025/05/16/3082898/0/en/Europe-Online-Food-Delivery-Market-Analysis-Report-2025-2033-Cloud-Kitchen-Boom-and-Restaurant-Delivery-Platform-Collaborations-Accelerate-Expansion.html"],
- mordor:["Mordor Intelligence, Saudi Arabia Delivery Apps Market","https://www.mordorintelligence.com/industry-reports/saudi-arabia-delivery-apps-market"],
- redseer:["Redseer, Keeta has gained ~10% market share in KSA (Feb 2025)","https://redseer.com/articles/keeta-has-gained-10-market-share-in-ksa-whats-next/"],
- talabat:["Talabat Q4 2025 results, via Zawya","https://www.zawya.com/en/press-release/companies-news/talabat-reports-resilient-results-for-q4-2025-announces-disciplined-investment-cycle-to-drive-long-term-growth-mue1ykjm"],
- kt:["Khaleej Times, UAE online food delivery market to grow 10.2% a year","https://www.khaleejtimes.com/business/uae-online-food-delivery-market-likely-to-expand-at-102-a-year"],
- mai:["Measurable AI, Food Delivery Wars in the UAE (Jun 2022)","https://medium.com/measurable-ai/food-delivery-wars-in-the-uae-41c6f7034f2f"],
- egy:["IMARC Group, Egypt Online Food Delivery Market","https://www.imarcgroup.com/egypt-online-food-delivery-market"],
- okd:["OKDiario, Glovo leads Spain by 10,000 establishments (Oct 2021)","https://okdiario.com/economia/glovo-toma-delantera-supera-10-000-establecimientos-inmediato-competidor-espana-7991896/amp"],
- ppost:["The Portugal Post, Bolt Food's dash into Portugal's smaller cities (Jul 2025)","https://theportugalpost.com/posts/sushi-in-viseu-bolt-foods-quiet-dash-into-portugals-smaller-cities"],
- zego:["Zego, UK Food Delivery Market Statistics","https://zego.com/food-delivery-statistics"],
- deu:["IMARC Group, Germany Online Food Delivery Market","https://www.imarcgroup.com/Germany-Online-Food-Delivery-Market"],
- inp:["In Practise, Online food delivery in France (expert interview, Apr 2022)","https://inpractise.com/articles/online-food-delivery-in-france-deliveroo-ubereats-and-gorillas"],
- ind:["Entrepreneur India, citing IMARC Group","https://india.entrepreneur.com/en-in/news-and-trends/quick-commerce-keeps-indias-food-delivery-space-hot/499523"],
- dlv:["Deliverect, About us","https://www.deliverect.com/en/about-us"],
- dlvp:["FitGap, Deliverect pricing","https://us.fitgap.com/products/004497/deliverect"],
- ue:["Wikipedia, Uber Eats (countries served)","https://en.wikipedia.org/wiki/Uber_Eats"],
- jet:["Wikipedia, Just Eat Takeaway.com (brands by country)","https://en.wikipedia.org/wiki/Just_Eat_Takeaway.com"],
- dh:["Delivery Hero, Delivery Hero in numbers (brands by country)","https://jobs.foodora.se/dna"],
- wolt:["Wolt, Use Wolt abroad (country list); Japan and Uzbekistan exits per Nasdaq, Mar 2026","https://wolt.com/en/fin/lahti/article/use-wolt-abroads-article"],
- ddx:["Nasdaq, DoorDash winding down Deliveroo and Wolt in four countries (Mar 2026)","https://www.nasdaq.com/articles/doordash-winding-down-deliveroo-and-wolt-operations-four-countries"],
- roo:["Wikipedia, Deliveroo (markets; owned by DoorDash since Oct 2025)","https://en.wikipedia.org/wiki/Deliveroo"],
- dd:["DoorDash, Regions available for merchants","https://help.doordash.com/en-us/merchants/article/merchant-country-and-language-availability"],
- glovo:["Glovo, About (21 countries); Wikiwand, Glovo","https://about.glovoapp.com/"],
- glng:["TechCabal, Glovo names Nigeria its fastest-growing market (Apr 2026)","https://techcabal.com/2026/04/24/glovo-names-nigeria-fastest-growing-market/"],
- st:["Sensor Tower, Latin America food delivery app share of monthly users (Aug 2024)","https://sensortower.com/blog/fragmented-lat-am-food-delivery-market-evolves-amidst-ubers-exit"],
- mw:["TechNode Global, citing Momentum Works: Southeast Asia food delivery GMV (Jan 2026)","https://technode.global/2026/01/28/southeast-asias-food-delivery-gmv-grows-18-percent-to-22-7b-in-2025-momentum-works/"],
- ked:["KED Global, Baemin and Yogiyo vs Coupang Eats (Mar 2025)","https://www.kedglobal.com/newsView/ked202503240003"],
- six:["Sixth Tone, citing JPMorgan: China's takeout war (late 2025)","https://www.sixthtone.com/news/1017919"],
- alim:["Alimarket, citing Circana: Spain food delivery, last 12 months (Feb 2025)","https://www.alimarket.es/restauracion/noticia/401764/el-delivery-en-restauracion-continua-su-desarrollo"],
- esp:["El Español, Uber's offer for Delivery Hero (Jul 2026)","https://www.elespanol.com/invertia/empresas/distribucion/20260717/oferta-uber-glovo-anticipa-guerra-delivery-europeo-controlar-mercado-meur/1003744323699_0.amp.html"],
- stpt:["Statista Market Insights, Online Food Delivery, Portugal","https://de.statista.com/outlook/emo/online-food-delivery/portugal"],
- stfr:["Statista Market Insights, Meal Delivery, France","https://statista.com/outlook/emo/online-food-delivery/meal-delivery/france"],
- uae:["IMARC Group, UAE Online Food Delivery Market","https://imarcgroup.com/uae-online-food-delivery-market-statistics"],
- us:["IMARC Group, United States Online Food Delivery Market","https://www.imarcgroup.com/united-states-online-food-delivery-market"],
- bra:["IMARC Group, Brazil Food Delivery Market","https://www.imarcgroup.com/brazil-food-delivery-market"],
- kor:["IMARC Group, South Korea Online Food Delivery Market","https://www.imarcgroup.com/south-korea-online-food-delivery-market"],
- otter:["TrustRadius, Otter restaurant OS pricing: Lite $89, Standard $149, Premium $219 per location a month","https://www.trustradius.com/products/otter-restaurant-operating-system-ros/pricing"],
- hs:["Entrepreneur Middle East, citing Lucidity Insights: Saudi food delivery (Jul 2024)","https://mena.entrepreneur.com/growth-strategies/a-new-special-report-by-lucidity-insights-in-partnership/477463"],
- tal70:["Lucidity Insights, talabat spotlight (Feb 2023)","https://lucidityinsights.com/spotlights/nearly-2-decades-leading-food-delivery-in-mena-and-talabat-is-still-cooking-up-a-storm"],
- jetuk:["Just Eat Takeaway newsroom, Just Eat UK reaches 100,000 partners (Oct 2025)","https://newsroom.justeattakeaway.com/en-GB/255173-did-somebody-say-100k-lola-s-cupcakes-sends-just-eat-to-new-milestone/"],
- ddm:["DoorDash, 2025 U.S. Economic Impact Report","https://about.doordash.com/en-us/news/2025-eir"],
- swg:["Swiggy, Q4 FY2026 shareholder letter","https://www.swiggy.com/corporate/wp-content/uploads/2026/05/Q4-FY2026-Shareholder-letter.pdf"],
- bae:["Asia Economy, Baemin's 15th anniversary (Jun 2025)","https://view.asiae.co.kr/en/article/2025063009100326609"],
- nrn:["Nation's Restaurant News, The restaurant delivery wars have a clear winner (Sep 2024)","https://www.nrn.com/delivery-takeout-solutions/why-the-restaurant-delivery-wars-have-a-clear-winner"]};
-const MDEF={home:"Home region",exp:"Expansion market, simulated",tal:"Talabat market",app:"Market with delivery apps"};
-/* Researched markets. kf = key figures [figure, what it is, source]; apps = [name, share % or null, note, source] */
-const C={
- "784":{n:"United Arab Emirates",st:"home",kf:[["10.2%","yearly growth of online food delivery to 2033","kt"],["USD 9.5B","Talabat order value in 2025 across its 8 markets, up 28%","talabat"]],
-   apps:[["Talabat",null,"1st by order volume","mai"],["Deliveroo",null,"2nd","mai"],["Careem",null,"main player","mai"]],
-   mode:"Defend the home market. Talabat leads, so the fight is over chains that run on several apps at once. Win them on reliability: fewer failed orders, fixes in hours.",
-   auto:"Fixes and partner API changes handled by the factory; a typical integration request drops from about 7 days to under 2 in our simulation."},
- "682":{n:"Saudi Arabia",st:"home",kf:[["USD 9.59B","delivery apps market in 2026, 15.2% a year to 2031","mordor"],["23%","market growth in 2024","redseer"]],
-   apps:[["HungerStation",null,"leader","redseer"],["Jahez",null,"major player","redseer"],["Keeta",10,"of orders within 4–5 months of launch","redseer"]],
-   mode:"New delivery apps take share fast (Keeta reached about 10% of orders in under half a year). Whoever connects a new app first keeps the restaurants.",
-   auto:"Connect each new app in about 15 days instead of about 68 (our simulation of a Keeta-size connector)."},
- "818":{n:"Egypt",st:"home",kf:[["USD 542.9M","online food delivery in 2025","egy"],["4.6%","yearly growth to 2034","egy"]],apps:[["Talabat",null,"one of Talabat's 8 markets","talabat"]],
-   mode:"Price-sensitive market with lower spend per restaurant. Enter with a lower-cost tier, which only works if onboarding and support cost very little.",
-   auto:"Self-serve onboarding and automated support triage keep the cost per location low enough for a cheaper tier."},
- "724":{n:"Spain",st:"exp",kf:[["30,000","Glovo partner bars and restaurants","okd"],["20,000+","Just Eat partners","okd"]],
-   apps:[["Glovo",null,"market leader","okd"],["Just Eat",null,"second","okd"],["Uber Eats",null,"present","ue"]],
-   mode:"Three apps cover most of the market. Enter through multi-location chains first, connected to all three apps on day one.",
-   auto:"All three apps connected in about 29 days instead of about 80.",film:"market_spain",
-   soft:"Cross-check: Deliverect's Spanish entry price is €79 a month; at that price the 30,000 are about €28M a year.",
-   note:"Uber agreed in July 2026 to buy Delivery Hero, Glovo's owner, but Spain is excluded from the deal for regulatory reasons, so who owns Glovo here is open. The deal is pending approval."},
- "620":{n:"Portugal",st:"exp",kf:[["~70%","of the population covered by Bolt Food's 35-municipality plan for 2025","ppost"],["€50M","Glovo investment plan in Portugal","ppost"]],
-   apps:[["Uber Eats",null,"one of the dominant three","ppost"],["Glovo",null,"one of the dominant three","ppost"],["Bolt Food",null,"says it is level with Uber Eats","ppost"]],
-   mode:"Apps are spreading from Lisbon and Porto into smaller cities. Follow them: sign regional chains as each app arrives in a new city.",
-   auto:"GrubTech is ready before each app reaches a new city.",film:"market_portugal"},
- "826":{n:"United Kingdom",st:"exp",kf:[["£3.8B","food delivery market in 2024","zego"],["3 apps","hold almost the whole market","zego"]],
-   apps:[["Just Eat",45,"","zego"],["Deliveroo",27,"","zego"],["Uber Eats",27,"","zego"]],
-   mode:"Three apps hold almost the whole market, and integration tools are well established here. Compete on speed of onboarding and price for mid-size chains.",
-   auto:"Onboarding costs fall because setup and testing are automated.",film:"market_uk"},
- "276":{n:"Germany",st:"exp",kf:[["USD 14.7B","online food delivery in 2025","deu"],["8.7%","yearly growth to 2034","deu"]],
-   apps:[["Lieferando",null,"key player","deu"],["Wolt",null,"key player","deu"],["Uber Eats",null,"key player","deu"]],
-   mode:"Large market with one strong local app. Enter with chains that want to spread across Wolt and Uber Eats as well, and use GrubTech to run all three from one screen.",
-   auto:"One connector per app, reused in every other country the app serves.",film:"market_germany"},
- "250":{n:"France",st:"exp",kf:[["2 apps","Uber Eats and Deliveroo dominate; Just Eat smaller (Apr 2022)","inp"]],
-   apps:[["Uber Eats",null,"big player","inp"],["Deliveroo",null,"big player","inp"],["Just Eat",null,"smaller","inp"]],
-   mode:"Two apps dominate. Enter with chains already on both, and connect a third app when they ask for it.",
-   auto:"Two connectors with the factory: weeks, not a quarter."},
- "356":{n:"India",st:"exp",kf:[],
-   apps:[["Zomato",null,"near-equal share","ind"],["Swiggy",null,"near-equal share","ind"]],
-   mode:"Huge market, a two-app duopoly and low prices per restaurant. Only viable with a very low cost to serve: self-serve onboarding, automated support, and partnerships with local point-of-sale vendors.",
-   auto:"Two connectors with the factory, then automated onboarding and support so a low-price tier still pays."}};
-/* Total addressable market: published food delivery spend per country [figure, what it is, source] */
-const TAM={"724":["€2.82B","food delivery spend, 12 months to early 2025","alim"],"620":["€532M","online food delivery, 2024","stpt"],"826":["£3.8B","food delivery, 2024","zego"],
- "276":["USD 14.7B","online food delivery, 2025","deu"],"250":["USD 2.25B","meal delivery, 2024","stfr"],"356":["USD 45.15B","India food delivery orders in 2024, forecast USD 320.31B by 2033","ind"],
- "784":["USD 794M","online food delivery, 2025","uae"],"682":["USD 9.59B","delivery apps, 2026","mordor"],"818":["USD 542.9M","online food delivery, 2025","egy"],
- "840":["USD 34.9B","online food delivery, 2025","us"],"076":["USD 1.5B","food delivery, 2025","bra"],"410":["USD 3.0B","online food delivery, 2025","kor"]};
-["360","704","764","458","702","608"].forEach(id=>TAM[id]=["USD 22.7B","Southeast Asia food delivery, 2025 (whole region)","mw"]);
-/* Restaurants GrubTech can sell to: [count, what is counted, source, price band] */
-const PB={std:{lo:89,hi:219,src:"otter",txt:"$89–219 per location a month, Otter's published plans"},
- low:{lo:22,hi:55,src:null,txt:"$22–55 per location a month, a quarter of Otter's plans, because no local price is published"}};
-const RC={"724":[30000,"restaurants and bars on Glovo, the largest app (2021)","okd","std"],
- "826":[100000,"restaurant and retail brands on Just Eat UK (Oct 2025)","jetuk","std"],
- "840":[600000,"merchants on DoorDash, restaurants and shops (Dec 2025)","ddm","std"],
- "682":[55000,"restaurants and stores on HungerStation, over 65% of the country's restaurants (Jul 2024)","hs","std"],
- "356":[275400,"restaurants ordering through Swiggy each month (Q4 FY26)","swg","low"],
- "410":[300000,"stores on Baemin (Jun 2025)","bae","std"]};
-["784","414","634","048","512","400","368","818"].forEach(id=>RC[id]=[70000,"restaurants on Talabat across its 8 markets combined (2023)","tal70",id==="818"?"low":"std",1]);
-const fm=v=>v>=1e9?"$"+(v/1e9).toFixed(2).replace(/\.?0+$/,"")+"B":"$"+Math.round(v/1e6)+"M";
-/* Other researched figures for app markets */
-const XF={
- "076":{kf:[["89%","of Brazil's delivery-app monthly users are on iFood","st"]],apps:[["iFood",89,"","st"]]},
- "484":{kf:[["2 apps","DiDi Food and Rappi are nearly level","st"]],apps:[["DiDi Food",38,"","st"],["Rappi",36,"","st"]]},
- "170":{kf:[["64%","Rappi's share of monthly users","st"]],apps:[["Rappi",64,"","st"],["DiDi Food",18,"","st"]]},
- "032":{kf:[["61%","PedidosYa's share of monthly users","st"]],apps:[["PedidosYa",61,"","st"],["Glovo",28,"","st"],["Rappi",10,"","st"]]},
- "410":{kf:[["61%","Baemin's share of online food delivery (Oct 2024)","ked"]],apps:[["Baemin",61,"","ked"],["Coupang Eats",null,"gaining share","ked"],["Yogiyo",null,"losing share","ked"]]},
- "156":{kf:[["~50%","Meituan's share of takeout (JPMorgan estimate)","six"]],apps:[["Meituan",50,"","six"],["Alibaba (Taobao Flash, Ele.me)",42,"","six"],["JD.com",8,"","six"]]},
- "840":{kf:[["~67%","DoorDash's share of food delivery","nrn"]],apps:[["DoorDash",67,"","nrn"],["Uber Eats",null,"distant second","nrn"],["Grubhub",null,"third","nrn"]]}};
-["360","704","764","458","702","608"].forEach(id=>XF[id]={kf:[["USD 22.7B","Southeast Asia food delivery order value in 2025, up 18%","mw"],["55%","Grab's share across the region","mw"]],apps:[["Grab",55,"regional share","mw"]]});
-/* Which apps operate where, from each operator's own country list */
-const OPS=[
- ["Uber Eats","ue","032 036 056 124 152 188 208 214 218 222 246 250 276 320 372 380 392 404 442 484 528 554 591 616 620 710 724 144 752 756 158 792 826 840"],
- ["Menulog","jet","036 554"],["Lieferando","jet","040 276"],["Takeaway.com","jet","056 100 442"],["SkipTheDishes","jet","124"],
- ["Just Eat","jet","208 372 380 724 756 826"],["10bis","jet","376"],["Thuisbezorgd","jet","528"],["Pyszne.pl","jet","616"],["Bistro.sk","jet","703"],
- ["foodora","dh","040 203 208 246 348 578 752"],["foodpanda","dh","050 116 344 418 458 104 586 608 702 158"],
- ["PedidosYa","dh","032 068 152 188 214 218 222 320 340 558 591 600 604 858 862"],
- ["Yemeksepeti","dh","792"],["efood","dh","300"],["Foody","dh","196"],["HungerStation","dh","682 048"],
- ["Talabat","talabat","784 414 634 818 048 512 400 368"],
- ["Wolt","wolt","008 040 031 191 196 203 208 233 246 268 276 300 348 352 376 398 428 440 442 470 578 807 616 642 688 703 705 752"],
- ["Deliveroo","roo","826 250 056 372 380 784 414"],["DoorDash","dd","840 124 036 554"],
- ["Glovo","glovo","724 380 804 620"],["Glovo","glng","566"],["Glovo","esp","498 616 642"]];
-const PRES={};OPS.forEach(([a,s,ids])=>ids.split(" ").forEach(id=>{(PRES[id]=PRES[id]||[]);if(!PRES[id].some(x=>x[0]===a))PRES[id].push([a,s])}));
-const APPN={};OPS.forEach(([a,s,ids])=>APPN[a]=(APPN[a]||0)+ids.split(" ").length);
-["414","634","048","512","400","368"].forEach(id=>C[id]={st:"tal"});
-Object.keys(PRES).forEach(id=>{if(!C[id])C[id]={st:"app"}});Object.keys(XF).forEach(id=>{if(!C[id])C[id]={st:"app"}});
-const REG=[["Asia-Pacific",34],["North America",31],["Europe",27],["Middle East & Africa",8]];
-let FEATS=[];const nameOf=id=>(C[id]&&C[id].n)||((FEATS.find(f=>f.id===id)||{}).properties||{}).name||id;
-function initMap(){
-  const host=$("map");if(!window.d3||!window.topojson){host.innerHTML='<p class="small" style="padding:20px">The map needs d3, which could not load. The market facts below still apply.</p>';return}
-  fetch("countries-ind.json").then(r=>r.json()).then(topo=>{
-    const W=960,H=500,svg=d3.select(host).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label","World map of food delivery markets; click a coloured country for details");
-    const feats=FEATS=topojson.feature(topo,topo.objects.countries).features;
-    const proj=d3.geoNaturalEarth1().fitExtent([[8,8],[W-8,H-8]],{type:"Sphere"}),path=d3.geoPath(proj);
-    const g=svg.append("g");
-    g.append("path").datum({type:"Sphere"}).attr("class","sphere").attr("d",path);
-    g.append("path").datum(d3.geoGraticule10()).attr("class","grat").attr("d",path);
-    const cs=g.selectAll("path.c").data(feats).join("path").attr("class",d=>"c "+(C[d.id]?"on "+C[d.id].st:"")).attr("d",path)
-      .on("mousemove",(e,d)=>{const c=C[d.id];const ap=(PRES[d.id]||[]).map(x=>x[0]);showTip(e,`<b>${nameOf(d.id)}</b>${c?`<br>${MDEF[c.st]}${ap.length?`<br><span style="color:var(--sub)">${ap.slice(0,4).join(", ")}${ap.length>4?` and ${ap.length-4} more`:""}</span>`:""}`:""}`)})
-      .on("mouseleave",hide).on("click",(e,d)=>{if(C[d.id])select(d.id,d)});
-    let K=1;const zoom=d3.zoom().scaleExtent([1,12]).translateExtent([[0,0],[W,H]]).on("zoom",e=>{K=e.transform.k;g.attr("transform",e.transform);cs.attr("stroke-width",f=>(f.id===SEL?2:.5)/K)});
-    svg.call(zoom);let SEL=null;
-    const zoomTo=(d,ms)=>{const [[x0,y0],[x1,y1]]=path.bounds(d),k=Math.min(10,.8/Math.max((x1-x0)/W,(y1-y0)/H));
-      svg.transition().duration(ms||1100).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(Math.max(1.5,k)).translate(-(x0+x1)/2,-(y0+y1)/2))};
-    const fById=id=>feats.find(f=>f.id===id);
-    function select(id,d){SEL=id;cs.classed("sel",f=>f.id===id).attr("stroke-width",f=>(f.id===id?2:.5)/K);g.selectAll("path.c.sel").raise();zoomTo(d||fById(id));panel(id)}
-    window.mapSelect=select;
-    $("mapIn").onclick=()=>svg.transition().call(zoom.scaleBy,1.6);$("mapOut").onclick=()=>svg.transition().call(zoom.scaleBy,1/1.6);
-    $("mapRe").onclick=()=>{SEL=null;cs.classed("sel",false);svg.transition().duration(900).call(zoom.transform,d3.zoomIdentity)};
-    document.querySelectorAll("#mchips button").forEach(b=>b.onclick=()=>select(b.dataset.id));
-    $("mEU").onclick=()=>zoomTo({type:"FeatureCollection",features:["724","620","826","276","250","616","752"].map(fById)},1000);
-    $("mME").onclick=()=>zoomTo({type:"FeatureCollection",features:["784","682","818","414","634","512"].map(fById)},1000);
-  }).catch(()=>{host.innerHTML='<p class="small" style="padding:20px">The map data could not load.</p>'})}
-function panel(id){const c=C[id],p=$("mpop"),x=XF[id]||{},refs=[];
-  const ref=k=>{if(!k||!SRC[k])return"";let i=refs.indexOf(k);if(i<0){refs.push(k);i=refs.length-1}return `<sup>${i+1}</sup>`};
-  let apps=(c.apps||x.apps||[]).slice();
-  (PRES[id]||[]).forEach(([a,s])=>{if(!apps.some(r=>r[0]===a||r[0].startsWith(a)))apps.push([a,null,"",s])});
-  const shared=(PRES[id]||[]).filter(([a])=>APPN[a]>1).sort((a,b)=>APPN[b[0]]-APPN[a[0]]);
-  const T=TAM[id];
-  const kf=(c.kf||x.kf||(apps.length?[[String(apps.length),apps.length>1?"delivery apps operate here":"delivery app operates here",null]]:[])).filter(k=>(!T||k[0]!==T[0])&&!(RC[id]&&k[0]===RC[id][0].toLocaleString("en-US")));
-  const R=RC[id];let tam;
-  if(R){const p=PB[R[3]];tam=`<div class="tam"><span>Total addressable market${R[4]?", Talabat's 8 markets":""}</span><strong>${fm(R[0]*p.lo*12)}–${fm(R[0]*p.hi*12).slice(1)} a year</strong>
-    <p class="calc"><b>${R[0].toLocaleString("en-US")}</b> ${R[1]}${ref(R[2])}<br>× <b>${p.txt.split(" per")[0]}</b> per location a month, ${p.txt.split("month, ")[1]}${p.src?ref(p.src):""} <i>(estimate)</i></p>
-    ${c.soft?`<p class="soft">${c.soft}${ref("dlvp")}</p>`:""}${T?`<p class="ctx">Food delivery spend, for context: ${T[0]}, ${T[1]}${ref(T[2])}</p>`:""}</div>`}
-  else tam=`<div class="tam"><span>Total addressable market</span><em>Not sized yet: no published restaurant count for this country.</em>${T?`<p class="ctx">Food delivery spend, for context: ${T[0]}, ${T[1]}${ref(T[2])}</p>`:""}</div>`;
-  const sim=c.film?RESM[c.film]:null;
-  const figs=kf.length?`<div class="kf">${kf.map(([f,l,s])=>`<div><strong>${f}</strong><span>${l}${ref(s)}</span></div>`).join("")}</div>`:"";
-  const appRows=apps.map(([a,sh,note,s])=>`<li><b>${a}${ref(s)}</b>${sh!=null?`<span class="bar"><i style="width:${sh}%"></i></span><em>${sh}%</em>`:`<span class="nt">${note}</span>`}</li>`).join("");
-  const mode=c.mode||(id==="414"||id==="634"||id==="048"||id==="512"||id==="400"||id==="368"
-    ?"Same playbook as the UAE: Talabat already runs here, so chains on Talabat can be signed with the connector GrubTech already has."
-    :apps.length>=3?"Several apps compete here, so chains need one screen for all of them. Enter through multi-location chains that already sell on these apps."
-    :"Few apps, so each connector opens most of the market. Enter with chains already on the leading app.");
-  const reuse=shared.length?`<p>One connector serves every country its app runs in: ${shared.slice(0,3).map(([a])=>`<b>${a}</b> (${APPN[a]} countries)`).join(", ")}.</p>`:"";
-  const auto=(c.auto?`<p>${c.auto}</p>`:`<p>Each new app connector takes about 15 days with the factory instead of about 68 (our simulation of a Keeta-size connector).</p>`)+reuse;
-  const simB=sim?`<div class="cmp">${[["Market opens","open"],["All apps live","all"]].map(([l,k])=>{const a=sim.today.market[k],b=sim.auto.market[k],mx=Math.max(a,b);return `<div class="cr"><span>${l}</span><div class="cb"><i class="t" style="width:${a/mx*100}%"></i><i class="f" style="width:${b/mx*100}%"></i></div><em>day ${Math.round(a)} → <strong>day ${Math.round(b)}</strong></em></div>`}).join("")}<div class="cr"><span>Locations live by day 60</span><div></div><em>${sim.today.market.l60} → <strong>${sim.auto.market.l60}</strong></em></div><p class="cl"><i class="t"></i>today <i class="f"></i>with the factory. Median of 12 runs of our simulation of GrubTech's 66 engineers; apps, location count and onboarding mix are our scenario.</p></div>`:"";
-  const film=c.film?`<a class="btn pri" href="#theatre" data-film="${c.film}">▶ Watch the entry film</a>`:"";
-  const comp=`<p>Deliverect, the largest integration platform: <b>100K+</b> locations in <b>80+</b> countries, plans from <b>€79</b> a month${ref("dlv")}${ref("dlvp")}. No shares are published for integration software.</p>`;
-  p.innerHTML=`<p class="mk ${c.st}">${MDEF[c.st]}</p><h3>${nameOf(id)}</h3>${tam}${figs}
-   <h4>Delivery apps</h4><ul class="ap">${appRows}</ul>
-   <h4>How to enter</h4><p>${mode}</p>${c.note?`<p class="il">${c.note}${ref("esp")}</p>`:""}
-   <h4>How automation gets GrubTech there</h4>${auto}${simB}${film}
-   <h4>Competitor</h4>${comp}
-   <ol class="refs">${refs.map(k=>`<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a></li>`).join("")}</ol>`;
-  p.scrollTop=0}
-
-(function(){const sp=RESM.market_spain;$("oGrow").textContent=Math.round(sp.auto.market.open)+" days";$("oGrowT").textContent=Math.round(sp.today.market.open);$("lgT").style.width="100%";$("lgF").style.width=(sp.auto.market.open/sp.today.market.open*100)+"%";$("cOpen").textContent=Math.round(sp.auto.market.open);$("cOpenT").textContent=Math.round(sp.today.market.open);
-  $("regBars").innerHTML=REG.map(([n,v])=>`<div class="bar"><span>${n}</span><span class="t" style="width:${v/34*100}%"><i style="width:100%;background:${n==="Europe"?"var(--pw)":n.startsWith("Middle")?"var(--pg)":"var(--grey)"}"></i></span><span class="v">${v}%</span></div>`).join("");
-  const G=[["Map the market","Pull every restaurant listed on the local delivery apps into one list.","m"],["Enrich and score","Add chain size, number of locations, cuisine and point-of-sale; rank by fit.","m"],["Reach out","Personal emails and messages in the local language, drafted for each chain; a person approves.","m"],["Demo and proposal","Proposal and pricing drafted from the chain's own menu and locations; a salesperson runs the call.","h"],["Sign and onboard","Menu import, app connections and testing done by the factory.","m"],["Go live and grow","Order health watched automatically; prompts to add locations and apps.","m"]];
-  $("gtm").innerHTML=G.map(([t,p,w],i)=>`<div class="${w}"><span class="n">${i+1}</span><b>${t}</b><p>${p}</p></div>`).join("");
+(function(){const sp=RESM.market_spain;
   const TH="theatre.html?s=";
   const F=[["grow","Grow",[["market_spain","Enter a European market","Spain, Portugal, UK or Germany",()=>`Opens in ${Math.round(sp.auto.market.open)} days, not ${Math.round(sp.today.market.open)}`],["new_app","A new delivery app launches","A connector the size of the 2025 Keeta build",x=>`Live in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["chain","A big restaurant chain signs","40 store-app tickets and 10 integration tickets",x=>`Done in ${Math.round(x.a)} days, not ${Math.round(x.t)}`]]],
     ["save","Save",[["gc3","Moving partners to GC3","1,910 hours of adaptation work",x=>`Done in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["support","A support ticket surge","Three times the normal incidents for two weeks",x=>`Integration requests: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days`],["ramadan","Ramadan peak","Twice the incidents for four weeks",x=>`Integration requests: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days`],["hire","Hire two engineers, or automate","The same budget question, played out",x=>`${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request, no hires`]]],
     ["win","Win",[["outage","A major outage on a big app","Ten urgent fixes on top of four times the incidents",x=>`Fixed in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["api_change","A delivery app changes its API","Fifteen fixes in one week",x=>`Other work: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`],["webhooks","Securing the order webhooks","Twelve webhooks without caller checks",x=>`Secured in ${Math.round(x.a)} days, not ${Math.round(x.t)}`]]]];
   const card=([id,t,sub,f])=>`<a class="film" href="#theatre" data-film="${id}"><span class="pl" aria-hidden="true">▶</span><span><b>${t}</b><span>${sub}</span><em>${f(RESX[id])}</em></span></a>`;
-  $("filmsRev").innerHTML=`<div class="fcol grow">${F[0][2].map(card).join("")}</div>`;F.shift();F[0][1]="Workload";F[1][1]="Reliability";
+  F[0][1]="New market";F[1][1]="Workload";F[2][1]="Reliability";
   $("films").innerHTML=F.map(([g,h,L])=>`<div class="fcol ${g}"><h3>${h}</h3>${L.map(([id,t,sub,f])=>`<a class="film" href="#theatre" data-film="${id}"><span class="pl" aria-hidden="true">▶</span><span><b>${t}</b><span>${sub}</span><em>${f(RESX[id])}</em></span></a>`).join("")}</div>`).join("");
-  initMap()})();
+  })();
 
 /* ---------- nav highlight ---------- */
 const secs=[...document.querySelectorAll("section")],links=[...document.querySelectorAll("nav a")];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}}),{rootMargin:"-45% 0px -50% 0px"});
 secs.forEach(s=>io.observe(s));
+})();
+</script>
+<script>window.__PX={"reps":100,"lev":{"base":{"Integrations":{"m":6.941,"sd":1.219,"ci":[6.699,7.183],"p90":30.62,"rw":0.234,"st":{"backlog":1.86,"review":1.59,"qa":1.35,"partner":2.68,"work":4.6},"mean":12.08,"meds":[6.07,6.35,6.38,7.59,6.34,6.41,6.14,6.51,7.79,6.83,7.77,5.81,6.27,5.88,8.13,6.62,6.28,6.81,6.54,6.91,6.99,6.4,6.24,6.29,6.56,8.49,6.63,6.2,6.62,5.83,7.2,7.68,10.29,6.12,8.76,5.78,11.68,6.81,6.94,6.51,4.96,9.15,6.72,6.26,6.9,6.8,6.72,7.63,6.12,6.05,6.17,7.16,5.74,6.36,7.78,9.75,5.77,6.29,7.45,5.82,7.84,6.33,5.98,5.6,7.94,5.59,5.93,8.12,6.08,6.82,9.97,5.54,6.04,8.25,6.26,7.21,6.53,5.97,7.22,5.38,6.12,7.63,6.64,5.61,6.25,6.61,7.42,7.1,8.19,9.93,8.85,6.22,5.79,11.04,6.61,7.64,6.71,7.9,6.82,7.36]},"GC3":{"m":5.854,"sd":4.082,"ci":[5.044,6.664],"p90":18.2,"rw":0.067,"st":{"backlog":1.38,"review":1.29,"qa":1.3,"partner":2.08,"work":2.28},"mean":8.34,"meds":0},"Store apps":{"m":10.737,"sd":6.171,"ci":[9.512,11.961],"p90":26.38,"rw":0.066,"st":{"backlog":2.11,"review":2.09,"qa":1.99,"partner":2.35,"work":4.44},"mean":12.98,"meds":0},"Support":{"m":0.926,"sd":0.076,"ci":[0.911,0.941],"p90":2.29,"rw":0.0,"st":{"backlog":0.34,"review":0.0,"qa":0.0,"partner":0.0,"work":0.92},"mean":1.26,"meds":0},"Other":{"m":8.03,"sd":4.254,"ci":[7.186,8.874],"p90":24.32,"rw":0.077,"st":{"backlog":1.51,"review":1.46,"qa":1.48,"partner":0.81,"work":5.89},"mean":11.15,"meds":0}},"review":{"Integrations":{"m":6.075,"sd":0.948,"ci":[5.887,6.263],"p90":26.94,"rw":0.186,"st":{"backlog":1.56,"review":1.18,"qa":0.87,"partner":2.71,"work":4.3},"mean":10.62,"meds":[5.29,5.45,4.94,6.99,8.2,5.75,6.4,5.77,7.33,5.27,6.18,5.46,5.67,4.11,7.27,7.68,6.74,6.92,5.46,7.23,6.1,5.8,6.77,5.34,5.88,7.93,5.12,5.33,5.86,4.96,6.14,5.47,6.45,5.87,4.89,5.26,10.47,5.77,5.71,7.03,6.52,6.42,7.1,6.0,4.51,5.09,6.03,7.87,7.03,5.51,5.91,5.92,5.64,6.82,4.95,5.12,7.03,5.96,5.45,6.43,7.47,6.26,5.47,5.97,5.72,6.98,5.56,5.62,5.37,6.62,5.43,6.84,6.41,6.02,4.72,5.77,4.64,6.42,7.34,5.95,6.24,5.29,6.26,5.65,5.1,6.46,4.66,7.91,6.96,5.75,6.05,6.28,6.3,6.06,5.76,4.5,6.09,6.58,6.28,5.17],"diff":0.866,"dci":[0.563,1.168],"pct":0.125,"p":7.4e-08,"d":0.79,"t":5.61},"GC3":{"m":4.123,"sd":2.322,"ci":[3.662,4.584],"p90":23.85,"rw":0.051,"st":{"backlog":1.67,"review":1.46,"qa":1.35,"partner":2.08,"work":2.07},"mean":8.63,"meds":0,"diff":1.73,"dci":[0.81,2.651],"pct":0.296,"p":0.00032,"d":0.52,"t":3.68},"Store apps":{"m":7.227,"sd":3.133,"ci":[6.605,7.849],"p90":27.55,"rw":0.051,"st":{"backlog":1.91,"review":1.61,"qa":1.46,"partner":2.35,"work":4.01},"mean":11.34,"meds":0,"diff":3.51,"dci":[2.153,4.866],"pct":0.327,"p":1.2e-06,"d":0.72,"t":5.07},"Support":{"m":0.913,"sd":0.085,"ci":[0.896,0.929],"p90":2.28,"rw":0.0,"st":{"backlog":0.32,"review":0.0,"qa":0.0,"partner":0.0,"work":0.91},"mean":1.24,"meds":0,"diff":0.013,"dci":[-0.009,0.035],"pct":0.014,"p":0.25,"d":0.16,"t":1.14},"Other":{"m":5.989,"sd":2.228,"ci":[5.547,6.431],"p90":28.6,"rw":0.057,"st":{"backlog":1.67,"review":1.47,"qa":1.34,"partner":0.8,"work":5.57},"mean":10.86,"meds":0,"diff":2.041,"dci":[1.1,2.983],"pct":0.254,"p":3.7e-05,"d":0.6,"t":4.25}},"qa":{"Integrations":{"m":4.956,"sd":0.881,"ci":[4.781,5.131],"p90":19.63,"rw":0.205,"st":{"backlog":0.77,"review":0.5,"qa":0.3,"partner":2.79,"work":3.8},"mean":8.15,"meds":[4.48,4.33,4.84,5.54,6.05,4.6,5.96,4.18,4.79,4.28,4.67,4.42,4.26,4.13,4.15,9.21,4.72,4.43,4.32,5.11,4.07,4.49,5.01,5.38,3.92,7.47,4.29,3.76,5.2,4.63,5.27,4.66,5.41,4.92,3.85,4.26,5.26,4.79,4.46,5.95,4.28,5.65,6.94,5.54,4.72,4.58,4.42,4.37,5.34,4.51,4.99,4.58,3.52,5.64,4.29,5.89,5.23,4.04,5.53,4.88,4.93,6.18,4.66,4.22,4.85,4.55,5.17,5.38,4.1,5.81,6.31,3.85,5.02,7.71,4.43,5.44,4.05,5.49,4.87,3.99,4.64,5.37,3.96,6.41,3.97,6.12,4.48,5.83,5.76,5.0,5.16,5.33,4.69,5.02,4.36,4.75,5.32,4.95,4.38,4.68],"diff":1.985,"dci":[1.69,2.279],"pct":0.286,"p":3e-28,"d":1.87,"t":13.19},"GC3":{"m":3.077,"sd":1.053,"ci":[2.868,3.286],"p90":26.16,"rw":0.056,"st":{"backlog":2.01,"review":1.3,"qa":0.94,"partner":2.21,"work":2.0},"mean":8.45,"meds":0,"diff":2.777,"dci":[1.95,3.603],"pct":0.474,"p":1.5e-09,"d":0.93,"t":6.59},"Store apps":{"m":5.33,"sd":1.359,"ci":[5.06,5.599],"p90":32.26,"rw":0.057,"st":{"backlog":2.34,"review":1.4,"qa":0.95,"partner":2.51,"work":3.84},"mean":11.04,"meds":0,"diff":5.407,"dci":[4.169,6.646],"pct":0.504,"p":8.3e-14,"d":1.21,"t":8.56},"Support":{"m":0.82,"sd":0.089,"ci":[0.802,0.838],"p90":2.14,"rw":0.0,"st":{"backlog":0.22,"review":0.0,"qa":0.0,"partner":0.0,"work":0.93},"mean":1.15,"meds":0,"diff":0.106,"dci":[0.083,0.129],"pct":0.114,"p":1.9e-16,"d":1.28,"t":9.02},"Other":{"m":4.419,"sd":0.995,"ci":[4.221,4.616],"p90":29.69,"rw":0.065,"st":{"backlog":1.94,"review":1.21,"qa":0.9,"partner":0.85,"work":5.08},"mean":9.99,"meds":0,"diff":3.611,"dci":[2.755,4.468],"pct":0.45,"p":3.5e-13,"d":1.17,"t":8.27}},"build":{"Integrations":{"m":3.325,"sd":0.29,"ci":[3.267,3.382],"p90":13.05,"rw":0.237,"st":{"backlog":0.14,"review":0.07,"qa":0.04,"partner":2.65,"work":2.8},"mean":5.7,"meds":[3.35,3.11,3.06,3.22,3.75,2.96,3.55,3.12,3.08,3.17,3.4,3.48,3.37,3.2,3.21,3.64,3.61,3.33,3.31,2.78,2.98,3.13,3.34,3.35,3.15,3.63,3.15,3.51,3.01,3.0,3.07,3.59,4.12,3.28,3.28,3.29,3.44,3.07,3.09,2.77,3.27,3.42,4.22,3.25,3.27,3.19,3.5,3.5,3.68,2.98,3.03,3.61,3.05,3.52,3.22,3.34,3.05,3.0,3.2,3.24,3.44,3.86,2.91,3.35,3.69,3.33,3.16,3.39,3.15,3.59,3.26,3.25,3.44,4.06,2.81,3.01,3.09,3.74,3.75,3.47,3.08,3.94,3.03,3.36,3.1,3.8,3.56,3.01,3.19,3.26,3.12,3.69,3.51,3.49,3.52,3.0,3.79,3.41,3.38,3.01],"diff":3.616,"dci":[3.37,3.862],"pct":0.521,"p":3.5e-53,"d":4.08,"t":28.85},"GC3":{"m":1.595,"sd":0.148,"ci":[1.566,1.625],"p90":9.94,"rw":0.069,"st":{"backlog":0.34,"review":0.13,"qa":0.09,"partner":1.94,"work":1.45},"mean":3.94,"meds":0,"diff":4.258,"dci":[3.457,5.059],"pct":0.727,"p":1.3e-17,"d":1.47,"t":10.42},"Store apps":{"m":2.908,"sd":0.315,"ci":[2.845,2.97],"p90":12.72,"rw":0.068,"st":{"backlog":0.39,"review":0.14,"qa":0.09,"partner":2.21,"work":2.52},"mean":5.34,"meds":0,"diff":7.829,"dci":[6.618,9.04],"pct":0.729,"p":1.8e-22,"d":1.79,"t":12.67},"Support":{"m":0.66,"sd":0.048,"ci":[0.65,0.669],"p90":1.94,"rw":0.0,"st":{"backlog":0.05,"review":0.0,"qa":0.0,"partner":0.0,"work":0.96},"mean":1.01,"meds":0,"diff":0.266,"dci":[0.248,0.283],"pct":0.287,"p":4.2e-68,"d":4.18,"t":29.55},"Other":{"m":2.452,"sd":0.25,"ci":[2.402,2.501],"p90":10.94,"rw":0.081,"st":{"backlog":0.36,"review":0.15,"qa":0.1,"partner":0.74,"work":3.29},"mean":4.65,"meds":0,"diff":5.579,"dci":[4.743,6.414],"pct":0.695,"p":2.2e-23,"d":1.85,"t":13.09}},"support":{"Integrations":{"m":6.859,"sd":1.217,"ci":[6.618,7.101],"p90":28.75,"rw":0.233,"st":{"backlog":1.76,"review":1.56,"qa":1.25,"partner":2.69,"work":4.6},"mean":11.86,"meds":[5.64,7.19,6.87,7.99,6.54,6.2,7.21,6.34,7.29,6.83,6.09,8.79,6.51,10.53,6.32,6.82,5.11,7.42,6.36,7.22,7.04,7.4,6.78,7.39,5.99,6.74,6.73,5.82,6.37,6.0,6.14,7.19,12.82,5.49,6.93,7.11,7.32,6.69,6.91,6.58,5.65,7.16,7.75,5.89,6.98,6.19,5.83,9.52,5.86,5.78,9.91,7.53,5.99,6.38,5.86,8.87,6.33,8.29,6.34,6.86,6.83,6.12,6.26,7.33,8.46,6.93,6.13,6.64,7.59,6.58,6.05,5.45,7.13,6.67,5.35,7.02,5.6,7.1,6.18,7.69,10.62,5.75,5.48,8.59,6.23,8.41,5.95,6.86,6.08,5.58,5.92,6.76,5.4,7.16,5.58,7.62,6.67,7.41,5.66,7.43],"diff":0.081,"dci":[-0.256,0.419],"pct":0.012,"p":0.64,"d":0.07,"t":0.47},"GC3":{"m":5.265,"sd":2.971,"ci":[4.676,5.855],"p90":17.62,"rw":0.066,"st":{"backlog":1.27,"review":1.25,"qa":1.21,"partner":2.01,"work":2.2},"mean":7.94,"meds":0,"diff":0.588,"dci":[-0.401,1.578],"pct":0.101,"p":0.25,"d":0.16,"t":1.17},"Store apps":{"m":8.726,"sd":3.673,"ci":[7.997,9.455],"p90":25.25,"rw":0.066,"st":{"backlog":1.94,"review":1.77,"qa":1.7,"partner":2.28,"work":4.28},"mean":11.96,"meds":0,"diff":2.011,"dci":[0.603,3.418],"pct":0.187,"p":0.0057,"d":0.4,"t":2.8},"Support":{"m":0.488,"sd":0.029,"ci":[0.482,0.494],"p90":0.98,"rw":0.0,"st":{"backlog":0.28,"review":0.0,"qa":0.0,"partner":0.0,"work":0.29},"mean":0.57,"meds":0,"diff":0.437,"dci":[0.421,0.453],"pct":0.473,"p":1.9e-89,"d":7.57,"t":53.55},"Other":{"m":7.481,"sd":3.551,"ci":[6.776,8.185],"p90":23.61,"rw":0.075,"st":{"backlog":1.46,"review":1.42,"qa":1.39,"partner":0.78,"work":5.87},"mean":10.91,"meds":0,"diff":0.55,"dci":[-0.537,1.636],"pct":0.068,"p":0.32,"d":0.14,"t":0.99}},"coord":{"Integrations":{"m":4.517,"sd":0.558,"ci":[4.407,4.628],"p90":17.36,"rw":0.24,"st":{"backlog":0.45,"review":0.29,"qa":0.18,"partner":2.69,"work":3.78},"mean":7.39,"meds":[4.88,3.92,5.02,4.53,4.31,4.05,4.95,4.57,3.69,4.86,4.47,4.25,4.02,5.27,5.11,4.73,4.52,4.31,4.35,4.29,4.45,4.08,4.53,4.33,4.2,3.75,4.48,3.46,5.06,3.64,3.91,4.13,5.39,4.26,4.08,5.01,4.39,3.99,4.0,4.87,4.12,4.63,4.98,4.3,4.56,4.55,5.13,4.31,4.15,4.22,3.77,6.64,4.18,3.66,4.56,4.27,4.61,3.5,6.89,4.77,3.95,5.15,4.88,4.27,4.94,4.67,4.34,4.88,3.99,4.8,4.95,3.91,3.62,4.65,4.25,5.02,5.43,4.83,4.31,4.44,5.1,4.42,4.61,5.62,3.74,4.95,5.21,4.86,4.68,4.34,4.46,4.29,4.98,4.88,4.44,4.02,4.67,4.62,4.32,4.41],"diff":2.423,"dci":[2.16,2.686],"pct":0.349,"p":2.8e-38,"d":2.56,"t":18.07},"GC3":{"m":2.462,"sd":0.738,"ci":[2.315,2.608],"p90":17.01,"rw":0.069,"st":{"backlog":1.01,"review":0.59,"qa":0.41,"partner":2.1,"work":1.86},"mean":5.96,"meds":0,"diff":3.392,"dci":[2.578,4.205],"pct":0.579,"p":7e-13,"d":1.16,"t":8.18},"Store apps":{"m":4.576,"sd":1.257,"ci":[4.326,4.825],"p90":22.77,"rw":0.069,"st":{"backlog":1.35,"review":0.74,"qa":0.48,"partner":2.37,"work":3.67},"mean":8.61,"meds":0,"diff":6.161,"dci":[4.927,7.396],"pct":0.574,"p":1.6e-16,"d":1.38,"t":9.78},"Support":{"m":0.619,"sd":0.062,"ci":[0.607,0.632],"p90":1.63,"rw":0.0,"st":{"backlog":0.15,"review":0.0,"qa":0.0,"partner":0.0,"work":0.73},"mean":0.88,"meds":0,"diff":0.306,"dci":[0.287,0.326],"pct":0.331,"p":1.2e-76,"d":4.4,"t":31.14},"Other":{"m":3.79,"sd":0.75,"ci":[3.641,3.939],"p90":19.83,"rw":0.078,"st":{"backlog":0.99,"review":0.59,"qa":0.43,"partner":0.78,"work":4.73},"mean":7.52,"meds":0,"diff":4.24,"dci":[3.394,5.087],"pct":0.528,"p":1.6e-16,"d":1.39,"t":9.82}},"full":{"Integrations":{"m":1.515,"sd":0.155,"ci":[1.485,1.546],"p90":9.38,"rw":0.145,"st":{"backlog":0.03,"review":0.01,"qa":0.01,"partner":2.63,"work":1.11},"mean":3.79,"meds":[1.67,1.71,1.48,1.51,1.51,1.32,1.63,1.84,1.6,1.36,1.68,1.7,1.54,1.38,1.6,1.58,1.63,1.36,1.4,1.84,1.54,1.79,1.79,1.51,1.6,1.51,1.25,1.3,1.35,1.48,1.53,1.3,1.52,1.55,1.36,1.51,1.55,1.61,1.45,1.44,1.4,1.73,1.82,1.45,1.42,1.72,1.61,1.81,1.34,1.31,1.29,1.47,1.28,1.52,1.49,1.47,1.56,1.39,1.37,1.36,1.68,1.29,1.61,1.37,1.51,1.78,1.55,1.24,1.53,1.36,1.47,1.48,1.5,1.81,1.55,1.59,1.23,1.58,1.8,1.52,1.57,1.44,1.41,1.47,1.39,1.71,1.7,1.5,1.63,1.48,1.37,1.46,1.48,1.36,1.42,1.79,1.29,1.61,1.3,1.6],"diff":5.425,"dci":[5.184,5.666],"pct":0.782,"p":2.2e-68,"d":6.24,"t":44.15},"GC3":{"m":0.767,"sd":0.027,"ci":[0.762,0.773],"p90":7.13,"rw":0.039,"st":{"backlog":0.08,"review":0.02,"qa":0.01,"partner":1.89,"work":0.68},"mean":2.68,"meds":0,"diff":5.086,"dci":[4.286,5.886],"pct":0.869,"p":5.4e-22,"d":1.76,"t":12.46},"Store apps":{"m":1.266,"sd":0.11,"ci":[1.244,1.287],"p90":8.57,"rw":0.04,"st":{"backlog":0.1,"review":0.02,"qa":0.01,"partner":2.25,"work":1.07},"mean":3.45,"meds":0,"diff":9.471,"dci":[8.262,10.681],"pct":0.882,"p":6.3e-28,"d":2.17,"t":15.35},"Support":{"m":0.238,"sd":0.006,"ci":[0.237,0.239],"p90":0.41,"rw":0.0,"st":{"backlog":0.01,"review":0.0,"qa":0.0,"partner":0.0,"work":0.27},"mean":0.28,"meds":0,"diff":0.687,"dci":[0.672,0.702],"pct":0.743,"p":1.1e-97,"d":12.72,"t":89.92},"Other":{"m":0.999,"sd":0.04,"ci":[0.991,1.007],"p90":4.44,"rw":0.046,"st":{"backlog":0.08,"review":0.02,"qa":0.01,"partner":0.73,"work":1.25},"mean":2.08,"meds":0,"diff":7.031,"dci":[6.197,7.865],"pct":0.876,"p":3.2e-30,"d":2.34,"t":16.53}},"partner":{"Integrations":{"m":1.411,"sd":0.105,"ci":[1.39,1.432],"p90":5.56,"rw":0.145,"st":{"backlog":0.04,"review":0.01,"qa":0.01,"partner":1.35,"work":1.12},"mean":2.53,"meds":[1.42,1.41,1.43,1.27,1.51,1.5,1.32,1.45,1.56,1.61,1.25,1.33,1.64,1.33,1.48,1.42,1.51,1.3,1.3,1.32,1.34,1.28,1.37,1.5,1.58,1.31,1.37,1.35,1.53,1.28,1.34,1.66,1.48,1.4,1.4,1.36,1.37,1.22,1.65,1.47,1.36,1.57,1.31,1.39,1.41,1.48,1.29,1.37,1.42,1.34,1.42,1.27,1.35,1.39,1.42,1.43,1.44,1.39,1.27,1.52,1.44,1.46,1.56,1.26,1.52,1.54,1.36,1.48,1.56,1.34,1.27,1.41,1.56,1.24,1.26,1.34,1.28,1.32,1.42,1.37,1.43,1.68,1.39,1.54,1.47,1.41,1.42,1.38,1.38,1.37,1.31,1.44,1.39,1.41,1.3,1.61,1.28,1.49,1.56,1.34],"diff":5.53,"dci":[5.29,5.77],"pct":0.797,"p":1.4e-68,"d":6.39,"t":45.19},"GC3":{"m":0.76,"sd":0.024,"ci":[0.755,0.764],"p90":4.11,"rw":0.039,"st":{"backlog":0.06,"review":0.02,"qa":0.01,"partner":0.97,"work":0.68},"mean":1.74,"meds":0,"diff":5.094,"dci":[4.294,5.894],"pct":0.87,"p":4.9e-22,"d":1.76,"t":12.48},"Store apps":{"m":1.182,"sd":0.084,"ci":[1.165,1.199],"p90":5.19,"rw":0.041,"st":{"backlog":0.07,"review":0.02,"qa":0.01,"partner":1.15,"work":1.06},"mean":2.32,"meds":0,"diff":9.555,"dci":[8.345,10.765],"pct":0.89,"p":3.4e-28,"d":2.19,"t":15.48},"Support":{"m":0.238,"sd":0.007,"ci":[0.237,0.24],"p90":0.41,"rw":0.0,"st":{"backlog":0.01,"review":0.0,"qa":0.0,"partner":0.0,"work":0.27},"mean":0.28,"meds":0,"diff":0.687,"dci":[0.672,0.702],"pct":0.743,"p":6.1e-98,"d":12.7,"t":89.84},"Other":{"m":0.999,"sd":0.044,"ci":[0.99,1.007],"p90":3.64,"rw":0.048,"st":{"backlog":0.08,"review":0.02,"qa":0.01,"partner":0.38,"work":1.24},"mean":1.74,"meds":0,"diff":7.032,"dci":[6.198,7.865],"pct":0.876,"p":3.2e-30,"d":2.34,"t":16.53}}},"stage":{},"base":{},"hist":{"base":{"Integrations":[0,0,0,0,0,4,7,38,57,101,241,397,610,889,1218,1473,1858,2175,2534,2852,3137,3211,3240,2854,2541,2089,1609,1217,923,676,563,421,294,149,9,0]},"full":{"Integrations":[0,1,5,39,55,68,102,326,709,1065,2971,5171,4368,3381,2579,2249,2066,2080,2219,2186,2030,1785,1507,1198,902,610,407,273,160,73,43,18,5,2,0,0]},"partner":{"Integrations":[0,0,13,33,52,85,100,326,646,1047,2945,5254,4519,3787,3365,3182,3165,2926,2451,2114,1594,1134,826,572,340,185,115,55,23,18,7,4,1,0,0,0]}},"dose":[{"d":0,"m":7.217,"sd":1.191,"lo":6.878,"hi":7.556},{"d":0.2,"m":4.877,"sd":0.76,"lo":4.66,"hi":5.093},{"d":0.4,"m":3.666,"sd":0.367,"lo":3.562,"hi":3.77},{"d":0.6,"m":2.915,"sd":0.226,"lo":2.85,"hi":2.979},{"d":0.8,"m":2.233,"sd":0.17,"lo":2.185,"hi":2.281},{"d":1,"m":1.571,"sd":0.166,"lo":1.524,"hi":1.618}],"bins":[-1.301,-1.201,-1.1009,-1.0009,-0.9008,-0.8007,-0.7007,-0.6006,-0.5006,-0.4005,-0.3005,-0.2004,-0.1003,-0.0003,0.0998,0.1998,0.2999,0.3999,0.5,0.6001,0.7001,0.8002,0.9002,1.0003,1.1003,1.2004,1.3005,1.4005,1.5006,1.6006,1.7007,1.8007,1.9008,2.0009,2.1009,2.201,2.301],"logn":{"base":{"Integrations":{"mu":1.9136,"sigma":1.0827,"n":37387},"GC3":{"mu":1.4976,"sigma":1.1582,"n":58392},"Store apps":{"mu":2.0915,"sigma":1.0501,"n":31770},"Support":{"mu":-0.0517,"sigma":0.7151,"n":17396},"Other":{"mu":1.9153,"sigma":1.0231,"n":41887}},"full":{"Integrations":{"mu":0.6564,"sigma":1.1057,"n":40653},"GC3":{"mu":0.1442,"sigma":1.177,"n":71716},"Store apps":{"mu":0.5504,"sigma":1.0877,"n":39133},"Support":{"mu":-1.3723,"sigma":0.4863,"n":17491},"Other":{"mu":0.2124,"sigma":0.8821,"n":51978}},"partner":{"Integrations":{"mu":0.4692,"sigma":0.9044,"n":40884},"GC3":{"mu":-0.0168,"sigma":0.9688,"n":71460},"Store apps":{"mu":0.3703,"sigma":0.8924,"n":39346},"Support":{"mu":-1.3688,"sigma":0.4799,"n":17126},"Other":{"mu":0.1636,"sigma":0.7906,"n":51891}}}};</script>
+<script>
+/* ---------- process optimisation: lever tests, statistics, optimal flow ---------- */
+(function(){
+const P=window.__PX,$=id=>document.getElementById(id),L=P.lev,I="Integrations";
+const TEAMS=["Integrations","GC3","Store apps","Support","Other"],TN={Integrations:"Integrations",GC3:"GC3 / gOnline","Store apps":"Store apps",Support:"Support",Other:"Platform and data"};
+const LV=[["base","Today","var(--orange)"],["review","Automated code review","var(--pw)"],["qa","Automated QA","var(--ps)"],["build","Factory drafts spec and code","var(--blue)"],["coord","Coordination time freed","#8a63d2"],["support","Support triage","var(--grey)"],["full","Full software factory","var(--green)"],["partner","Factory + faster partner","var(--green)"]];
+const LN=Object.fromEntries(LV.map(x=>[x[0],x[1]])),LC=Object.fromEntries(LV.map(x=>[x[0],x[2]]));
+const f1=v=>v>=10?v.toFixed(0):v.toFixed(1),pc=v=>Math.round(v*100)+"%";
+const pv=p=>p<0.001?"&lt; 0.001":p.toFixed(p<0.01?3:2);
+const SVG=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" style="display:block;overflow:visible">${body}</svg>`;
+const T=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="12" fill="var(--sub)"${a?` text-anchor="${a}"`:""}>${t}</text>`;
+const b=L.base[I],f=L.full[I],pp=L.partner[I];
+
+/* hero */
+$("oWinT").textContent=f1(b.m);$("oWinA").textContent=f1(f.m);$("lwT").style.width="100%";$("lwF").style.width=(f.m/b.m*100)+"%";
+$("oP90T").textContent=f1(b.p90);$("oP90F").textContent=f1(f.p90);$("lpF").style.width=(f.p90/b.p90*100)+"%";
+const qd=k=>L[k][I].st.backlog+L[k][I].st.review+L[k][I].st.qa;
+$("oQT").textContent=f1(qd("base"));$("oQF").textContent=qd("full").toFixed(2);$("lqF").style.width=Math.max(1,qd("full")/qd("base")*100)+"%";
+
+/* patterns */
+const cv=s=>L.base[s].sd/L.base[s].m;
+const PT=[
+ ["Rework","Integration work loops back 3.5 times more",pc(b.rw),"of integration requests",`go back to development at least once after review or QA, against ${pc(L.base.GC3.rw)} in GC3 and ${pc(L.base["Store apps"].rw)} in store apps. Every loop puts the request back in a queue.`,"Tests written by the factory before review; with the full factory loops fall to "+pc(f.rw)+"."],
+ ["Tail","One in ten integration requests takes over a month",f1(b.p90)+" days","slowest 10%",`against a median of ${f1(b.m)} days: ${(b.p90/b.m).toFixed(1)} times the median. Log lead times follow a normal curve (σ = ${P.logn.base[I].sigma.toFixed(2)}), so the long tail is built into the flow, not bad luck.`,"Cut the queues, not the work: the slowest 10% drop to "+f1(f.p90)+" days."],
+ ["Variance","Over-loaded teams are unpredictable",pc(cv("GC3")),"swing in GC3",`From one half-year to the next, the typical lead time swings by ${pc(cv("GC3"))} in GC3, ${pc(cv("Store apps"))} in store apps and ${pc(cv("Other"))} in platform and data, against ${pc(cv(I))} in integrations (coefficient of variation).`,"Plan on ranges, not averages, and take load off the teams above 100%."],
+ ["Capacity","Freeing time beats automating review",pc(L.coord[I].pct),"faster",`Giving engineers back about 10% of their week (status updates, hand-offs, coordination) cuts integration lead time by ${pc(L.coord[I].pct)}. Automated code review on its own cuts it by ${pc(L.review[I].pct)}. In the model only about 35% of a week goes to tickets.`,"Automate the coordination around the work, not only the work."],
+ ["Bottleneck","Automating one step moves the queue",(L.qa.GC3.p90/L.base.GC3.p90*100-100).toFixed(0)+"%","slower tail in GC3",`With only QA automated, the slowest 10% of GC3 requests take ${f1(L.qa.GC3.p90)} days instead of ${f1(L.base.GC3.p90)} (p &lt; 0.001). Store apps and platform get slower too, while integrations gets faster.`,"Cover the whole flow at once; a single automated step pushes the wait elsewhere."],
+ ["Separate queues","Support automation does not speed engineering",pc(L.support[I].pct),"change in integrations",`Support triage halves support lead time (${L.base.Support.m.toFixed(2)} to ${L.support.Support.m.toFixed(2)} days), but integration lead time barely moves (p = ${pv(L.support[I].p)}, not significant).`,"Treat support and engineering as two fixes with two business cases."],
+ ["Next bottleneck","After automation, the partner is the wait",pc(f.st.partner/f.mean),"of what's left",`With the factory, ${pc(f.st.partner/f.mean)} of an integration request's remaining time is waiting on the partner. Halving partner turnaround (sandboxes and contract tests; our assumption) cuts the slowest 10% from ${f1(f.p90)} to ${f1(pp.p90)} days.`,"Next step after the factory: automated partner certification."],
+ ["Returns","The first 20% of automation does the most",pc(1-P.dose[1].m/P.dose[0].m),"from the first 20%",`Moving every lever from 0 to 20% of its full level cuts integration lead time from ${f1(P.dose[0].m)} to ${f1(P.dose[1].m)} days. The last 20% takes it from ${f1(P.dose[4].m)} to ${f1(P.dose[5].m)}. Queues near full load react sharply to small relief.`,"Start small and early; a first-year factory already captures most of the speed."]];
+$("pats").innerHTML=PT.map(([t,h,n,n2,txt,fix])=>`<div class="card find"><span class="tag time">${t}</span><h3>${h}</h3><div><span class="n">${n}</span> <span class="sub" style="font-size:14px">${n2}</span></div><p class="small" style="margin:0">${txt}</p><div class="row"><b>What to do</b><span>${fix}</span></div><span class="src">Simulation, 100 runs per setting <span class="est">model</span></span></div>`).join("");
+
+/* stage bars */
+const SG=[["backlog","Waiting for an engineer","var(--red)"],["review","Waiting for review","var(--orange)"],["qa","Waiting for QA","var(--amber)"],["partner","With the partner","var(--grey)"],["work","In work","var(--blue)"]];
+$("stLeg").innerHTML=SG.map(([k,n,c])=>`<span style="--c:${c}">${n}</span>`).join("");
+let team=I;
+$("lvSeg").innerHTML=TEAMS.map(s=>`<button data-s="${s}"${s===team?' class="on"':""}>${TN[s]}</button>`).join("");
+$("lvSeg").querySelectorAll("button").forEach(bt=>bt.onclick=()=>{team=bt.dataset.s;$("lvSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===bt));drawLv()});
+function drawLv(){
+  const ks=LV.map(x=>x[0]),mx=Math.max(...ks.map(k=>L[k][team].mean));
+  $("stBars").innerHTML=ks.map(k=>{const o=L[k][team];return `<div class="bar" data-t="<b>${LN[k]}</b><br>${SG.map(([g,n])=>`${n}: ${o.st[g].toFixed(2)} days`).join("<br>")}<br>Median ${o.m.toFixed(2)} · p90 ${o.p90.toFixed(1)} days"><span>${LN[k]}</span><span class="t" style="width:${o.mean/mx*100}%">${SG.map(([g,,c])=>`<i style="width:${o.st[g]/o.mean*100}%;background:${c}"></i>`).join("")}</span><span class="v">${f1(o.mean)} d</span></div>`}).join("");
+  $("stBars").querySelectorAll(".bar").forEach(el=>{el.onmousemove=e=>showTipX(e,el.dataset.t);el.onmouseleave=()=>tipX.hidden=true});
+  /* forest */
+  const fk=ks.filter(k=>k!=="base"),W=520,rh=30,H=fk.length*rh+30,x0=170,x1=W-40,mxd=Math.max(...fk.map(k=>L[k][team].dci[1]))*1.05,mnd=Math.min(0,...fk.map(k=>L[k][team].dci[0])),sx=v=>x0+(v-mnd)/(mxd-mnd)*(x1-x0);
+  let g=`<line x1="${sx(0)}" x2="${sx(0)}" y1="0" y2="${H-22}" stroke="var(--line)"/>`;
+  fk.forEach((k,i)=>{const o=L[k][team],y=i*rh+14;g+=T(0,y+4,LN[k])+`<line x1="${sx(o.dci[0])}" x2="${sx(o.dci[1])}" y1="${y}" y2="${y}" stroke="${LC[k]}" stroke-width="2"/><rect x="${sx(Math.min(0,o.diff))}" y="${y-7}" width="${Math.abs(sx(o.diff)-sx(0))}" height="14" rx="3" fill="${LC[k]}" opacity=".35"/><circle cx="${sx(o.diff)}" cy="${y}" r="4.5" fill="${LC[k]}"/>`+T(Math.min(sx(o.dci[1])+6,W-4),y+4,o.diff.toFixed(1),sx(o.dci[1])+6>W-30?"end":null)});
+  const tk=[0,Math.round(mxd/2*10)/10,Math.floor(mxd*10)/10];tk.forEach(v=>g+=T(sx(v),H-6,v+" d","middle"));
+  $("forest").innerHTML=SVG(W,H,g);
+  $("lvTab").innerHTML=`<tr><th>Lever</th><th>Median</th><th>Change</th><th>p</th><th>d</th></tr>`+fk.map(k=>{const o=L[k][team];return `<tr><td>${LN[k]}</td><td>${o.m.toFixed(2)} d</td><td>${o.pct>0?"−":"+"}${Math.abs(Math.round(o.pct*100))}%</td><td>${pv(o.p)}</td><td>${o.d.toFixed(1)}</td></tr>`}).join("")+`<tr><td>Today</td><td>${L.base[team].m.toFixed(2)} d</td><td colspan="3">±${L.base[team].sd.toFixed(2)} days run to run</td></tr>`}
+const tipX=$("tip");function showTipX(e,h){tipX.innerHTML=h;tipX.hidden=false;const w=tipX.offsetWidth,hh=tipX.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tipX.style.left=x+"px";tipX.style.top=y+"px"}
+drawLv();
+
+/* histogram with lognormal fit */
+const BN=P.bins,lo=BN[0],hi=BN[BN.length-1];
+function drawHist(k){
+  const h=P.hist[k][I],n=h.reduce((a,c)=>a+c,0),ln=P.logn[k][I],W=760,H=230,x0=30,x1=W-10,y1=H-28,sx=v=>x0+(v-lo)/(hi-lo)*(x1-x0),bw=(hi-lo)/h.length;
+  const dens=h.map(c=>c/n/bw),mu=ln.mu/Math.LN10,sg=ln.sigma/Math.LN10,pdf=x=>Math.exp(-((x-mu)**2)/(2*sg*sg))/(sg*Math.sqrt(2*Math.PI));
+  const my=Math.max(...dens,pdf(mu))*1.1,sy=v=>y1-v/my*(y1-10);
+  let g="";h.forEach((c,i)=>{const x=sx(BN[i]);g+=`<rect x="${x+.5}" y="${sy(dens[i])}" width="${Math.max(0,sx(BN[i+1])-x-1)}" height="${y1-sy(dens[i])}" fill="${LC[k]}" opacity=".45"/>`});
+  let d="";for(let i=0;i<=200;i++){const x=lo+(hi-lo)*i/200;d+=(i?"L":"M")+sx(x).toFixed(1)+","+sy(pdf(x)).toFixed(1)}g+=`<path d="${d}" fill="none" stroke="var(--text)" stroke-width="1.6"/>`;
+  [[L[k][I].m,"median"],[L[k][I].p90,"slowest 10%"]].forEach(([v,t])=>{const x=sx(Math.log10(v));g+=`<line x1="${x}" x2="${x}" y1="12" y2="${y1}" stroke="var(--text)" stroke-dasharray="4 3"/>`+T(x+4,22,t+": "+f1(v)+" d")});
+  [0.1,0.3,1,3,10,30,100].forEach(v=>{const x=sx(Math.log10(v));g+=`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y1+4}" stroke="var(--line)"/>`+T(x,H-8,v>=1?v+" d":v+"","middle")});
+  g+=`<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="var(--line)"/>`;
+  $("hist").innerHTML=SVG(W,H,g);
+  const o=L[k][I];$("hStat").innerHTML=[["Median",f1(o.m)+" days"],["Mean",f1(o.mean)+" days"],["Slowest 10%",f1(o.p90)+" days"],["Log-normal fit","μ = "+ln.mu.toFixed(2)+", σ = "+ln.sigma.toFixed(2)],["Requests simulated",ln.n.toLocaleString("en-US")],["Loop back after review or QA",pc(o.rw)]].map(([a,v])=>`<div><span class="small">${a}</span><b>${v}</b></div>`).join("")}
+$("hSeg").querySelectorAll("button").forEach(bt=>bt.onclick=()=>{$("hSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===bt));drawHist(bt.dataset.k)});
+drawHist("base");
+
+/* normal curves of run medians */
+(function(){const ks=["base","review","qa","coord","build","full"],W=520,H=270,x0=10,x1=W-10,y1=H-66,mx=Math.max(...ks.map(k=>L[k][I].m+3.2*L[k][I].sd)),sx=v=>x0+v/mx*(x1-x0);
+  const pdf=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI)),my=Math.max(...ks.map(k=>pdf(L[k][I].m,L[k][I].m,L[k][I].sd))),sy=v=>y1-v/my*(y1-8);
+  let g="";ks.forEach((k,j)=>{const o=L[k][I];let d="";for(let i=0;i<=160;i++){const x=Math.max(0,o.m-3.5*o.sd)+7*o.sd*i/160;d+=(i?"L":"M")+sx(x).toFixed(1)+","+sy(pdf(x,o.m,o.sd)).toFixed(1)}
+    g+=`<path d="${d}" fill="${LC[k]}" fill-opacity=".12" stroke="${LC[k]}" stroke-width="1.8"/>`;const ry=y1+8+j*5;(o.meds||[]).forEach(v=>g+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${ry}" y2="${ry+4}" stroke="${LC[k]}" stroke-opacity=".7"/>`)});
+  g+=`<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="var(--line)"/>`;for(let v=0;v<=mx;v+=2)g+=T(sx(v),H-4,v+" d","middle");
+  $("norms").innerHTML=SVG(W,H,g);$("nLeg").innerHTML=ks.map(k=>`<span style="--c:${LC[k]}">${LN[k]}: ${L[k][I].m.toFixed(1)} ± ${L[k][I].sd.toFixed(1)} d</span>`).join("")})();
+
+/* dose response */
+(function(){const D=P.dose,W=520,H=240,x0=44,x1=W-14,y1=H-30,my=Math.ceil(D[0].hi+.5),sx=v=>x0+v*(x1-x0),sy=v=>y1-v/my*(y1-10);
+  let band="M"+D.map(o=>sx(o.d)+","+sy(o.hi)).join("L")+"L"+D.slice().reverse().map(o=>sx(o.d)+","+sy(o.lo)).join("L")+"Z";
+  let g=`<path d="${band}" fill="var(--blue)" opacity=".18"/><path d="M${D.map(o=>sx(o.d)+","+sy(o.m)).join("L")}" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
+  D.forEach(o=>g+=`<circle cx="${sx(o.d)}" cy="${sy(o.m)}" r="4" fill="var(--blue)"/>`+T(sx(o.d)+(o.d<1?7:-7),sy(o.m)-9,o.m.toFixed(1),o.d<1?"start":"end")+T(sx(o.d),H-8,Math.round(o.d*100)+"%","middle"));
+  for(let v=0;v<=my;v+=2)g+=`<line x1="${x0}" x2="${x1}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--hair)"/>`+T(x0-6,sy(v)+4,v+" d","end");
+  $("dose").innerHTML=SVG(W,H,g)})();
+
+/* team table */
+$("tmTab").innerHTML=`<tr><th>Team</th><th>Median today</th><th>Median with factory</th><th>Change (95% CI)</th><th>p90 today</th><th>p90 with factory</th><th>p</th></tr>`+TEAMS.map(s=>{const a=L.base[s],c=L.full[s];return `<tr><td>${TN[s]}</td><td>${a.m.toFixed(2)} d</td><td>${c.m.toFixed(2)} d</td><td>−${c.diff.toFixed(1)} d (${c.dci[0].toFixed(1)} to ${c.dci[1].toFixed(1)})</td><td>${f1(a.p90)} d</td><td>${f1(c.p90)} d</td><td>${pv(c.p)}</td></tr>`}).join("");
+
+/* optimal flow */
+const st=b.st,sf=f.st,box=(t,d,c)=>`<div class="fs ${c||""}"><b>${t}</b><span>${d}</span></div>`,ar='<i class="fa">→</i>';
+$("flT").innerHTML=[box("Request arrives","Jira ticket"),box("Waits for an engineer",st.backlog.toFixed(1)+" days","w"),box("Scoped and built by hand","people write the spec, code and tests"),box("Waits for review",st.review.toFixed(1)+" days","w"),box("Waits for QA",st.qa.toFixed(1)+" days","w"),box("With the partner",st.partner.toFixed(1)+" days, 42% of requests","p"),box("Done","median "+f1(b.m)+" days")].join(ar);
+$("flTn").innerHTML=`<b>${pc(b.rw)}</b> of requests loop back from review or QA to development. ${pc((st.backlog+st.review+st.qa)/b.mean)} of the average request's time is spent in internal queues.`;
+$("flF").innerHTML=[box("Request arrives","Jira ticket or partner document"),box("Factory drafts spec, code and tests","minutes, from the partner's documents","a"),box("Engineer approves","about 30% of today's review effort"),box("Automated QA","people check the exceptions","a"),box("With the partner",sf.partner.toFixed(1)+" days, next to automate","p"),box("Done","median "+f1(f.m)+" days")].join(ar);
+$("flFn").innerHTML=`Queues fall to ${(sf.backlog+sf.review+sf.qa).toFixed(2)} days per request and loops to <b>${pc(f.rw)}</b>. The partner wait is now ${pc(sf.partner/f.mean)} of what is left; halving it brings the median to ${f1(pp.m)} days and the slowest 10% to ${f1(pp.p90)}.`;
+$("rules").innerHTML=["<b>Machines draft, people approve.</b> The factory writes the first version of the spec, code and tests; engineers review instead of starting from blank.","<b>No queue between steps.</b> Most of today's time is waiting, so the gain comes from removing hand-offs, not from typing faster.","<b>Tests before code.</b> Integration work loops back three times more than other teams'; tests from the partner's documents catch it before review.","<b>Cover the whole flow at once.</b> One automated step on its own pushes the queue to the next team.","<b>Then fix the partner hand-off.</b> Once internal waits are gone, partner turnaround sets the pace."].map(x=>`<li>${x}</li>`).join("");
+const AL=[["Scoping and specification","77%"],["Development","95%"],["Code review","70%"],["QA testing","70%"],["Product owner checks","80%"],["Support triage","86%"],["Coordination time given back","about 10% of the week"]];
+$("alTab").innerHTML=`<tr><th>Step</th><th>Automated</th></tr>`+AL.map(([a,v])=>`<tr><td>${a}</td><td>${v}</td></tr>`).join("");
 })();
 </script>
 <script>
