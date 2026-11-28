@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GrubTech Engineering Outlook</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+:root{
+  --bg:#f5f5f7;--card:#ffffff;--card2:#fbfbfd;--text:#1d1d1f;--sub:#6e6e73;--faint:#86868b;--line:#d2d2d7;--hair:#e8e8ed;
+  --blue:#0071e3;--green:#248a3d;--red:#d70015;--orange:#c93400;--amber:#ff9f0a;--grey:#aeaeb2;
+  --blueBg:rgba(0,113,227,.08);--greenBg:rgba(36,138,61,.09);--redBg:rgba(215,0,21,.07);--amberBg:rgba(255,159,10,.12);
+  --shadow:none;--pg:#2f7d4f;--ps:#a87410;--pw:#1f5fbf;--sea:#e9eef3;--land:#d9dde3;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;
+  --g:max(16px,env(safe-area-inset-left));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#000;--card:#1c1c1e;--card2:#232326;--text:#f5f5f7;--sub:#a1a1a6;--faint:#8e8e93;--line:#38383a;--hair:#2c2c2e;
+  --blue:#2997ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--amber:#ffd60a;--grey:#636366;
+  --blueBg:rgba(41,151,255,.14);--greenBg:rgba(48,209,88,.13);--redBg:rgba(255,69,58,.13);--amberBg:rgba(255,214,10,.12);--shadow:none;--pg:#4cc07a;--ps:#e0b04a;--pw:#5b9bff;--sea:#0f1720;--land:#2a2f36}}
+:root[data-theme="dark"]{
+  --bg:#000;--card:#1c1c1e;--card2:#232326;--text:#f5f5f7;--sub:#a1a1a6;--faint:#8e8e93;--line:#38383a;--hair:#2c2c2e;
+  --blue:#2997ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--amber:#ffd60a;--grey:#636366;
+  --blueBg:rgba(41,151,255,.14);--greenBg:rgba(48,209,88,.13);--redBg:rgba(255,69,58,.13);--amberBg:rgba(255,214,10,.12);--shadow:none;--pg:#4cc07a;--ps:#e0b04a;--pw:#5b9bff;--sea:#0f1720;--land:#2a2f36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.47;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(var(--g),env(safe-area-inset-right))}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+nav .wrap{display:flex;align-items:center;gap:6px;height:52px;overflow-x:auto;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav b{font-size:15px;font-weight:600;margin-right:10px;white-space:nowrap}
+nav a{font-size:13px;color:var(--sub);text-decoration:none;padding:8px 10px;border-radius:980px;white-space:nowrap;min-height:32px}
+.thm{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}.thm:hover{border-color:var(--text)}
+nav a.on{color:var(--text);background:var(--card);box-shadow:var(--shadow)}
+section{padding:64px 0 8px}
+.eyebrow{font-size:15px;font-weight:700;margin:0 0 6px;color:var(--sub)}
+#grow .eyebrow{color:var(--pg)}#savings .eyebrow,#money .eyebrow,#findings .eyebrow{color:var(--ps)}#capacity .eyebrow,#whatif .eyebrow{color:var(--pw)}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.07;letter-spacing:-.02em;margin:0 0 14px;font-weight:700}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;font-weight:700}
+h3{font-size:19px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+.lede{font-size:clamp(18px,2.2vw,21px);color:var(--sub);max-width:760px;margin:0 0 28px}
+.card{background:var(--card);border-radius:14px;padding:22px;border:1px solid var(--hair)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.g3,.g2,.g4{grid-template-columns:1fr}}
+.big{font-size:clamp(36px,5vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.k{font-size:14px;color:var(--sub);margin-top:4px}
+.src{display:block;font-size:12px;color:var(--faint);margin-top:12px;line-height:1.4}
+.src::before{content:"Source: ";font-weight:600}
+.est{font-size:12px;font-style:italic;color:var(--sub);margin-left:4px}.est::before{content:"("}.est::after{content:")"}
+.fact{font-size:12px;font-style:italic;color:var(--sub)}.fact::before{content:"("}.fact::after{content:")"}
+.red{color:var(--red)}.green{color:var(--green)}.blue{color:var(--blue)}.sub{color:var(--sub)}
+.hero{padding-top:56px}
+.hero .card .big{font-size:clamp(40px,6vw,60px)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);background:var(--card);border-radius:980px;padding:6px 12px;box-shadow:var(--shadow)}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:170px 1fr 92px;align-items:center;gap:12px;font-size:14px;cursor:default}
+.bar .t{height:22px;border-radius:6px;background:var(--hair);overflow:hidden;display:flex}
+.bar .t i{display:block;height:100%}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:600px){.bar{grid-template-columns:110px 1fr 70px;font-size:13px}}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--sub);margin:4px 0 14px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+/* findings */
+.find{display:flex;flex-direction:column;gap:10px}
+.find .n{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.find .row{display:flex;gap:10px;font-size:14px}
+.find .row b{min-width:92px;color:var(--sub);font-weight:500}
+.tag{font-size:13px;font-weight:700;align-self:flex-start}
+.tag.cost{color:var(--red)}.tag.time{color:var(--orange)}.tag.risk{color:var(--red)}
+/* segmented */
+.seg{display:inline-flex;background:var(--hair);border-radius:10px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;min-height:36px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+/* scenes */
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sc{font:inherit;text-align:left;border:1px solid var(--hair);background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--text);min-height:64px}
+.sc small{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin-bottom:2px}
+.sc span{font-size:14px;font-weight:600;line-height:1.3}
+.sc.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blueBg)}
+.player{margin-top:18px}
+.ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.btn{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:980px;padding:10px 20px;background:var(--blue);color:#fff;cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--hair);color:var(--text)}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--blue);height:44px}
+.wk{font-variant-numeric:tabular-nums;font-size:14px;color:var(--sub);min-width:120px}
+.caption{font-size:19px;font-weight:600;min-height:56px;letter-spacing:-.01em;margin:6px 0 2px}
+.caption small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.lanes{grid-template-columns:1fr}}
+.lane{background:var(--card2);border:1px solid var(--hair);border-radius:14px;padding:14px}
+.lane h4{margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px}
+.st .box{width:100%;height:150px;border-radius:10px;background:var(--card);border:1px solid var(--hair);display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:2px;padding:5px;overflow:hidden;position:relative;transition:border-color .3s}
+.st .box i{width:8px;height:8px;border-radius:2px;background:var(--amber);opacity:.9}
+.st .box i.ev{background:var(--blue)}
+.st.hot .box{border-color:var(--red);box-shadow:0 0 0 2px var(--redBg)}
+.st .lb{font-size:11px;color:var(--sub);text-align:center;line-height:1.2}
+.st .ct{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.st.hot .ct{color:var(--red)}
+.prog{height:8px;border-radius:4px;background:var(--hair);margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .2s}
+.lane .pl{font-size:12px;color:var(--sub);margin-top:6px;display:flex;justify-content:space-between}
+.result{margin-top:16px;display:none}
+.result.show{display:block;animation:up .5s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.rt th{text-align:right;font-size:12px;color:var(--sub);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.rt th:first-child,.rt td:first-child{text-align:left}
+.rt td{padding:10px 8px;border-bottom:1px solid var(--hair);text-align:right}
+.rt td.d{font-weight:700;color:var(--green)}
+.rt td.dn{font-weight:700;color:var(--sub)}
+/* capacity */
+.gauge{height:12px;border-radius:6px;background:var(--hair);position:relative;margin:10px 0 6px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.gauge b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);left:calc(100%/1.3)}
+/* automation table */
+.at{width:100%;border-collapse:collapse;font-size:14px}
+.at th{font-size:12px;color:var(--sub);text-align:left;font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.at td{padding:11px 8px;border-bottom:1px solid var(--hair);vertical-align:top}
+.at td.r,.at th.r{text-align:right;font-variant-numeric:tabular-nums}
+.at tr.tot td{font-weight:700;border-bottom:0;font-size:15px}
+.range{position:relative;height:8px;background:var(--hair);border-radius:4px;min-width:90px;margin-top:6px}
+.range i{position:absolute;top:0;bottom:0;background:var(--green);border-radius:4px;opacity:.85}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;max-width:280px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--blue);font-size:15px;min-height:32px}
+.small{font-size:14px;color:var(--sub)}
+ol.steps{padding-left:20px;margin:0}ol.steps li{margin:0 0 10px}
+footer{padding:56px 0 64px;font-size:12px;color:var(--faint)}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--sub);font-size:11px;font-family:var(--font)}
+.floor{position:relative;height:540px;border-radius:14px;overflow:hidden;background:var(--card2);border:1px solid var(--hair);margin-top:6px;touch-action:none}
+@media(max-width:600px){.floor{height:400px}}
+.floor canvas{display:block;width:100%!important;height:100%!important;cursor:grab}
+.lbls{position:absolute;inset:0;pointer-events:none}
+.lb3{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:12px;color:var(--sub);font-weight:500}
+.lb3.zone{font-size:13px;font-weight:700;color:var(--text);transform:translate(-100%,-50%);text-align:right;padding-right:6px}
+.lb3.zone small{display:block;font-weight:500;color:var(--sub);font-size:11px}
+.lb3.cnt{font-weight:700;color:var(--text);background:var(--card);border-radius:980px;padding:1px 7px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+.lb3.cnt.hot{color:#fff;background:var(--red)}
+.lb3.hdr{text-align:center;line-height:1.2;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.lb3.ev{background:var(--blue);color:#fff;font-weight:600;border-radius:980px;padding:5px 12px;font-size:13px;box-shadow:0 4px 14px rgba(0,113,227,.35)}
+.lb3.fac{color:#7a5a05;background:#ffe9a8;font-weight:700;border-radius:6px;padding:1px 6px;font-size:10px;letter-spacing:.04em}
+.fctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.fctl button{width:36px;height:36px;border-radius:10px;border:1px solid var(--hair);background:var(--card);color:var(--text);font-size:18px;cursor:pointer;box-shadow:var(--shadow)}
+.fhint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--faint);pointer-events:none}
+.fbadge{position:absolute;left:12px;top:12px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:980px;background:var(--card);box-shadow:var(--shadow)}
+.fbadge.auto{background:#ffe9a8;color:#5c4300}
+.fleg{position:absolute;right:12px;bottom:10px;display:flex;gap:12px;font-size:12px;color:var(--sub);pointer-events:none;flex-wrap:wrap;justify-content:flex-end}
+.fleg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+@media(max-width:600px){.fhint{display:none}}
+
+.thwrap{position:relative;margin-top:16px;width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.thwrap iframe{display:block;width:100%;height:calc(100vh - 53px - 46px);min-height:560px;border:0;background:var(--card)}
+html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
+.thwrap.max{position:fixed;inset:0;z-index:200;width:auto;margin:0;border:0}.thwrap.max iframe{height:calc(100vh - 46px)}.thbar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:46px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--hair);font-size:13px;font-weight:600;color:var(--sub)}.thfs{padding:6px 14px;font-size:13px}.thposter{position:absolute;inset:46px 0 0 0;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--card);text-align:center;padding:20px}.thposter p{color:var(--sub);margin:0;max-width:44ch}
+.pipeframe{margin-top:8px}.pipeframe iframe{display:block;width:100%;height:1600px;border:0;background:transparent}
+.led{padding:0}.lr{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1.6fr);gap:6px 40px;padding:26px 28px;align-items:center}.lr+.lr{border-top:1px solid var(--hair)}
+.lh h3{font-size:22px;margin:0}.lh p{margin:4px 0 0;color:var(--sub);font-size:15px;line-height:1.35}
+.lb{display:flex;flex-direction:column;gap:10px}.ln{display:grid;grid-template-columns:118px 1fr 86px;align-items:center;gap:14px}.ln>span{font-size:14px;color:var(--sub)}
+.tr{height:10px;border-radius:5px;background:var(--hair);overflow:hidden}.tr i{display:block;height:100%;border-radius:5px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.ln.t i{background:var(--faint)}.ln.f i{background:var(--pw)}.ln.f2 i{background:color-mix(in srgb,var(--pw) 55%,var(--hair))}
+.ln b{font-size:22px;font-weight:700;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ln.t b{color:var(--sub);font-weight:600}
+.lr .src{grid-column:2;margin:2px 0 0}
+@media(max-width:760px){.lr{grid-template-columns:1fr;padding:20px}.lr .src{grid-column:1}.ln{grid-template-columns:92px 1fr 76px;gap:10px}.ln b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.tr i{transition:none}}
+.gold{color:var(--ps)}
+.mapcard{padding:0;overflow:hidden}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--hair)}
+.mleg{display:flex;gap:16px;font-size:13px;color:var(--sub);flex-wrap:wrap}.mleg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+.mleg .home{--c:var(--pg)}.mleg .tal{--c:color-mix(in srgb,var(--pg) 45%,var(--land))}.mleg .exp{--c:var(--pw)}.mleg .app{--c:color-mix(in srgb,var(--pw) 28%,var(--land))}
+.mbtns{display:flex;gap:6px;align-items:center}.mb{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:18px;cursor:pointer}
+.tb{border:0;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:600;padding:8px 10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}.tb:hover{text-decoration-color:var(--text)}
+.mapwrap{position:relative;background:var(--sea)}
+#map{height:600px}#map svg{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#map .sphere{fill:var(--sea)}#map .grat{fill:none;stroke:color-mix(in srgb,var(--text) 6%,transparent);stroke-width:.4}
+#map path.c{fill:var(--land);stroke:var(--sea);stroke-width:.5;transition:fill .2s}
+#map path.c.on{cursor:pointer}#map path.c.home{fill:var(--pg)}#map path.c.tal{fill:color-mix(in srgb,var(--pg) 45%,var(--land))}#map path.c.exp{fill:var(--pw)}
+#map path.c.app{fill:color-mix(in srgb,var(--pw) 28%,var(--land))}
+#map path.c.on:hover{fill-opacity:.85;stroke:var(--text);stroke-width:1}
+#map path.c.sel{stroke:var(--text)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
+.mpop{border-left:1px solid var(--hair);padding:20px 22px;max-height:600px;overflow-y:auto;font-size:14px;line-height:1.45}
+.mhint{color:var(--sub);font-size:15px;margin:40px 0}
+@media(max-width:860px){#map{height:auto}#map svg{height:auto}.mapgrid{grid-template-columns:1fr}.mpop{border-left:0;border-top:1px solid var(--hair);max-height:none}}
+.mpop p{margin:0 0 8px;color:var(--sub)}.mpop p b{color:var(--text)}
+.mpop .mk{font-size:13px;font-weight:600;margin:0}.mk.home,.mk.tal{color:var(--pg)}.mk.exp{color:var(--pw)}.mk.app{color:var(--sub)}
+.mpop h3{font-size:28px;letter-spacing:-.01em;margin:0 0 14px;line-height:1.1}
+.mpop h4{font-size:13px;font-weight:600;color:var(--text);margin:18px 0 6px}
+.mpop sup{font-size:9px;color:var(--faint);margin-left:2px}
+.tam{padding:14px 0 12px;border-top:1px solid var(--hair)}.tam>span{display:block;font-size:12.5px;font-weight:600;color:var(--sub)}
+.tam strong{display:block;font-size:40px;font-weight:700;letter-spacing:-.025em;line-height:1.05;margin-top:2px;color:var(--pw);font-variant-numeric:tabular-nums}
+.tam em{display:block;font-style:normal;font-size:12.5px;color:var(--sub);margin-top:3px}
+.tam strong{font-size:34px}.tam .calc{margin:8px 0 0;font-size:13px;line-height:1.5}.tam .calc b{color:var(--text)}.tam .calc i{color:var(--faint)}.tam .ctx{margin:8px 0 0;font-size:12.5px;color:var(--faint)}
+.tam .soft{margin:8px 0 0;font-size:12.5px}.tam .soft b{color:var(--text)}.tam .soft i{color:var(--faint)}
+.kf{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding:14px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.kf div:only-child{grid-column:1/-1}
+.kf strong{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--text)}
+.kf span{display:block;font-size:12.5px;color:var(--sub);margin-top:4px;line-height:1.35}
+.ap{list-style:none;margin:0;padding:0}
+.ap li{display:grid;grid-template-columns:minmax(92px,auto) 1fr auto;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.ap li:last-child{border-bottom:0}.ap b{font-weight:600;font-size:14.5px}
+.ap .bar{height:6px;background:var(--hair);border-radius:3px;overflow:hidden}.ap .bar i{display:block;height:100%;background:var(--pw)}
+.ap em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;min-width:36px;text-align:right}
+.ap .nt{grid-column:2/4;color:var(--sub);font-size:13px}
+.il{border-left:2px solid var(--line);padding-left:10px}
+.cmp{margin:8px 0 4px}.cr{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:4px 0;font-size:13px}.cr>span{color:var(--sub)}
+.cr em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--sub)}.cr em strong{color:var(--text)}
+.cb{display:flex;flex-direction:column;gap:3px}.cb i,.cl i{display:block;height:5px;border-radius:2px}
+.cb .t,.cl .t{background:var(--faint)}.cb .f,.cl .f{background:var(--pw)}
+.cl{font-size:11.5px!important;color:var(--faint)!important;margin-top:6px!important}.cl i{display:inline-block;width:12px;vertical-align:middle;margin:0 4px 0 6px}.cl i:first-child{margin-left:0}
+.refs{margin:20px 0 0;padding:12px 0 0 18px;border-top:1px solid var(--hair);font-size:11.5px;color:var(--faint);line-height:1.4}.refs li{margin-bottom:3px}.refs a{color:inherit}
+.mpop .btn{display:inline-block;text-decoration:none;margin-top:8px}
+.mchips{display:flex;gap:2px 14px;flex-wrap:wrap;align-items:baseline;padding:12px 16px 0;font-size:14px}.mchips span{color:var(--sub)}.mchips button{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}.mchips button:hover{text-decoration-color:var(--text)}
+.mapcard>.small{padding:0 16px 14px}
+.callout{border-left:4px solid var(--pg);font-size:17px;line-height:1.5}
+.gtm{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:1px solid var(--hair);border-radius:14px;overflow:hidden;background:var(--card)}
+.gtm div{padding:14px;border-right:1px solid var(--hair);position:relative}.gtm div:last-child{border-right:0}
+.gtm b{display:block;font-size:14px;margin:4px 0}.gtm p{margin:0;font-size:13px;color:var(--sub);line-height:1.4}
+.gtm .n{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.gtm div.m{box-shadow:inset 0 4px 0 var(--ps)}.gkey{display:inline-block;width:22px;height:4px;background:var(--ps);vertical-align:3px;margin-right:8px}
+@media(max-width:900px){.gtm{grid-template-columns:1fr 1fr}.gtm div{border-bottom:1px solid var(--hair)}}
+.films{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#filmsRev{grid-template-columns:1fr}#filmsRev .fcol{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#films{grid-template-columns:repeat(2,1fr)}
+@media(max-width:860px){.films,#films,#filmsRev .fcol{grid-template-columns:1fr}}
+.fcol h3{font-size:17px;margin:0 0 8px}.fcol.grow h3{color:var(--pg)}.fcol.save h3{color:var(--ps)}.fcol.win h3{color:var(--pw)}
+.film{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;text-decoration:none;color:var(--text);cursor:pointer}
+.film:hover,.film:focus-visible{border-color:var(--text)}
+.film .pl{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--fc);color:#fff;font-size:14px}
+.fcol.grow .film{--fc:var(--pg)}.fcol.save .film{--fc:var(--ps)}.fcol.win .film{--fc:var(--pw)}
+.film b{display:block;font-size:15px}.film span{display:block;font-size:13px;color:var(--sub)}.film em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--fc);margin-top:2px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+<nav><div class="wrap" id="nav">
+  <b>Engineering Outlook</b>
+  <a href="#overview">Overview</a><a href="#grow">1. Revenue</a><a href="#money">2. Operations</a><a href="#pipeline">Workflow pipeline</a><a href="#whatif">Simulations</a><a href="#method">Method</a>
+  <a href="review.html" target="_blank" rel="noopener">Review pack ↗</a>
+  <button id="themeBtn" class="thm" type="button" aria-label="Switch theme"></button>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 1 OVERVIEW -->
+<section id="overview" class="hero">
+  <p class="eyebrow">GrubTech engineering: a work analysis</p>
+  <h1>What six months of engineering<br>data show</h1>
+  <p class="lede">An analysis of your Jira, your team map and your end-to-end workflow, with a discrete-event simulation of your 66 engineers working through it, today and with a software factory. It looks at two things: where revenue can grow, and where internal operations spend their time and money.</p>
+  <div class="card led">
+    <div class="lr">
+      <div class="lh"><h3>Revenue</h3><p>Days to open a new European market</p></div>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i id="lgT"></i></div><b><span id="oGrowT">68</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lgF"></i></div><b id="oGrow">16 days</b></div></div>
+      <p class="src">Simulation of entering Spain, median of 12 runs. <span class="est">model</span></p>
+    </div>
+    <div class="lr">
+      <div class="lh"><h3>Operations: cost</h3><p>Engineering time that automation can take on, per year, after running cost</p></div>
+      <div class="lb"><div class="ln f2"><span>Year one</span><div class="tr"><i style="width:42.4%"></i></div><b>$517k</b></div><div class="ln f"><span>Once mature</span><div class="tr"><i style="width:100%"></i></div><b>$1.22M</b></div></div>
+      <p class="src">End-to-end workflow pipeline: $43.1k a month at 32% automated, $101.8k at 76%. <span class="est">estimate</span></p>
+    </div>
+    <div class="lr">
+      <div class="lh"><h3>Operations: speed</h3><p>Days for a typical integration request to reach the restaurant</p></div>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i id="lwT"></i></div><b><span id="oWinT">7.2</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lwF"></i></div><b><span id="oWinA">1.6</span> days</b></div></div>
+      <p class="src">Simulation, normal period, median of 12 runs. <span class="est">model</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- GROW -->
+<section id="grow">
+  <p class="eyebrow">1 · Revenue</p>
+  <h2>New markets, and how fast GrubTech can reach them</h2>
+  <p class="lede">Food delivery markets by country, from published research. Every coloured country has at least one delivery app, taken from the operators' own country lists. Click one to see its addressable market, delivery apps, entry route, and what automation changes there.</p>
+  <div class="card mapcard">
+    <div class="mapbar">
+      <div class="mleg"><span class="home">Home region</span><span class="tal">Talabat markets</span><span class="exp">Expansion markets, simulated</span><span class="app">Other markets with delivery apps</span></div>
+      <div class="mbtns"><button class="tb" id="mEU">Europe</button><button class="tb" id="mME">Middle East</button><button class="mb" id="mapIn" aria-label="Zoom in">+</button><button class="mb" id="mapOut" aria-label="Zoom out">−</button><button class="mb" id="mapRe" aria-label="Reset map">⟲</button></div>
+    </div>
+    <div class="mapgrid"><div class="mapwrap"><div id="map"></div></div><aside id="mpop" class="mpop"><p class="mhint">Click a coloured country, or one of the names below the map.</p></aside></div>
+    <div id="mchips" class="mchips"><span>Go to</span><button data-id="724">Spain</button><button data-id="620">Portugal</button><button data-id="826">UK</button><button data-id="276">Germany</button><button data-id="250">France</button><button data-id="356">India</button><button data-id="682">Saudi Arabia</button><button data-id="784">UAE</button><button data-id="818">Egypt</button><button data-id="840">USA</button><button data-id="076">Brazil</button><button data-id="410">South Korea</button><button data-id="360">Indonesia</button></div>
+    <p class="small" style="margin:10px 0 0">Drag to pan, scroll or use + and − to zoom.</p>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Global food delivery, by region</h3><p class="small" style="margin:4px 0 12px">USD 320B in 2025, USD 351B in 2026, growing about 9.6% a year to 2034.</p><div class="bars" id="regBars"></div>
+      <span class="src"><a href="https://www.fortunebusinessinsights.com/online-food-delivery-market-110672" target="_blank" rel="noopener">Fortune Business Insights, Online Food Delivery Market</a>; regional shares for 2025, Latin America not reported</span></div>
+    <div class="card"><h3>Europe</h3><div class="big" style="font-size:40px">USD 31.2B</div><div class="k">online food delivery in 2024, forecast USD 70B by 2033 (about 9.4% a year)</div>
+      <p class="small" style="margin:12px 0 0">The largest rival, Deliverect, serves 100K+ locations in 80+ countries, with plans from €79 a month in Spain. Integration speed decides who wins the chains in each new market.</p>
+      <span class="src"><a href="https://www.globenewswire.com/news-release/2025/05/16/3082898/0/en/Europe-Online-Food-Delivery-Market-Analysis-Report-2025-2033-Cloud-Kitchen-Boom-and-Restaurant-Delivery-Platform-Collaborations-Accelerate-Expansion.html" target="_blank" rel="noopener">Research and Markets, May 2025</a>; <a href="https://www.deliverect.com/en/about-us" target="_blank" rel="noopener">Deliverect</a>; <a href="https://us.fitgap.com/products/004497/deliverect" target="_blank" rel="noopener">FitGap</a></span></div>
+  </div>
+  <div class="card callout" style="margin-top:16px"><b>With the software factory and automated workflows, GrubTech can enter these markets much faster.</b> In our simulation of your own team, a new European market with three delivery apps opens in about <b id="cOpen">16</b> days instead of <b id="cOpenT">68</b>, and the rest of the integration work keeps moving instead of stalling for months.</div>
+
+  <h3 style="margin:34px 0 6px">Selling into a new market can be automated too</h3>
+  <p class="small" style="margin:0 0 14px;max-width:760px">A sketch of a go-to-market pipeline built the same way as the software factory: machines do the research and the paperwork, people do the conversations.</p>
+  <p class="small" style="margin:0 0 10px"><span class="gkey"></span>Steps with a gold rule run automatically. The others are led by people, with drafts prepared for them.</p>
+  <div class="gtm" id="gtm"></div>
+  <p class="src">Illustrative pipeline. Not part of the cost or simulation figures on this page.</p>
+  <h3 style="margin:34px 0 6px">Revenue scenarios in the simulation</h3>
+  <p class="small" style="margin:0 0 14px;max-width:760px">Each plays in the simulation below: the same weeks with today's team and with the software factory.</p>
+  <div class="films" id="filmsRev"></div>
+</section>
+
+<!-- 2 MONEY -->
+<section id="money">
+  <p class="eyebrow">2 · Internal operations</p>
+  <h2>$140k a month, by team</h2>
+  <p class="lede">Each bar is one team's monthly pay. The red part is the share of their logged time spent fixing things that broke.</p>
+  <div class="card">
+    <div class="legend"><span style="--c:var(--blue)">New work</span><span style="--c:var(--red)">Repairs</span></div>
+    <div class="bars" id="moneyBars"></div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--hair);font-size:15px">
+      <span>Total pay <b>$139,941</b> a month</span><span>Repairs <b class="red" id="repTot">$—</b> a month (<span id="repPct">—</span>)</span>
+    </div>
+    <span class="src">Pay: GrubTech team map. Repair share: Jira logged hours on bugs, sub-defects and incidents, by team. Teams with no own split use their nearest team (GC3 AI with GC3; grubOne, POS 2.0 and gKitchen with store apps; gPicker with retail; security with platform).</span>
+  </div>
+</section>
+
+<!-- 3 FINDINGS -->
+<section id="findings">
+  <p class="eyebrow">Internal operations</p>
+  <h2>Six patterns in the data</h2>
+  <p class="lede">What each one costs, and what it means for the business.</p>
+  <div class="grid g3" id="finds"></div>
+</section>
+
+<!-- SAVE: savings ramp from the pipeline -->
+<section id="savings">
+  <p class="eyebrow">Internal operations</p>
+  <h2>How much engineering time automation can take on</h2>
+  <p class="lede">From your end-to-end workflow pipeline: every step from scoping to support, what it costs today, and what the factory takes over. Two settings: a realistic first year, and the mature end state.</p>
+  <div class="grid g2">
+    <div class="card"><h3 style="margin:0">Year one</h3><div class="big gold">$43.1k<span style="font-size:.45em"> a month</span></div><div class="k">$517.5k a year · 32% of engineering work automated · 21 people's time freed for new work</div></div>
+    <div class="card"><h3 style="margin:0">Mature</h3><div class="big green">$101.8k<span style="font-size:.45em"> a month</span></div><div class="k">$1.22M a year · 76% of engineering work automated · 50 people's time freed for new work</div></div>
+  </div>
+  <p class="small" style="margin-top:14px">Freed time is capacity, not a headcount cut: it is what lets the same team open new markets in weeks.</p>
+  <span class="src">Figures after the factory's running cost (4.3% of pay). Steps and time shares: GrubTech workflow map (BPMN part 2); automation levels: our estimates. <span class="est">estimate</span></span>
+</section>
+
+<section id="pipeline">
+  <p class="eyebrow">Internal operations, step by step</p>
+  <h2>Every step, every dollar</h2>
+  <p class="lede">Your end-to-end workflow, from scoping to support. Each step costs people's time; move the slider or switch on automation for a step and watch the money move from human work to savings.</p>
+  <div class="pipeframe"><iframe id="pipeFrame" src="pipeline.html" title="End-to-end workflow pipeline" loading="lazy"></iframe></div>
+</section>
+
+<!-- 4 CAPACITY -->
+<section id="capacity">
+  <p class="eyebrow">Internal operations</p>
+  <h2>How much your teams can take</h2>
+  <p class="lede">How full each team is today, in the model. Past about 80%, waits grow fast. Over 100% means the team is already borrowing time from neighbours.</p>
+  <div class="seg" id="capSeg"><button data-m="today" class="on">Today</button><button data-m="auto">With automation</button></div>
+  <div class="grid g3" id="caps" style="margin-top:16px"></div>
+  <p class="src" style="margin-top:14px">Model: 66 people from your team map, each with their time split across teams; ticket arrivals and effort fitted to six months of Jira; 12 simulated runs. Load = engineer hours spent on the team's tickets ÷ hours the team has for tickets (about 35% of a 40-hour week; the rest is meetings, planning and other work). Estimate.</p>
+</section>
+
+<!-- 5 WHAT IF -->
+<section id="whatif">
+  <p class="eyebrow">Internal operations: simulations</p>
+  <h2>When the floor gets hit</h2>
+  <p class="lede">Each scenario runs the discrete-event simulation through one event that affects internal operations, today on the left and with the software factory on the right. Choose one and it plays just below. In the theatre you can also build your own what-if from any mix of events and markets.</p>
+  <div class="films" id="films"></div>
+  <details class="card" style="margin-top:18px"><summary>Or preview a scenario on this page</summary>
+  <div class="seg" id="kindSeg" style="margin-bottom:12px"><button data-k="all" class="on">All</button><button data-k="growth">Opportunities</button><button data-k="risk">Risks</button><button data-k="load">Heavy loads</button><button data-k="choice">Choices</button></div>
+  <div class="scenes" id="scenes"></div>
+  <div class="card player">
+    <h3 id="scT">—</h3>
+    <p class="small" id="scW" style="margin:4px 0 0"></p>
+    <div class="ctl">
+      <button class="btn" id="play">▶ Play</button>
+      <input type="range" id="wk" min="0" max="22" step="0.05" value="0" aria-label="Week">
+      <span class="wk" id="wkL">Week 1</span>
+      <div class="seg" id="phSeg"><button data-p="today" class="on">Today</button><button data-p="auto">With automation</button></div>
+    </div>
+    <div class="caption" id="cap">—</div>
+    <div class="floor" id="floor"><div class="lbls" id="lbls"></div>
+      <div class="fbadge" id="fbadge">Today</div>
+      <div class="fctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zRe" aria-label="Reset view">⟲</button></div>
+      <div class="fhint">Drag to move · scroll to zoom · right-drag to turn · hover anything</div>
+      <div class="fleg"><span style="--c:#ee6a00">Request</span><span style="--c:#0a5fd0">Event work</span><span style="--c:#f2dc9a">Automated stage</span><span style="--c:#d70015">Longest wait</span></div>
+    </div>
+    <details><summary>Compare side by side</summary>
+    <div class="lanes" style="margin-top:10px">
+      <div class="lane"><h4><span>Today</span><span class="sub" id="lT"></span></h4><div class="stages" id="stT"></div><div class="prog"><i id="pT"></i></div><div class="pl"><span id="pTl">Event work done</span><span id="pTv">0%</span></div></div>
+      <div class="lane"><h4><span class="blue">With automation</span><span class="sub" id="lA"></span></h4><div class="stages" id="stA"></div><div class="prog"><i id="pA" style="background:var(--green)"></i></div><div class="pl"><span>Event work done</span><span id="pAv">0%</span></div></div>
+    </div>
+    </details>
+    <p class="small" style="margin:10px 0 0">Each card on the floor (and square in the side-by-side view) is one request waiting or in work. <span style="color:var(--blue)">■</span> blue squares are the event's own work. A red frame marks where requests wait longest.</p>
+    <div class="result" id="res">
+      <h3 style="margin-top:10px">Result</h3>
+      <div class="tw"><table class="rt" id="rt"></table></div>
+      <p class="small" id="resNote" style="margin:10px 0 0"></p>
+      <span class="src" id="resSrc"></span>
+    </div>
+  </div>
+  </details>
+</section>
+
+<!-- 7 NEXT -->
+<section id="theatre">
+  <p class="eyebrow">Simulation</p>
+  <h2>The office, live</h2>
+  <p class="lede">GrubTech's 66 engineers in their teams, simulated request by request. Pick a film, build your own what-if, or walk the floor as the CEO.</p>
+  <div class="thwrap"><div class="thposter" id="thPoster"><p>The theatre loads when you start it, so the rest of this page stays fast.</p><button class="btn pri" id="thStart" type="button">▶ Start the theatre</button></div><div class="thbar"><span>What-if theatre</span><button class="btn thfs" id="thFs" type="button">Expand to full window</button></div><iframe id="thFrame" title="What-if theatre" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+</section>
+
+<section id="method">
+  <p class="eyebrow">Method</p>
+  <h2>How this was measured</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Data</h3><ul class="small" style="margin:8px 0 0;padding-left:18px">
+      <li>GrubTech Jira, 6 May to 2 Nov 2026: 4,194 resolved tickets, 736 of them in Integrations.</li>
+      <li>The engineering team map: 66 people, job titles only, and how their time splits across areas.</li>
+      <li>The end-to-end workflow (BPMN), from scoping to support, with time shares per step.</li>
+      <li>Market figures from published research; each is cited on its country card.</li></ul></div>
+    <div class="card"><h3>Model</h3><ul class="small" style="margin:8px 0 0;padding-left:18px">
+      <li>A discrete-event simulation of the 66 engineers, tuned so it reproduces Jira's lead times.</li>
+      <li>Each scenario runs 12 times with the same random seeds on both sides; figures are the middle result.</li>
+      <li>Software factory figures are modelled estimates, marked as such on the page.</li>
+      <li>Restaurant counts × published per-location prices give the addressable market; estimates are labelled.</li></ul></div>
+  </div>
+</section>
+
+<footer>
+  <p><b>How to read the numbers.</b> <span class="fact">fact</span> numbers come straight from your Jira export or team map. <span class="est">estimate</span> or <span class="est">model</span> numbers come from our simulation (a discrete-event model of your 66 people, fitted to your Jira, 12 runs per scene) or from our workflow estimates. The model reproduces the real 2025 Keeta build: 68 simulated days against 73 real days.</p>
+  <p>Job titles and team structure supplied by GrubTech. No individual names are used. Prepared by XSIDL, November 2026.</p>
+</footer>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const fmt$=n=>"$"+(Math.abs(n)>=1000?(n/1000).toFixed(Math.abs(n)>=10000?0:1)+"k":Math.round(n));
+const tip=$("tip");
+function showTip(e,h){tip.innerHTML=h;tip.hidden=false;const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+"px";tip.style.top=y+"px"}
+const hide=()=>tip.hidden=true;
+
+/* ---------- money ---------- */
+const PAY=[["Integrations",37325,.20,"Integrations"],["GC3 / gOnline",31331,.31,"GC3"],["Platform & SRE",11883,.06,"Platform"],["gData",11278,.28,"Data"],["gKitchen",7957,.07,"Store apps"],["gPicker",7396,.10,"Retail"],["grubOne",6735,.07,"Store apps"],["POS 2.0",6710,.07,"Store apps"],["Support queue",5768,1,"Support"],["Security & requests",5190,.06,"Platform"],["GC3 AI",5103,.31,"GC3"],["Internal tooling",3265,.13,"Tooling"]];
+const TOTAL=139941,max=PAY[0][1];let rep=0;
+$("moneyBars").innerHTML=PAY.map(([n,p,r,b])=>{rep+=p*r;return `<div class="bar" data-t="<b>${n}</b><br>$${p.toLocaleString()} a month<br>Repairs: ${Math.round(r*100)}% of logged hours ≈ ${fmt$(p*r)}${b!==n.split(" ")[0]?`<br><span style='color:var(--faint)'>Repair share from ${b}</span>`:""}"><span>${n}</span><span class="t" style="width:${p/max*100}%"><i style="width:${(1-r)*100}%;background:var(--blue)"></i><i style="width:${r*100}%;background:var(--red)"></i></span><span class="v">$${(p/1000).toFixed(1)}k</span></div>`}).join("");
+$("moneyBars").querySelectorAll(".bar").forEach(el=>{el.onmousemove=e=>showTip(e,el.dataset.t);el.onmouseleave=hide});
+$("repTot").textContent="$"+Math.round(rep).toLocaleString();$("repPct").textContent=Math.round(rep/TOTAL*100)+"% of pay";
+
+/* ---------- findings ---------- */
+const F=[
+ ["cost","Repairs eat a fifth of the budget",fmt$(rep)+"/mo","Every month","Half of all finished tickets are fixes, not new product. Repairs take "+Math.round(rep/TOTAL*100)+"% of pay.","Each repair hour is an hour not spent on partner launches or features.","Automated testing and monitoring catch faults before release; triage handles the known ones.","Jira baseline: 2,106 of 4,128 non-epic tickets; logged-hours share by team × team-map pay"],
+ ["time","Requests spend 94% of their life waiting","94%","6.9 days median","An integration request is worked on for a few hours but takes about 7 days end to end. It waits for an engineer, for review, for QA and for the partner.","Partners and restaurants wait a week for changes that take an afternoon.","Automated code review and QA remove the two internal waits; engineers approve instead of queue.","Jira baseline, integration tickets: created → done, time in each status"],
+ ["cost","42% of integration effort is unplanned","$15.7k/mo","42% of hours","1,132 of 2,713 integration hours sit on tickets with no epic: work nobody planned for.","Roadmap dates slip because the plan only covers 58% of the team's time.","Triage tags and routes unplanned work so it is visible and can be automated or refused.","Jira baseline: 160 of 465 integration tickets (34%), 1,132 of 2,713 hours (42%) with no epic; 42% × $37,325"],
+ ["time","One in five incidents is a setting change","20%","~10-day fix","54 of 273 incidents are config issues or items marked unavailable (“86-ing”). The median incident takes about 236 hours (10 days) to close.","A restaurant can lose sales on an item for days because a switch was not flipped.","A self-serve switchboard for common settings; support triage closes the rest.","Jira baseline: 31 config + 23 item-availability incidents of 273; median incident 236 h; INT-8596 ≈ 120 h/mo"],
+ ["cost","Paying twice for the GC3 move","$27k","1,910 hours","The 24 largest GC3 adaptation tickets carried about 1,910 hours of engineering to re-fit work that already existed.","Migration work competes directly with new partners for the same engineers.","The factory adapts connectors from a specification; engineers review.","Jira baseline: 24 GC3 adaptation tickets, logged hours × $14/h integration rate"],
+ ["risk","12 order webhooks have no caller check","12","open, To Do","Twelve aggregator order webhooks accept calls without checking who is calling.","Risk of fake or replayed orders reaching restaurants. Cost unknown until tested.","Add caller authentication; the what-if shows it takes about 11 days with automation vs 17 today.","Jira baseline: 12 webhook-authentication tickets, status To Do"]];
+$("finds").innerHTML=F.map(([t,h,n,n2,what,biz,fix,src])=>`<div class="card find"><span class="tag ${t}">${t==="cost"?"Costs money":t==="time"?"Costs time":"Risk"}</span><h3>${h}</h3><div><span class="n ${t==="time"?"":"red"}">${n}</span> <span class="sub" style="font-size:14px">${n2}</span></div><p class="small" style="margin:0">${what}</p><div class="row"><b>Business</b><span>${biz}</span></div><div class="row"><b>With automation</b><span>${fix}</span></div><span class="src">${src}</span></div>`).join("");
+
+/* ---------- simulation data ---------- */
+let D=null;
+fetch("scenes.json").then(r=>r.json()).then(d=>{D=d;initSim()}).catch(()=>{$("scT").textContent="Simulation data could not load."});
+
+const AREAS=["Integrations","GC3","Store apps","Support","Other"];
+const ANAME={Integrations:"Integrations","GC3":"GC3 / gOnline","Store apps":"Store apps (POS, kitchen, grubOne)","Support":"Support queue","Other":"Platform, data and other teams"};
+const RATE={Integrations:13.97,GC3:17.2,"Store apps":13.3,Support:9.0,Other:13.3}; // $ per hour = monthly pay ÷ FTE ÷ 160 h
+const VIEW={ramadan:"Store apps",outage:"Integrations",support:"GC3",leaves:"Integrations",hire:"Integrations"};
+const STG=["Backlog","Develop","Review","QA","Partner"],SNAME={Backlog:"Waiting for engineer",Develop:"In development",Review:"Waiting for review",QA:"In QA",Partner:"With the partner"};
+const avgH=(R,s,au)=>{const h=au?R.hours[s].slice(10):R.hours[s].slice(0,14);return h.reduce((a,b)=>a+b,0)/h.length};
+const cntT=L=>{const m=new Map();L.forEach(x=>m.set(x,(m.get(x)||0)+1));return[...m].map(([k,v])=>v>1?k+" ×"+v:k).join(", ")};
+const STAFF={"Integrations": {"load": 32, "loadToday": 99, "tech": 13, "prod": 6, "N": 6, "roles": {"Review and approve": ["Sr Technical Lead", "Technical Lead"], "Test and release": ["Sr QA Lead, Specialist", "Sr QA Engineer"], "Build with the factory": ["Sr Software Engineer", "Sr Software Engineer"]}, "freeTitles": ["Technical Lead", "Software Engineer", "Assoc Technical Lead", "Assoc Technical Lead", "Assoc QA Lead", "Sr QA Engineer", "Assoc QA Engineer"], "prodTitles": ["Head of Delivery", "Assoc Project Manager", "Sr Project Manager", "Sr Technical Product Manager", "Technical Product Manager", "Technical Product Manager"]}, "GC3": {"load": 40, "loadToday": 84, "tech": 11, "prod": 2, "N": 6, "roles": {"Review and approve": ["Sr Software Architect", "Software Architect"], "Test and release": ["QA Lead, Specialist", "Assoc QA Lead"], "Build with the factory": ["Sr Software Engineer", "Sr Software Engineer"]}, "freeTitles": ["Assoc Technical Lead", "Technical Lead", "Assoc Technical Lead", "Assoc Technical Lead", "Assoc QA Engineer"], "prodTitles": ["Product Manager", "Sr Project Manager"]}, "Store apps": {"load": 44, "loadToday": 114, "tech": 10, "prod": 1, "N": 6, "roles": {"Review and approve": ["Assoc Software Architect", "Technical Lead"], "Test and release": ["Sr QA Lead", "Sr QA Engineer"], "Build with the factory": ["Technical Lead", "Technical Lead"]}, "freeTitles": ["Assoc Technical Lead", "Assoc Technical Lead", "Assoc Technical Lead", "QA Engineer"], "prodTitles": ["Assoc Business Analyst"]}, "Support": {"load": 13, "loadToday": 36, "tech": 4, "prod": 0, "N": 1, "roles": {"Support": ["Sr App Support Engineer"]}, "freeTitles": ["Assoc Lead, App Support", "Assoc Lead, App Support", "Assoc App Support Engineer"], "prodTitles": []}, "Other": {"load": 39, "loadToday": 118, "tech": 17, "prod": 2, "N": 9, "roles": {"Review and approve": ["Sr Technical Lead", "Sr Technical Lead"], "Test and release": ["Sr QA Lead, Specialist", "Manager, Quality Assurance", "Sr Technical Lead", "Sr Technical Lead"], "Build with the factory": ["Sr Software Engineer", "Site Reliability Engineer", "Site Reliability Engineer"]}, "freeTitles": ["Assoc Software Architect (part-time, security)", "Assoc Software Engineer", "Technical Lead", "Technical Lead", "Assoc Software Engineer", "Assoc Software Engineer", "Assoc Technical Lead", "Technical Lead"], "prodTitles": ["Product Manager", "Product Designer"]}};
+
+function initSim(){
+  const b=D.base,a=D.autoBase,na=D.scenes.find(s=>s.id==="new_app");
+  $("oWinT").textContent=b.median.Integrations.toFixed(1);$("oWinA").textContent=a.median.Integrations.toFixed(1);$("lwT").style.width="100%";$("lwF").style.width=(a.median.Integrations/b.median.Integrations*100)+"%";
+  renderCaps("today");init3d();buildScenes("all");pick("new_app");
+}
+
+/* ---------- capacity ---------- */
+function renderCaps(m){
+  const R=m==="today"?D.base:D.autoBase,C=D.meta.capacity,H=D.meta.headcount;
+  const list=AREAS.map(s=>({s,rho:avgH(R,s,m!=="today")/C[s],med:R.median[s],hc:H[s]}));
+  const worst=[...list].sort((x,y)=>y.rho-x.rho)[0].s;
+  $("caps").innerHTML=list.map(o=>{const p=Math.round(o.rho*100),col=o.rho>1?"var(--red)":o.rho>.8?"var(--amber)":"var(--green)";
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${ANAME[o.s]}</h3>${o.s===worst&&m==="today"?'<span class="tag risk">breaks first</span>':""}</div>
+    <div class="big" style="font-size:36px;color:${col}">${p}%</div><div class="k">load <span class="est">model</span></div>
+    <div class="gauge"><i style="width:${Math.min(100,o.rho/1.3*100)}%;background:${col}"></i><b title="100%"></b></div>
+    <div class="small">${o.hc} people based here · typical request <b>${o.med.toFixed(1)} days</b></div>${m!=="today"?`<div class="small" style="margin-top:6px"><b>${STAFF[o.s].N+STAFF[o.s].prod} of ${STAFF[o.s].tech+STAFF[o.s].prod}</b> people needed at 80% load; ${STAFF[o.s].tech-STAFF[o.s].N} free for new work. Kept: ${cntT(Object.values(STAFF[o.s].roles).flat().concat(STAFF[o.s].prodTitles))}.</div>`:""}</div>`}).join("")+
+    `<div class="card" style="background:var(--blueBg);box-shadow:none"><h3>${m==="today"?"What this means":"With automation"}</h3><p class="small" style="margin:6px 0 0">${m==="today"?"Store apps and the platform teams already run over capacity; integrations is at the edge. A new partner or country lands on teams with no slack, so everything else waits.":"Once the factory is running (steady weeks after week 10), the floor needs 39 of its 66 people at 80% load: 28 in engineering and QA plus the 11 product and delivery roles. The other 27 are free for new markets and new apps. Model estimate: freed capacity, not a headcount cut."}</p></div>`;
+}
+$("capSeg").querySelectorAll("button").forEach(bt=>bt.onclick=()=>{$("capSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===bt));renderCaps(bt.dataset.m)});
+
+/* ---------- scenes ---------- */
+const KN={growth:"Opportunity",risk:"Risk",load:"Heavy load",choice:"Choice"};
+let SC=null,w=0,playing=false,shown=false;
+function buildScenes(k){
+  $("scenes").innerHTML=D.scenes.filter(s=>k==="all"||s.kind===k).map(s=>`<button class="sc${SC&&SC.id===s.id?" on":""}" data-id="${s.id}"><small>${KN[s.kind]}</small><span>${s.title}</span></button>`).join("");
+  $("scenes").querySelectorAll(".sc").forEach(el=>el.onclick=()=>{pick(el.dataset.id);document.getElementById("scT").scrollIntoView({block:"nearest",behavior:"smooth"})});
+}
+$("kindSeg").querySelectorAll("button").forEach(bt=>bt.onclick=()=>{$("kindSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===bt));buildScenes(bt.dataset.k)});
+function stageHTML(){return STG.map(g=>`<div class="st" data-g="${g}"><div class="ct">0</div><div class="box"></div><div class="lb">${SNAME[g]}</div></div>`).join("")}
+$("stT").innerHTML=stageHTML();$("stA").innerHTML=stageHTML();
+const area=s=>VIEW[s.id]||s.area;
+function pick(id){SC=D.scenes.find(s=>s.id===id);$("scenes").querySelectorAll(".sc").forEach(el=>el.classList.toggle("on",el.dataset.id===id));
+  $("scT").textContent=SC.title;$("scW").textContent=SC.what+(SC.autoNote?" "+SC.autoNote:"");
+  $("lT").textContent=$("lA").textContent=ANAME[area(SC)];
+  const hasP=!!SC.today.proj;document.querySelectorAll(".prog,.pl").forEach(e=>e.style.visibility=hasP?"visible":"hidden");
+  w=0;hold=0;evSeen=false;phase="today";$("phSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p==="today"));fly(null);shown=false;$("res").classList.remove("show");playing=false;$("play").textContent="▶ Play";$("wk").value=0;draw();fillResult()}
+const EVI=()=>D.meta.ev-D.meta.w0; // event index in arrays (6)
+function q(R,s,i){const A=R.queue[s],i0=Math.floor(i),i1=Math.min(A.length-1,i0+1),f=i-i0,o={};STG.forEach(g=>o[g]=(A[i0][g]||0)*(1-f)+(A[i1][g]||0)*f);return o}
+function fr(R,i){if(!R.proj)return 0;const A=R.proj.frac,i0=Math.floor(i),i1=Math.min(A.length-1,i0+1);return A[i0]+(A[i1]-A[i0])*(i-i0)}
+function paint(el,Q,R,i){const hot=STG.filter(g=>g!=="Develop"&&g!=="Partner").reduce((m,g)=>Q[g]>Q[m]?g:m,"Backlog");const evShare=R.proj&&i>=EVI()?Math.max(0,1-fr(R,i)):0;
+  el.querySelectorAll(".st").forEach(st=>{const g=st.dataset.g,n=Math.round(Q[g]);st.querySelector(".ct").textContent=n;st.classList.toggle("hot",g===hot&&Q[g]>=6);
+    const cap=Math.min(n,96),nev=Math.round(cap*Math.min(.6,evShare*(R.proj?R.proj.n:0)/Math.max(1,STG.reduce((a,x)=>a+Q[x],0))));
+    st.querySelector(".box").innerHTML=Array.from({length:cap},(_,k)=>`<i${k<nev?' class="ev"':""}></i>`).join("")});
+  return hot}
+function draw(){if(!SC)return;const s=area(SC),i=w,T=SC.today,A=SC.auto;
+  const ht=paint($("stT"),q(T,s,i),T,i);paint($("stA"),q(A,s,i),A,i);
+  const ft=fr(T,i),fa=fr(A,i);$("pT").style.width=ft*100+"%";$("pA").style.width=fa*100+"%";$("pTv").textContent=Math.round(ft*100)+"%";$("pAv").textContent=Math.round(fa*100)+"%";
+  const wkN=Math.floor(i)+1;$("wkL").textContent="Week "+wkN+" of 23";
+  const ev=EVI(),P=phase==="today",Rr=P?T:A,Qt=q(Rr,s,i),tot=Math.round(STG.reduce((a,g)=>a+Qt[g],0)),hk=STG.filter(g=>g!=="Develop"&&g!=="Partner").reduce((m,g)=>Qt[g]>Qt[m]?g:m,"Backlog"),f=P?ft:fa;let c,sm="";
+  if(hold>0){c="Now the same weeks, with automation.";sm="Same people, same work, same event. This time automation switches on when the event lands."}
+  else if(i<ev){c="A normal week on the floor.";sm=`${tot} requests in ${ANAME[s].split(" (")[0].toLowerCase()} right now. The event lands in week ${ev+1}`+(P?".":", and automation switches on the same week.")}
+  else if(i<ev+1.2){c=P?"The event lands.":"The event lands, and automation switches on.";sm=P?SC.what:"The gold stages are now automated: the factory does the work, engineers approve. Watch the queues drain."}
+  else if(i<21.9){c=P?(Qt[hk]>=8?`Work piles up at “${SNAME[hk].toLowerCase()}”: ${Math.round(Qt[hk])} requests.`:`The team absorbs it. Biggest queue: ${Math.round(Qt[hk])}.`):(Qt[hk]>=8?`Still a queue at “${SNAME[hk].toLowerCase()}”: ${Math.round(Qt[hk])}.`:`Queues stay short: ${tot} requests in the system.`);
+    sm=Rr.proj?`Event work done: ${Math.round(f*100)}%`+(P?"":` (today at this point: ${Math.round(ft*100)}%)`)+".":(P?`With automation the same stage holds ${Math.round(q(A,s,i)[hk])}.`:`Today the same stage holds ${Math.round(q(T,s,i)[hk])}.`)}
+  else{c=P?"End of the period, today.":"Done. Here is the difference.";sm=P?"Press “With automation” or Play to replay with automation.":"Numbers below."}
+  $("cap").innerHTML=c+`<small>${sm}</small>`;update3d();
+  if(!P&&i>=21.9&&!shown){shown=true;$("res").classList.add("show")}}
+function fillResult(){const s=area(SC),T=SC.today,A=SC.auto,b=D.base,a=D.autoBase,r=RATE[s];let h="",note="";
+  const row=(l,t,au,d,good)=>`<tr><td>${l}</td><td>${t}</td><td>${au}</td><td class="${good?"d":"dn"}">${d}</td></tr>`;
+  h=`<tr><th></th><th>Today</th><th>With automation</th><th>Difference</th></tr>`;
+  if(T.proj){const dt=T.proj.days,da=A.proj.days,ht=T.proj.hours,ha=A.proj.hours;
+    h+=row("Days until the event work is 90% done",dt.toFixed(0)+" days",da.toFixed(0)+" days",(dt-da>=1?"−"+(dt-da).toFixed(0)+" days":"about the same"),dt-da>=1);
+    h+=row("Engineer hours on the event work",Math.round(ht).toLocaleString()+" h",Math.round(ha).toLocaleString()+" h","−"+Math.round(ht-ha).toLocaleString()+" h",true);
+    h+=row("Engineer cost of the event work",fmt$(ht*r),fmt$(ha*r),"−"+fmt$((ht-ha)*r),true)}
+  const ot=T.win[s].med,oa=A.win[s].med,bt=b.win[s].med,ba=a.win[s].med;
+  h+=row(`Typical other ${s==="Support"?"support":s==="GC3"?"GC3":s==="Store apps"?"store-app":"integration"} request, next 10 weeks`,ot.toFixed(1)+" days",oa.toFixed(1)+" days","−"+(ot-oa).toFixed(1)+" days",true);
+  h+=row("…compared with a normal period",(ot-bt>=0?"+":"")+(ot-bt).toFixed(1)+" days",(oa-ba>=0?"+":"")+(oa-ba).toFixed(1)+" days","",false);
+  const sw=R=>{const o=R.stageWait[s]||{};const k=Object.keys(o).sort((x,y)=>o[y]-o[x])[0];return k?SNAME[k]+" ("+o[k].toFixed(1)+" d)":"—"};
+  h+=row("Longest wait per request",sw(T),sw(A),"",false);
+  $("rt").innerHTML=h;
+  const NOTES={new_app:`Checks out against reality: the real 2025 Keeta build took 73 days; the model gives ${T.proj.days.toFixed(0)}. Every day earlier is a day of orders through the new app.`,
+   country:"Three apps at once is where today's set-up breaks: other integration work slows to weeks. With automation it barely moves.",
+   gc3:"The migration crowds out all other integration work today. With automation it runs alongside it.",
+   chain:"A big chain mostly loads store apps; integrations carries the connector part.",
+   leaves:"One leaver alone stays within the model's normal variation: the team absorbs it. The risk is two or three leaving, or a leaver during a launch.",
+   hire:"Two more engineers shave under a day off a typical request. Automation takes it to under two days, with no new hires.",
+   ramadan:"Store apps feel Ramadan most: requests there roughly triple in time. Support itself copes.",
+   support:"A support surge spills into GC3 and store apps, where the fixes land.",
+   outage:"The ten urgent fixes jump the queue in both cases; automation clears them faster and protects everything behind them.",
+   webhooks:"Small job, real risk: worth doing now either way.",api_change:"The fixes jump the queue and finish in about two weeks either way; the difference is what happens to everything else behind them."};
+  $("resNote").textContent=NOTES[SC.id]||"";
+  $("resSrc").textContent=`Simulation, ${D.meta.reps} runs each, medians. Cost at ${ANAME[s]} pay rate ≈ $${r.toFixed(2)}/h (monthly pay ÷ people ÷ 160 h). ${SC.src||""} Estimate.`}
+function setPhase(p,keep){phase=p;$("phSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));if(!keep){w=0;$("wk").value=0;evSeen=false}draw()}
+$("phSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{setPhase(b.dataset.p,true)});
+$("play").onclick=()=>{if(w>=22){if(phase==="today")setPhase("auto");else{setPhase("today");shown=false;$("res").classList.remove("show")}}playing=!playing;$("play").textContent=playing?"❚❚ Pause":"▶ Play";if(playing&&w<EVI())fly(null)};
+$("wk").addEventListener("input",e=>{w=+e.target.value;playing=false;$("play").textContent="▶ Play";draw()});
+let last=0;function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(playing&&D&&SC){if(hold>0){hold-=dt;if(hold<=0){hold=0;setPhase("auto");fly(null)}else draw()}
+    else{w+=dt*0.85;if(w>=22){w=22;if(phase==="today"){hold=2.2;fly(null)}else{playing=false;$("play").textContent="↺ Replay";fly(null)}}$("wk").value=w;draw()}}
+  render3d();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- 3D floor ---------- */
+const ROSTER={"Store apps":["Assoc Software Architect","Assoc Technical Lead","Assoc Technical Lead","Assoc Technical Lead","Technical Lead","Technical Lead","Technical Lead","Assoc Business Analyst","Sr QA Lead","Sr QA Engineer","QA Engineer"],"Other":["Assoc Software Architect (part-time, security)","Assoc Software Engineer","Technical Lead","Technical Lead","Assoc Software Engineer","Assoc Software Engineer","Sr Technical Lead","Sr Technical Lead","Assoc Technical Lead","Sr Software Engineer","Sr Technical Lead","Sr Technical Lead","Technical Lead","Site Reliability Engineer","Site Reliability Engineer","Product Manager","Product Designer","Manager, Quality Assurance","Sr QA Lead, Specialist"],"Support":["Assoc Lead, App Support","Assoc Lead, App Support","Sr App Support Engineer","Assoc App Support Engineer"],"GC3":["Sr Software Architect","Software Architect","Assoc Technical Lead","Technical Lead","Assoc Technical Lead","Assoc Technical Lead","Sr Software Engineer","Sr Software Engineer","Product Manager","Sr Project Manager","QA Lead, Specialist","Assoc QA Lead","Assoc QA Engineer"],"Integrations":["Sr Technical Lead","Technical Lead","Technical Lead","Sr Software Engineer","Software Engineer","Assoc Technical Lead","Assoc Technical Lead","Sr Software Engineer","Head of Delivery","Assoc Project Manager","Sr Project Manager","Sr Technical Product Manager","Technical Product Manager","Technical Product Manager","Sr QA Lead, Specialist","Assoc QA Lead","Sr QA Engineer","Sr QA Engineer","Assoc QA Engineer"]};
+let phase="today",hold=0,G=null,flyT=null,evSeen=false;
+const ZCOL={Integrations:0x2e6fb7,GC3:0x6b5ca5,"Store apps":0x1d8f9c,Support:0x8d6e63,Other:0x6b7b8b};
+const ZZ=i=>(i-2)*27,PX=[-12,3,18,33,48],DESKX=-34;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+function init3d(){
+  const host=$("floor");
+  if(!window.THREE||!THREE.OrbitControls){host.querySelector(".fhint").textContent="The 3D floor needs WebGL. Open “Compare side by side” below.";return}
+  let R;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){host.querySelector(".fhint").textContent="The 3D floor needs WebGL. Open “Compare side by side” below.";return}
+  R.setPixelRatio(Math.min(2,devicePixelRatio||1));host.prepend(R.domElement);
+  R.domElement.setAttribute("aria-label","3D floor: one row per team, people at their desks on the left, waiting requests stacked at each stage.");
+  const dark=isDark(),sc=new THREE.Scene();sc.background=new THREE.Color(dark?0x161618:0xf2f2f5);
+  const cam=new THREE.PerspectiveCamera(36,1,1,3000);
+  const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.screenSpacePanning=true;
+  ctl.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ctl.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
+  ctl.maxPolarAngle=1.3;ctl.minDistance=35;ctl.maxDistance=330;
+  sc.add(new THREE.HemisphereLight(0xffffff,dark?0x222226:0xd8d8e0,dark?.7:.8));
+  const sun=new THREE.DirectionalLight(0xffffff,dark?.55:.6);sun.position.set(-60,120,80);sc.add(sun);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:dark?0x1c1c1e:0xe9e9ee,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.3;sc.add(ground);
+  const HOV=[],pads={},rings={},facs=[],FLS=[];
+  window.retheme3d=d=>{sc.background.set(d?0x161618:0xf2f2f5);ground.material.color.set(d?0x1c1c1e:0xe9e9ee);FLS.forEach(m=>m.material.color.set(d?0x2a2a2d:0xffffff))};
+  AREAS.forEach((s,i)=>{const z=ZZ(i),col=new THREE.Color(ZCOL[s]);
+    const fl=new THREE.Mesh(new THREE.BoxGeometry(104,.6,23),new THREE.MeshStandardMaterial({color:dark?0x2a2a2d:0xffffff,roughness:.9}));fl.position.set(8,0,z);sc.add(fl);FLS.push(fl);fl.userData={k:"zone",s};HOV.push(fl);
+    const strip=new THREE.Mesh(new THREE.BoxGeometry(1.2,.7,23),new THREE.MeshStandardMaterial({color:col}));strip.position.set(-44,.05,z);sc.add(strip);
+    const desk=new THREE.Mesh(new THREE.BoxGeometry(20,.2,19),new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:dark?.25:.12}));desk.position.set(DESKX,.4,z);sc.add(desk);
+    pads[s]={};rings[s]={};
+    STG.forEach((g,j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(12.5,.35,18),new THREE.MeshStandardMaterial({color:dark?0x3a3a3e:0xf0f0f4,roughness:.8}));m.position.set(PX[j],.45,z);m.userData={k:"stage",s,g};sc.add(m);HOV.push(m);pads[s][g]=m;
+      if(g!=="Develop"&&g!=="Partner"){const r=new THREE.Mesh(new THREE.TorusGeometry(9.2,.45,8,48),new THREE.MeshBasicMaterial({color:0xd70015}));r.rotation.x=Math.PI/2;r.position.set(PX[j],.7,z);r.scale.set(.75,1.05,1);r.visible=false;sc.add(r);rings[s][g]=r}
+      if(g==="Develop"||g==="Review"||g==="QA"){const f=new THREE.Mesh(new THREE.BoxGeometry(12.9,.5,18.4),new THREE.MeshStandardMaterial({color:0xf2dc9a,metalness:.1,roughness:.6,emissive:0x1a1200}));f.position.set(PX[j],.42,z);f.visible=false;f.userData={k:"fac",s,g};sc.add(f);facs.push(f)}})});
+  // people
+  const n=AREAS.reduce((a,s)=>a+(ROSTER[s]||[]).length,0),body=new THREE.InstancedMesh(new THREE.CylinderGeometry(.75,.95,2.6,12),new THREE.MeshStandardMaterial({roughness:.6}),n),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.8,14,10),new THREE.MeshStandardMaterial({color:0xf1d3b3,roughness:.7}),n);
+  const PP=[],M4=new THREE.Matrix4(),C=new THREE.Color();let k=0;
+  AREAS.forEach((s,i)=>(ROSTER[s]||[]).forEach((t,j)=>{const x=DESKX-7.5+(j%6)*3,z=ZZ(i)-6+Math.floor(j/6)*4;PP.push({s,t,x,z});
+    M4.makeTranslation(x,1.9,z);body.setMatrixAt(k,M4);M4.makeTranslation(x,3.9,z);head.setMatrixAt(k,M4);C.set(ZCOL[s]);body.setColorAt(k,C);k++}));
+  body.userData={k:"person"};sc.add(body);sc.add(head);HOV.push(body);
+  // cards
+  const MAXC=110,cards=new THREE.InstancedMesh(new THREE.BoxGeometry(2.3,.38,3.2),new THREE.MeshStandardMaterial({roughness:.55}),AREAS.length*STG.length*MAXC);
+  for(let j=0;j<cards.count;j++){cards.setMatrixAt(j,new THREE.Matrix4().makeScale(0,0,0));cards.setColorAt(j,C.set(0xff9f0a))}sc.add(cards);
+  // labels
+  const L=$("lbls"),lab=(html,cls,v)=>{const d=document.createElement("div");d.className="lb3 "+cls;d.innerHTML=html;L.appendChild(d);return {d,v}};
+  const LB=[];
+  AREAS.forEach((s,i)=>{LB.push(lab(`${ANAME[s].split(" (")[0]}<small id="ld_${i}"></small>`,"zone",new THREE.Vector3(-46,1,ZZ(i))))});
+  STG.forEach((g,j)=>LB.push(lab(SNAME[g].replace(" ","<br>"),"hdr",new THREE.Vector3(PX[j],1,ZZ(4)+15))));LB.push(lab("People","hdr",new THREE.Vector3(DESKX,1,ZZ(4)+15)));
+  const CNT={};AREAS.forEach((s,i)=>{CNT[s]={};STG.forEach((g,j)=>{const o=lab("0","cnt",new THREE.Vector3(PX[j],6,ZZ(i)+9.5));CNT[s][g]=o;LB.push(o)})});
+  const FAC=AREAS.map((s,i)=>{const o=lab("AUTOMATED","fac",new THREE.Vector3(PX[2],1.2,ZZ(i)+10.6));o.d.style.display="none";LB.push(o);return o});
+  const EVL=lab("","ev",new THREE.Vector3(18,16,0));EVL.d.style.display="none";LB.push(EVL);
+  const HOME={p:new THREE.Vector3(6,128,132),t:new THREE.Vector3(6,0,8)};cam.position.copy(HOME.p);ctl.target.copy(HOME.t);
+  function resize(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    if(w<600){HOME.p.set(6,230,215)}else HOME.p.set(6,128,132)}
+  resize();addEventListener("resize",resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(host);
+  // hover
+  const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+  R.domElement.addEventListener("pointermove",e=>{const b=R.domElement.getBoundingClientRect();mv.x=(e.clientX-b.left)/b.width*2-1;mv.y=-(e.clientY-b.top)/b.height*2+1;ray.setFromCamera(mv,cam);
+    const hit=ray.intersectObjects(HOV,false)[0];if(!hit){hide();return}const u=hit.object.userData;if(!SC){hide();return}
+    const Rr=phase==="today"?SC.today:SC.auto,wi=Math.min(22,Math.round(w)),Q=q(Rr,u.s||"Integrations",w);
+    if(u.k==="person"){const p=PP[hit.instanceId];showTip(e,`<b>${p.t}</b><br>${ANAME[p.s]}<br><span style="color:var(--faint)">Job title from GrubTech's team map. Time is shared across teams in the model.</span>`);return}
+    if(u.k==="stage"){const sw=(Rr.stageWait[u.s]||{})[u.g];showTip(e,`<b>${ANAME[u.s]} · ${SNAME[u.g]}</b><br>${Math.round(Q[u.g])} requests here now${sw!=null?`<br>Average wait here: <b>${sw.toFixed(1)} days</b> per request`:""}${phase==="auto"&&w>=EVI()&&["Develop","Review","QA"].includes(u.g)?"<br><b style='color:#a07800'>Automated:</b> the factory does most of this step; an engineer approves.":""}${u.g==="Partner"?"<br>Waiting on the delivery app or partner: outside GrubTech's control.":""}`);return}
+    if(u.k==="zone"){const ld=Rr.hours[u.s][wi]/D.meta.capacity[u.s];showTip(e,`<b>${ANAME[u.s]}</b><br>${D.meta.headcount[u.s]} people based here<br>Load this week: <b>${Math.round(ld*100)}%</b> <span style="color:var(--faint)">(model)</span><br>Typical request: ${Rr.median[u.s].toFixed(1)} days`)}});
+  R.domElement.addEventListener("pointerleave",hide);
+  ctl.addEventListener("start",()=>{flyT=null});
+  $("zIn").onclick=()=>{cam.position.lerp(ctl.target,.25)};$("zOut").onclick=()=>{cam.position.sub(ctl.target).multiplyScalar(1.3).add(ctl.target)};$("zRe").onclick=()=>fly(null);
+  G={R,sc,cam,ctl,cards,pads,rings,facs,LB,CNT,FAC,EVL,HOME,MAXC};
+}
+function fly(s){if(!G)return;const t=s?new THREE.Vector3(0,0,ZZ(AREAS.indexOf(s))+6):G.HOME.t.clone(),p=s?t.clone().add(new THREE.Vector3(-4,84,96)):G.HOME.p.clone();flyT={p,t}}
+function update3d(){if(!G||!SC)return;const Rr=phase==="today"?SC.today:SC.auto,s0=area(SC),M=new THREE.Matrix4(),C=new THREE.Color(),ev=EVI(),wi=Math.min(22,Math.round(w));
+  let idx=0;
+  AREAS.forEach((s,i)=>{const Q=q(Rr,s,w),tot=STG.reduce((a,g)=>a+Q[g],0);
+    const evShare=(s===s0&&Rr.proj&&w>=ev)?Math.min(.7,Math.max(0,1-fr(Rr,w))*Rr.proj.n/Math.max(1,tot)):0;
+    const hot=STG.filter(g=>g!=="Develop"&&g!=="Partner").reduce((m,g)=>Q[g]>Q[m]?g:m,"Backlog");
+    STG.forEach((g,j)=>{const n=Math.round(Q[g]),shown=Math.min(n,G.MAXC),nev=Math.round(shown*evShare);
+      for(let c=0;c<G.MAXC;c++,idx++){if(c<shown){const L=Math.floor(c/12),r=c%12,x=PX[j]+((r%4)-1.5)*2.7,z=ZZ(i)+(Math.floor(r/4)-1)*4.6;M.makeTranslation(x,.85+L*.5,z);G.cards.setMatrixAt(idx,M);G.cards.setColorAt(idx,C.set(c<nev?0x0a5fd0:0xee6a00))}else G.cards.setMatrixAt(idx,M.makeScale(0,0,0))}
+      const o=G.CNT[s][g];o.d.textContent=n>G.MAXC?n+"":n;o.v.y=1.4+Math.ceil(Math.min(shown,G.MAXC)/12)*.5+2.2;const isHot=g===hot&&Q[g]>=8;o.d.classList.toggle("hot",isHot);
+      if(G.rings[s][g])G.rings[s][g].visible=isHot});
+    const ld=Rr.hours[s][wi]/D.meta.capacity[s],el=document.getElementById("ld_"+i);if(el){el.textContent=`${D.meta.headcount[s]} people · load ${Math.round(ld*100)}%`;el.style.color=ld>1?"var(--red)":ld>.8?"var(--orange)":"var(--green)"}});
+  G.cards.instanceMatrix.needsUpdate=true;if(G.cards.instanceColor)G.cards.instanceColor.needsUpdate=true;
+  const aOn=phase==="auto"&&w>=ev;G.facs.forEach(f=>f.visible=aOn);G.FAC.forEach(o=>o.d.style.display=aOn?"":"none");
+  const evOn=w>=ev&&w<ev+3.5;G.EVL.d.style.display=evOn?"":"none";if(evOn){G.EVL.d.textContent="⚡ "+SC.title;G.EVL.v.set(14,14,ZZ(AREAS.indexOf(s0)))}
+  const fb=$("fbadge");fb.textContent=phase==="today"?"Today":"With automation";fb.classList.toggle("auto",phase==="auto");
+  if(w>=ev&&!evSeen){evSeen=true;if(playing)fly(s0)}if(w<ev)evSeen=false}
+function render3d(){if(!G||!window.__FLV)return;if(flyT){G.cam.position.lerp(flyT.p,.06);G.ctl.target.lerp(flyT.t,.06);if(G.cam.position.distanceTo(flyT.p)<.5)flyT=null}
+  G.ctl.update();G.R.render(G.sc,G.cam);const W=G.R.domElement.clientWidth,H=G.R.domElement.clientHeight,v=new THREE.Vector3();
+  G.LB.forEach(o=>{if(o.d.style.display==="none")return;v.copy(o.v).project(G.cam);if(v.z>1){o.d.style.visibility="hidden";return}o.d.style.visibility="";o.d.style.left=((v.x+1)/2*W)+"px";o.d.style.top=((1-v.y)/2*H)+"px"})}
+
+
+/* ---------- grow: map, regions, sales pipeline ---------- */
+const RESM={"market_spain":{"today":{"proj":{"days":67.9,"hours":2208},"market":{"open":67.87602719680575,"all":80.39455965968689,"l60":0,"l90":180,"l120":250},"win":{"Integrations":75.82,"GC3":4.5,"Store apps":11.19,"Support":0.91,"Other":5.93},"median":{"Integrations":60.13,"GC3":4.32,"Store apps":14,"Support":0.91,"Other":7.81}},"auto":{"proj":{"days":15.5,"hours":556},"market":{"open":15.545191649226473,"all":29.394980547407634,"l60":130,"l90":200,"l120":250},"win":{"Integrations":1.78,"GC3":0.8,"Store apps":1.27,"Support":0.24,"Other":1.04},"median":{"Integrations":1.7,"GC3":0.8,"Store apps":1.23,"Support":0.24,"Other":1.02}}},"market_portugal":{"today":{"proj":{"days":66.1,"hours":1928},"market":{"open":66.09637517176277,"all":80.42320007707642,"l60":0,"l90":90,"l120":120},"win":{"Integrations":71.42,"GC3":6.04,"Store apps":9.1,"Support":0.94,"Other":9},"median":{"Integrations":47.46,"GC3":7.56,"Store apps":9.56,"Support":0.94,"Other":8.29}},"auto":{"proj":{"days":15.4,"hours":450},"market":{"open":15.36063183241448,"all":29.48036722452297,"l60":70,"l90":100,"l120":120},"win":{"Integrations":1.88,"GC3":0.78,"Store apps":1.32,"Support":0.25,"Other":1},"median":{"Integrations":1.69,"GC3":0.78,"Store apps":1.24,"Support":0.24,"Other":1.01}}},"market_uk":{"today":{"proj":{"days":67.5,"hours":2382},"market":{"open":67.45911329048475,"all":81.34018522358522,"l60":0,"l90":210,"l120":300},"win":{"Integrations":79.94,"GC3":6.64,"Store apps":17.48,"Support":0.95,"Other":6.18},"median":{"Integrations":64.74,"GC3":5.82,"Store apps":20.26,"Support":0.95,"Other":7.11}},"auto":{"proj":{"days":15.6,"hours":580},"market":{"open":15.55221850209964,"all":29.110530060240308,"l60":150,"l90":240,"l120":300},"win":{"Integrations":1.69,"GC3":0.83,"Store apps":1.27,"Support":0.24,"Other":1.03},"median":{"Integrations":1.66,"GC3":0.79,"Store apps":1.24,"Support":0.24,"Other":1.01}}},"market_germany":{"today":{"proj":{"days":66.4,"hours":2087},"market":{"open":66.42860486955436,"all":80.39340881628235,"l60":0,"l90":140,"l120":200},"win":{"Integrations":71.91,"GC3":6.94,"Store apps":10,"Support":0.9,"Other":9.02},"median":{"Integrations":61.67,"GC3":5.94,"Store apps":11.23,"Support":0.92,"Other":9.72}},"auto":{"proj":{"days":15.5,"hours":508},"market":{"open":15.545191649226473,"all":29.429335944634488,"l60":110,"l90":170,"l120":200},"win":{"Integrations":1.71,"GC3":0.78,"Store apps":1.29,"Support":0.25,"Other":1.01},"median":{"Integrations":1.64,"GC3":0.78,"Store apps":1.25,"Support":0.24,"Other":0.99}}}},RESX={"new_app":{"t":67.7,"a":15,"wt":17.81,"wa":1.8},"api_change":{"t":14.4,"a":13.9,"wt":8.27,"wa":1.73},"chain":{"t":32.9,"a":21.8,"wt":8.23,"wa":1.53},"country":{"t":77.2,"a":25.3,"wt":70.29,"wa":1.53},"ramadan":{"t":null,"a":null,"wt":7.92,"wa":1.62},"outage":{"t":13.3,"a":8.5,"wt":7.92,"wa":1.62},"leaves":{"t":null,"a":null,"wt":7.38,"wa":1.62},"gc3":{"t":96.5,"a":34.7,"wt":60.04,"wa":1.78},"support":{"t":null,"a":null,"wt":7.22,"wa":1.51},"webhooks":{"t":16.8,"a":10.7,"wt":7.57,"wa":1.6},"hire":{"t":null,"a":null,"wt":6.54,"wa":1.67},"market_spain":{"t":67.9,"a":15.5,"wt":75.82,"wa":1.78},"market_portugal":{"t":66.1,"a":15.4,"wt":71.42,"wa":1.88},"market_uk":{"t":67.5,"a":15.6,"wt":79.94,"wa":1.69},"market_germany":{"t":66.4,"a":15.5,"wt":71.91,"wa":1.71}};
+/* ---------- GROW: world market map ---------- */
+const SRC={
+ fbi:["Fortune Business Insights, Online Food Delivery Market (2025)","https://www.fortunebusinessinsights.com/online-food-delivery-market-110672"],
+ eur:["Research and Markets via GlobeNewswire, Europe Online Food Delivery Market (May 2025)","https://www.globenewswire.com/news-release/2025/05/16/3082898/0/en/Europe-Online-Food-Delivery-Market-Analysis-Report-2025-2033-Cloud-Kitchen-Boom-and-Restaurant-Delivery-Platform-Collaborations-Accelerate-Expansion.html"],
+ mordor:["Mordor Intelligence, Saudi Arabia Delivery Apps Market","https://www.mordorintelligence.com/industry-reports/saudi-arabia-delivery-apps-market"],
+ redseer:["Redseer, Keeta has gained ~10% market share in KSA (Feb 2025)","https://redseer.com/articles/keeta-has-gained-10-market-share-in-ksa-whats-next/"],
+ talabat:["Talabat Q4 2025 results, via Zawya","https://www.zawya.com/en/press-release/companies-news/talabat-reports-resilient-results-for-q4-2025-announces-disciplined-investment-cycle-to-drive-long-term-growth-mue1ykjm"],
+ kt:["Khaleej Times, UAE online food delivery market to grow 10.2% a year","https://www.khaleejtimes.com/business/uae-online-food-delivery-market-likely-to-expand-at-102-a-year"],
+ mai:["Measurable AI, Food Delivery Wars in the UAE (Jun 2022)","https://medium.com/measurable-ai/food-delivery-wars-in-the-uae-41c6f7034f2f"],
+ egy:["IMARC Group, Egypt Online Food Delivery Market","https://www.imarcgroup.com/egypt-online-food-delivery-market"],
+ okd:["OKDiario, Glovo leads Spain by 10,000 establishments (Oct 2021)","https://okdiario.com/economia/glovo-toma-delantera-supera-10-000-establecimientos-inmediato-competidor-espana-7991896/amp"],
+ ppost:["The Portugal Post, Bolt Food's dash into Portugal's smaller cities (Jul 2025)","https://theportugalpost.com/posts/sushi-in-viseu-bolt-foods-quiet-dash-into-portugals-smaller-cities"],
+ zego:["Zego, UK Food Delivery Market Statistics","https://zego.com/food-delivery-statistics"],
+ deu:["IMARC Group, Germany Online Food Delivery Market","https://www.imarcgroup.com/Germany-Online-Food-Delivery-Market"],
+ inp:["In Practise, Online food delivery in France (expert interview, Apr 2022)","https://inpractise.com/articles/online-food-delivery-in-france-deliveroo-ubereats-and-gorillas"],
+ ind:["Entrepreneur India, citing IMARC Group","https://india.entrepreneur.com/en-in/news-and-trends/quick-commerce-keeps-indias-food-delivery-space-hot/499523"],
+ dlv:["Deliverect, About us","https://www.deliverect.com/en/about-us"],
+ dlvp:["FitGap, Deliverect pricing","https://us.fitgap.com/products/004497/deliverect"],
+ ue:["Wikipedia, Uber Eats (countries served)","https://en.wikipedia.org/wiki/Uber_Eats"],
+ jet:["Wikipedia, Just Eat Takeaway.com (brands by country)","https://en.wikipedia.org/wiki/Just_Eat_Takeaway.com"],
+ dh:["Delivery Hero, Delivery Hero in numbers (brands by country)","https://jobs.foodora.se/dna"],
+ wolt:["Wolt, Use Wolt abroad (country list); Japan and Uzbekistan exits per Nasdaq, Mar 2026","https://wolt.com/en/fin/lahti/article/use-wolt-abroads-article"],
+ ddx:["Nasdaq, DoorDash winding down Deliveroo and Wolt in four countries (Mar 2026)","https://www.nasdaq.com/articles/doordash-winding-down-deliveroo-and-wolt-operations-four-countries"],
+ roo:["Wikipedia, Deliveroo (markets; owned by DoorDash since Oct 2025)","https://en.wikipedia.org/wiki/Deliveroo"],
+ dd:["DoorDash, Regions available for merchants","https://help.doordash.com/en-us/merchants/article/merchant-country-and-language-availability"],
+ glovo:["Glovo, About (21 countries); Wikiwand, Glovo","https://about.glovoapp.com/"],
+ glng:["TechCabal, Glovo names Nigeria its fastest-growing market (Apr 2026)","https://techcabal.com/2026/04/24/glovo-names-nigeria-fastest-growing-market/"],
+ st:["Sensor Tower, Latin America food delivery app share of monthly users (Aug 2024)","https://sensortower.com/blog/fragmented-lat-am-food-delivery-market-evolves-amidst-ubers-exit"],
+ mw:["TechNode Global, citing Momentum Works: Southeast Asia food delivery GMV (Jan 2026)","https://technode.global/2026/01/28/southeast-asias-food-delivery-gmv-grows-18-percent-to-22-7b-in-2025-momentum-works/"],
+ ked:["KED Global, Baemin and Yogiyo vs Coupang Eats (Mar 2025)","https://www.kedglobal.com/newsView/ked202503240003"],
+ six:["Sixth Tone, citing JPMorgan: China's takeout war (late 2025)","https://www.sixthtone.com/news/1017919"],
+ alim:["Alimarket, citing Circana: Spain food delivery, last 12 months (Feb 2025)","https://www.alimarket.es/restauracion/noticia/401764/el-delivery-en-restauracion-continua-su-desarrollo"],
+ esp:["El Español, Uber's offer for Delivery Hero (Jul 2026)","https://www.elespanol.com/invertia/empresas/distribucion/20260717/oferta-uber-glovo-anticipa-guerra-delivery-europeo-controlar-mercado-meur/1003744323699_0.amp.html"],
+ stpt:["Statista Market Insights, Online Food Delivery, Portugal","https://de.statista.com/outlook/emo/online-food-delivery/portugal"],
+ stfr:["Statista Market Insights, Meal Delivery, France","https://statista.com/outlook/emo/online-food-delivery/meal-delivery/france"],
+ uae:["IMARC Group, UAE Online Food Delivery Market","https://imarcgroup.com/uae-online-food-delivery-market-statistics"],
+ us:["IMARC Group, United States Online Food Delivery Market","https://www.imarcgroup.com/united-states-online-food-delivery-market"],
+ bra:["IMARC Group, Brazil Food Delivery Market","https://www.imarcgroup.com/brazil-food-delivery-market"],
+ kor:["IMARC Group, South Korea Online Food Delivery Market","https://www.imarcgroup.com/south-korea-online-food-delivery-market"],
+ otter:["TrustRadius, Otter restaurant OS pricing: Lite $89, Standard $149, Premium $219 per location a month","https://www.trustradius.com/products/otter-restaurant-operating-system-ros/pricing"],
+ hs:["Entrepreneur Middle East, citing Lucidity Insights: Saudi food delivery (Jul 2024)","https://mena.entrepreneur.com/growth-strategies/a-new-special-report-by-lucidity-insights-in-partnership/477463"],
+ tal70:["Lucidity Insights, talabat spotlight (Feb 2023)","https://lucidityinsights.com/spotlights/nearly-2-decades-leading-food-delivery-in-mena-and-talabat-is-still-cooking-up-a-storm"],
+ jetuk:["Just Eat Takeaway newsroom, Just Eat UK reaches 100,000 partners (Oct 2025)","https://newsroom.justeattakeaway.com/en-GB/255173-did-somebody-say-100k-lola-s-cupcakes-sends-just-eat-to-new-milestone/"],
+ ddm:["DoorDash, 2025 U.S. Economic Impact Report","https://about.doordash.com/en-us/news/2025-eir"],
+ swg:["Swiggy, Q4 FY2026 shareholder letter","https://www.swiggy.com/corporate/wp-content/uploads/2026/05/Q4-FY2026-Shareholder-letter.pdf"],
+ bae:["Asia Economy, Baemin's 15th anniversary (Jun 2025)","https://view.asiae.co.kr/en/article/2025063009100326609"],
+ nrn:["Nation's Restaurant News, The restaurant delivery wars have a clear winner (Sep 2024)","https://www.nrn.com/delivery-takeout-solutions/why-the-restaurant-delivery-wars-have-a-clear-winner"]};
+const MDEF={home:"Home region",exp:"Expansion market, simulated",tal:"Talabat market",app:"Market with delivery apps"};
+/* Researched markets. kf = key figures [figure, what it is, source]; apps = [name, share % or null, note, source] */
+const C={
+ "784":{n:"United Arab Emirates",st:"home",kf:[["10.2%","yearly growth of online food delivery to 2033","kt"],["USD 9.5B","Talabat order value in 2025 across its 8 markets, up 28%","talabat"]],
+   apps:[["Talabat",null,"1st by order volume","mai"],["Deliveroo",null,"2nd","mai"],["Careem",null,"main player","mai"]],
+   mode:"Defend the home market. Talabat leads, so the fight is over chains that run on several apps at once. Win them on reliability: fewer failed orders, fixes in hours.",
+   auto:"Fixes and partner API changes handled by the factory; a typical integration request drops from about 7 days to under 2 in our simulation."},
+ "682":{n:"Saudi Arabia",st:"home",kf:[["USD 9.59B","delivery apps market in 2026, 15.2% a year to 2031","mordor"],["23%","market growth in 2024","redseer"]],
+   apps:[["HungerStation",null,"leader","redseer"],["Jahez",null,"major player","redseer"],["Keeta",10,"of orders within 4–5 months of launch","redseer"]],
+   mode:"New delivery apps take share fast (Keeta reached about 10% of orders in under half a year). Whoever connects a new app first keeps the restaurants.",
+   auto:"Connect each new app in about 15 days instead of about 68 (our simulation of a Keeta-size connector)."},
+ "818":{n:"Egypt",st:"home",kf:[["USD 542.9M","online food delivery in 2025","egy"],["4.6%","yearly growth to 2034","egy"]],apps:[["Talabat",null,"one of Talabat's 8 markets","talabat"]],
+   mode:"Price-sensitive market with lower spend per restaurant. Enter with a lower-cost tier, which only works if onboarding and support cost very little.",
+   auto:"Self-serve onboarding and automated support triage keep the cost per location low enough for a cheaper tier."},
+ "724":{n:"Spain",st:"exp",kf:[["30,000","Glovo partner bars and restaurants","okd"],["20,000+","Just Eat partners","okd"]],
+   apps:[["Glovo",null,"market leader","okd"],["Just Eat",null,"second","okd"],["Uber Eats",null,"present","ue"]],
+   mode:"Three apps cover most of the market. Enter through multi-location chains first, connected to all three apps on day one.",
+   auto:"All three apps connected in about 29 days instead of about 80.",film:"market_spain",
+   soft:"Cross-check: Deliverect's Spanish entry price is €79 a month; at that price the 30,000 are about €28M a year.",
+   note:"Uber agreed in July 2026 to buy Delivery Hero, Glovo's owner, but Spain is excluded from the deal for regulatory reasons, so who owns Glovo here is open. The deal is pending approval."},
+ "620":{n:"Portugal",st:"exp",kf:[["~70%","of the population covered by Bolt Food's 35-municipality plan for 2025","ppost"],["€50M","Glovo investment plan in Portugal","ppost"]],
+   apps:[["Uber Eats",null,"one of the dominant three","ppost"],["Glovo",null,"one of the dominant three","ppost"],["Bolt Food",null,"says it is level with Uber Eats","ppost"]],
+   mode:"Apps are spreading from Lisbon and Porto into smaller cities. Follow them: sign regional chains as each app arrives in a new city.",
+   auto:"GrubTech is ready before each app reaches a new city.",film:"market_portugal"},
+ "826":{n:"United Kingdom",st:"exp",kf:[["£3.8B","food delivery market in 2024","zego"],["3 apps","hold almost the whole market","zego"]],
+   apps:[["Just Eat",45,"","zego"],["Deliveroo",27,"","zego"],["Uber Eats",27,"","zego"]],
+   mode:"Three apps hold almost the whole market, and integration tools are well established here. Compete on speed of onboarding and price for mid-size chains.",
+   auto:"Onboarding costs fall because setup and testing are automated.",film:"market_uk"},
+ "276":{n:"Germany",st:"exp",kf:[["USD 14.7B","online food delivery in 2025","deu"],["8.7%","yearly growth to 2034","deu"]],
+   apps:[["Lieferando",null,"key player","deu"],["Wolt",null,"key player","deu"],["Uber Eats",null,"key player","deu"]],
+   mode:"Large market with one strong local app. Enter with chains that want to spread across Wolt and Uber Eats as well, and use GrubTech to run all three from one screen.",
+   auto:"One connector per app, reused in every other country the app serves.",film:"market_germany"},
+ "250":{n:"France",st:"exp",kf:[["2 apps","Uber Eats and Deliveroo dominate; Just Eat smaller (Apr 2022)","inp"]],
+   apps:[["Uber Eats",null,"big player","inp"],["Deliveroo",null,"big player","inp"],["Just Eat",null,"smaller","inp"]],
+   mode:"Two apps dominate. Enter with chains already on both, and connect a third app when they ask for it.",
+   auto:"Two connectors with the factory: weeks, not a quarter."},
+ "356":{n:"India",st:"exp",kf:[],
+   apps:[["Zomato",null,"near-equal share","ind"],["Swiggy",null,"near-equal share","ind"]],
+   mode:"Huge market, a two-app duopoly and low prices per restaurant. Only viable with a very low cost to serve: self-serve onboarding, automated support, and partnerships with local point-of-sale vendors.",
+   auto:"Two connectors with the factory, then automated onboarding and support so a low-price tier still pays."}};
+/* Total addressable market: published food delivery spend per country [figure, what it is, source] */
+const TAM={"724":["€2.82B","food delivery spend, 12 months to early 2025","alim"],"620":["€532M","online food delivery, 2024","stpt"],"826":["£3.8B","food delivery, 2024","zego"],
+ "276":["USD 14.7B","online food delivery, 2025","deu"],"250":["USD 2.25B","meal delivery, 2024","stfr"],"356":["USD 45.15B","India food delivery orders in 2024, forecast USD 320.31B by 2033","ind"],
+ "784":["USD 794M","online food delivery, 2025","uae"],"682":["USD 9.59B","delivery apps, 2026","mordor"],"818":["USD 542.9M","online food delivery, 2025","egy"],
+ "840":["USD 34.9B","online food delivery, 2025","us"],"076":["USD 1.5B","food delivery, 2025","bra"],"410":["USD 3.0B","online food delivery, 2025","kor"]};
+["360","704","764","458","702","608"].forEach(id=>TAM[id]=["USD 22.7B","Southeast Asia food delivery, 2025 (whole region)","mw"]);
+/* Restaurants GrubTech can sell to: [count, what is counted, source, price band] */
+const PB={std:{lo:89,hi:219,src:"otter",txt:"$89–219 per location a month, Otter's published plans"},
+ low:{lo:22,hi:55,src:null,txt:"$22–55 per location a month, a quarter of Otter's plans, because no local price is published"}};
+const RC={"724":[30000,"restaurants and bars on Glovo, the largest app (2021)","okd","std"],
+ "826":[100000,"restaurant and retail brands on Just Eat UK (Oct 2025)","jetuk","std"],
+ "840":[600000,"merchants on DoorDash, restaurants and shops (Dec 2025)","ddm","std"],
+ "682":[55000,"restaurants and stores on HungerStation, over 65% of the country's restaurants (Jul 2024)","hs","std"],
+ "356":[275400,"restaurants ordering through Swiggy each month (Q4 FY26)","swg","low"],
+ "410":[300000,"stores on Baemin (Jun 2025)","bae","std"]};
+["784","414","634","048","512","400","368","818"].forEach(id=>RC[id]=[70000,"restaurants on Talabat across its 8 markets combined (2023)","tal70",id==="818"?"low":"std",1]);
+const fm=v=>v>=1e9?"$"+(v/1e9).toFixed(2).replace(/\.?0+$/,"")+"B":"$"+Math.round(v/1e6)+"M";
+/* Other researched figures for app markets */
+const XF={
+ "076":{kf:[["89%","of Brazil's delivery-app monthly users are on iFood","st"]],apps:[["iFood",89,"","st"]]},
+ "484":{kf:[["2 apps","DiDi Food and Rappi are nearly level","st"]],apps:[["DiDi Food",38,"","st"],["Rappi",36,"","st"]]},
+ "170":{kf:[["64%","Rappi's share of monthly users","st"]],apps:[["Rappi",64,"","st"],["DiDi Food",18,"","st"]]},
+ "032":{kf:[["61%","PedidosYa's share of monthly users","st"]],apps:[["PedidosYa",61,"","st"],["Glovo",28,"","st"],["Rappi",10,"","st"]]},
+ "410":{kf:[["61%","Baemin's share of online food delivery (Oct 2024)","ked"]],apps:[["Baemin",61,"","ked"],["Coupang Eats",null,"gaining share","ked"],["Yogiyo",null,"losing share","ked"]]},
+ "156":{kf:[["~50%","Meituan's share of takeout (JPMorgan estimate)","six"]],apps:[["Meituan",50,"","six"],["Alibaba (Taobao Flash, Ele.me)",42,"","six"],["JD.com",8,"","six"]]},
+ "840":{kf:[["~67%","DoorDash's share of food delivery","nrn"]],apps:[["DoorDash",67,"","nrn"],["Uber Eats",null,"distant second","nrn"],["Grubhub",null,"third","nrn"]]}};
+["360","704","764","458","702","608"].forEach(id=>XF[id]={kf:[["USD 22.7B","Southeast Asia food delivery order value in 2025, up 18%","mw"],["55%","Grab's share across the region","mw"]],apps:[["Grab",55,"regional share","mw"]]});
+/* Which apps operate where, from each operator's own country list */
+const OPS=[
+ ["Uber Eats","ue","032 036 056 124 152 188 208 214 218 222 246 250 276 320 372 380 392 404 442 484 528 554 591 616 620 710 724 144 752 756 158 792 826 840"],
+ ["Menulog","jet","036 554"],["Lieferando","jet","040 276"],["Takeaway.com","jet","056 100 442"],["SkipTheDishes","jet","124"],
+ ["Just Eat","jet","208 372 380 724 756 826"],["10bis","jet","376"],["Thuisbezorgd","jet","528"],["Pyszne.pl","jet","616"],["Bistro.sk","jet","703"],
+ ["foodora","dh","040 203 208 246 348 578 752"],["foodpanda","dh","050 116 344 418 458 104 586 608 702 158"],
+ ["PedidosYa","dh","032 068 152 188 214 218 222 320 340 558 591 600 604 858 862"],
+ ["Yemeksepeti","dh","792"],["efood","dh","300"],["Foody","dh","196"],["HungerStation","dh","682 048"],
+ ["Talabat","talabat","784 414 634 818 048 512 400 368"],
+ ["Wolt","wolt","008 040 031 191 196 203 208 233 246 268 276 300 348 352 376 398 428 440 442 470 578 807 616 642 688 703 705 752"],
+ ["Deliveroo","roo","826 250 056 372 380 784 414"],["DoorDash","dd","840 124 036 554"],
+ ["Glovo","glovo","724 380 804 620"],["Glovo","glng","566"],["Glovo","esp","498 616 642"]];
+const PRES={};OPS.forEach(([a,s,ids])=>ids.split(" ").forEach(id=>{(PRES[id]=PRES[id]||[]);if(!PRES[id].some(x=>x[0]===a))PRES[id].push([a,s])}));
+const APPN={};OPS.forEach(([a,s,ids])=>APPN[a]=(APPN[a]||0)+ids.split(" ").length);
+["414","634","048","512","400","368"].forEach(id=>C[id]={st:"tal"});
+Object.keys(PRES).forEach(id=>{if(!C[id])C[id]={st:"app"}});Object.keys(XF).forEach(id=>{if(!C[id])C[id]={st:"app"}});
+const REG=[["Asia-Pacific",34],["North America",31],["Europe",27],["Middle East & Africa",8]];
+let FEATS=[];const nameOf=id=>(C[id]&&C[id].n)||((FEATS.find(f=>f.id===id)||{}).properties||{}).name||id;
+function initMap(){
+  const host=$("map");if(!window.d3||!window.topojson){host.innerHTML='<p class="small" style="padding:20px">The map needs d3, which could not load. The market facts below still apply.</p>';return}
+  fetch("countries-ind.json").then(r=>r.json()).then(topo=>{
+    const W=960,H=500,svg=d3.select(host).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label","World map of food delivery markets; click a coloured country for details");
+    const feats=FEATS=topojson.feature(topo,topo.objects.countries).features;
+    const proj=d3.geoNaturalEarth1().fitExtent([[8,8],[W-8,H-8]],{type:"Sphere"}),path=d3.geoPath(proj);
+    const g=svg.append("g");
+    g.append("path").datum({type:"Sphere"}).attr("class","sphere").attr("d",path);
+    g.append("path").datum(d3.geoGraticule10()).attr("class","grat").attr("d",path);
+    const cs=g.selectAll("path.c").data(feats).join("path").attr("class",d=>"c "+(C[d.id]?"on "+C[d.id].st:"")).attr("d",path)
+      .on("mousemove",(e,d)=>{const c=C[d.id];const ap=(PRES[d.id]||[]).map(x=>x[0]);showTip(e,`<b>${nameOf(d.id)}</b>${c?`<br>${MDEF[c.st]}${ap.length?`<br><span style="color:var(--sub)">${ap.slice(0,4).join(", ")}${ap.length>4?` and ${ap.length-4} more`:""}</span>`:""}`:""}`)})
+      .on("mouseleave",hide).on("click",(e,d)=>{if(C[d.id])select(d.id,d)});
+    let K=1;const zoom=d3.zoom().scaleExtent([1,12]).translateExtent([[0,0],[W,H]]).on("zoom",e=>{K=e.transform.k;g.attr("transform",e.transform);cs.attr("stroke-width",f=>(f.id===SEL?2:.5)/K)});
+    svg.call(zoom);let SEL=null;
+    const zoomTo=(d,ms)=>{const [[x0,y0],[x1,y1]]=path.bounds(d),k=Math.min(10,.8/Math.max((x1-x0)/W,(y1-y0)/H));
+      svg.transition().duration(ms||1100).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(Math.max(1.5,k)).translate(-(x0+x1)/2,-(y0+y1)/2))};
+    const fById=id=>feats.find(f=>f.id===id);
+    function select(id,d){SEL=id;cs.classed("sel",f=>f.id===id).attr("stroke-width",f=>(f.id===id?2:.5)/K);g.selectAll("path.c.sel").raise();zoomTo(d||fById(id));panel(id)}
+    window.mapSelect=select;
+    $("mapIn").onclick=()=>svg.transition().call(zoom.scaleBy,1.6);$("mapOut").onclick=()=>svg.transition().call(zoom.scaleBy,1/1.6);
+    $("mapRe").onclick=()=>{SEL=null;cs.classed("sel",false);svg.transition().duration(900).call(zoom.transform,d3.zoomIdentity)};
+    document.querySelectorAll("#mchips button").forEach(b=>b.onclick=()=>select(b.dataset.id));
+    $("mEU").onclick=()=>zoomTo({type:"FeatureCollection",features:["724","620","826","276","250","616","752"].map(fById)},1000);
+    $("mME").onclick=()=>zoomTo({type:"FeatureCollection",features:["784","682","818","414","634","512"].map(fById)},1000);
+  }).catch(()=>{host.innerHTML='<p class="small" style="padding:20px">The map data could not load.</p>'})}
+function panel(id){const c=C[id],p=$("mpop"),x=XF[id]||{},refs=[];
+  const ref=k=>{if(!k||!SRC[k])return"";let i=refs.indexOf(k);if(i<0){refs.push(k);i=refs.length-1}return `<sup>${i+1}</sup>`};
+  let apps=(c.apps||x.apps||[]).slice();
+  (PRES[id]||[]).forEach(([a,s])=>{if(!apps.some(r=>r[0]===a||r[0].startsWith(a)))apps.push([a,null,"",s])});
+  const shared=(PRES[id]||[]).filter(([a])=>APPN[a]>1).sort((a,b)=>APPN[b[0]]-APPN[a[0]]);
+  const T=TAM[id];
+  const kf=(c.kf||x.kf||(apps.length?[[String(apps.length),apps.length>1?"delivery apps operate here":"delivery app operates here",null]]:[])).filter(k=>(!T||k[0]!==T[0])&&!(RC[id]&&k[0]===RC[id][0].toLocaleString("en-US")));
+  const R=RC[id];let tam;
+  if(R){const p=PB[R[3]];tam=`<div class="tam"><span>Total addressable market${R[4]?", Talabat's 8 markets":""}</span><strong>${fm(R[0]*p.lo*12)}–${fm(R[0]*p.hi*12).slice(1)} a year</strong>
+    <p class="calc"><b>${R[0].toLocaleString("en-US")}</b> ${R[1]}${ref(R[2])}<br>× <b>${p.txt.split(" per")[0]}</b> per location a month, ${p.txt.split("month, ")[1]}${p.src?ref(p.src):""} <i>(estimate)</i></p>
+    ${c.soft?`<p class="soft">${c.soft}${ref("dlvp")}</p>`:""}${T?`<p class="ctx">Food delivery spend, for context: ${T[0]}, ${T[1]}${ref(T[2])}</p>`:""}</div>`}
+  else tam=`<div class="tam"><span>Total addressable market</span><em>Not sized yet: no published restaurant count for this country.</em>${T?`<p class="ctx">Food delivery spend, for context: ${T[0]}, ${T[1]}${ref(T[2])}</p>`:""}</div>`;
+  const sim=c.film?RESM[c.film]:null;
+  const figs=kf.length?`<div class="kf">${kf.map(([f,l,s])=>`<div><strong>${f}</strong><span>${l}${ref(s)}</span></div>`).join("")}</div>`:"";
+  const appRows=apps.map(([a,sh,note,s])=>`<li><b>${a}${ref(s)}</b>${sh!=null?`<span class="bar"><i style="width:${sh}%"></i></span><em>${sh}%</em>`:`<span class="nt">${note}</span>`}</li>`).join("");
+  const mode=c.mode||(id==="414"||id==="634"||id==="048"||id==="512"||id==="400"||id==="368"
+    ?"Same playbook as the UAE: Talabat already runs here, so chains on Talabat can be signed with the connector GrubTech already has."
+    :apps.length>=3?"Several apps compete here, so chains need one screen for all of them. Enter through multi-location chains that already sell on these apps."
+    :"Few apps, so each connector opens most of the market. Enter with chains already on the leading app.");
+  const reuse=shared.length?`<p>One connector serves every country its app runs in: ${shared.slice(0,3).map(([a])=>`<b>${a}</b> (${APPN[a]} countries)`).join(", ")}.</p>`:"";
+  const auto=(c.auto?`<p>${c.auto}</p>`:`<p>Each new app connector takes about 15 days with the factory instead of about 68 (our simulation of a Keeta-size connector).</p>`)+reuse;
+  const simB=sim?`<div class="cmp">${[["Market opens","open"],["All apps live","all"]].map(([l,k])=>{const a=sim.today.market[k],b=sim.auto.market[k],mx=Math.max(a,b);return `<div class="cr"><span>${l}</span><div class="cb"><i class="t" style="width:${a/mx*100}%"></i><i class="f" style="width:${b/mx*100}%"></i></div><em>day ${Math.round(a)} → <strong>day ${Math.round(b)}</strong></em></div>`}).join("")}<div class="cr"><span>Locations live by day 60</span><div></div><em>${sim.today.market.l60} → <strong>${sim.auto.market.l60}</strong></em></div><p class="cl"><i class="t"></i>today <i class="f"></i>with the factory. Median of 12 runs of our simulation of GrubTech's 66 engineers; apps, location count and onboarding mix are our scenario.</p></div>`:"";
+  const film=c.film?`<a class="btn pri" href="#theatre" data-film="${c.film}">▶ Watch the entry film</a>`:"";
+  const comp=`<p>Deliverect, the largest integration platform: <b>100K+</b> locations in <b>80+</b> countries, plans from <b>€79</b> a month${ref("dlv")}${ref("dlvp")}. No shares are published for integration software.</p>`;
+  p.innerHTML=`<p class="mk ${c.st}">${MDEF[c.st]}</p><h3>${nameOf(id)}</h3>${tam}${figs}
+   <h4>Delivery apps</h4><ul class="ap">${appRows}</ul>
+   <h4>How to enter</h4><p>${mode}</p>${c.note?`<p class="il">${c.note}${ref("esp")}</p>`:""}
+   <h4>How automation gets GrubTech there</h4>${auto}${simB}${film}
+   <h4>Competitor</h4>${comp}
+   <ol class="refs">${refs.map(k=>`<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a></li>`).join("")}</ol>`;
+  p.scrollTop=0}
+
+(function(){const sp=RESM.market_spain;$("oGrow").textContent=Math.round(sp.auto.market.open)+" days";$("oGrowT").textContent=Math.round(sp.today.market.open);$("lgT").style.width="100%";$("lgF").style.width=(sp.auto.market.open/sp.today.market.open*100)+"%";$("cOpen").textContent=Math.round(sp.auto.market.open);$("cOpenT").textContent=Math.round(sp.today.market.open);
+  $("regBars").innerHTML=REG.map(([n,v])=>`<div class="bar"><span>${n}</span><span class="t" style="width:${v/34*100}%"><i style="width:100%;background:${n==="Europe"?"var(--pw)":n.startsWith("Middle")?"var(--pg)":"var(--grey)"}"></i></span><span class="v">${v}%</span></div>`).join("");
+  const G=[["Map the market","Pull every restaurant listed on the local delivery apps into one list.","m"],["Enrich and score","Add chain size, number of locations, cuisine and point-of-sale; rank by fit.","m"],["Reach out","Personal emails and messages in the local language, drafted for each chain; a person approves.","m"],["Demo and proposal","Proposal and pricing drafted from the chain's own menu and locations; a salesperson runs the call.","h"],["Sign and onboard","Menu import, app connections and testing done by the factory.","m"],["Go live and grow","Order health watched automatically; prompts to add locations and apps.","m"]];
+  $("gtm").innerHTML=G.map(([t,p,w],i)=>`<div class="${w}"><span class="n">${i+1}</span><b>${t}</b><p>${p}</p></div>`).join("");
+  const TH="theatre.html?s=";
+  const F=[["grow","Grow",[["market_spain","Enter a European market","Spain, Portugal, UK or Germany",()=>`Opens in ${Math.round(sp.auto.market.open)} days, not ${Math.round(sp.today.market.open)}`],["new_app","A new delivery app launches","A connector the size of the 2025 Keeta build",x=>`Live in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["chain","A big restaurant chain signs","40 store-app tickets and 10 integration tickets",x=>`Done in ${Math.round(x.a)} days, not ${Math.round(x.t)}`]]],
+    ["save","Save",[["gc3","Moving partners to GC3","1,910 hours of adaptation work",x=>`Done in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["support","A support ticket surge","Three times the normal incidents for two weeks",x=>`Integration requests: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days`],["ramadan","Ramadan peak","Twice the incidents for four weeks",x=>`Integration requests: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days`],["hire","Hire two engineers, or automate","The same budget question, played out",x=>`${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request, no hires`]]],
+    ["win","Win",[["outage","A major outage on a big app","Ten urgent fixes on top of four times the incidents",x=>`Fixed in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["api_change","A delivery app changes its API","Fifteen fixes in one week",x=>`Other work: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`],["webhooks","Securing the order webhooks","Twelve webhooks without caller checks",x=>`Secured in ${Math.round(x.a)} days, not ${Math.round(x.t)}`]]]];
+  const card=([id,t,sub,f])=>`<a class="film" href="#theatre" data-film="${id}"><span class="pl" aria-hidden="true">▶</span><span><b>${t}</b><span>${sub}</span><em>${f(RESX[id])}</em></span></a>`;
+  $("filmsRev").innerHTML=`<div class="fcol grow">${F[0][2].map(card).join("")}</div>`;F.shift();F[0][1]="Workload";F[1][1]="Reliability";
+  $("films").innerHTML=F.map(([g,h,L])=>`<div class="fcol ${g}"><h3>${h}</h3>${L.map(([id,t,sub,f])=>`<a class="film" href="#theatre" data-film="${id}"><span class="pl" aria-hidden="true">▶</span><span><b>${t}</b><span>${sub}</span><em>${f(RESX[id])}</em></span></a>`).join("")}</div>`).join("");
+  initMap()})();
+
+/* ---------- nav highlight ---------- */
+const secs=[...document.querySelectorAll("section")],links=[...document.querySelectorAll("nav a")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}}),{rootMargin:"-45% 0px -50% 0px"});
+secs.forEach(s=>io.observe(s));
+})();
+</script>
+<script>
+(function(){const r=document.documentElement,b=document.getElementById("themeBtn");
+ try{const t=localStorage.getItem("gt-theme");if(t)r.dataset.theme=t}catch(e){}
+ const dark=()=>r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+ const lab=()=>{b.textContent=dark()?"Light mode":"Dark mode"};lab();if(window.retheme3d)retheme3d(dark());
+ b.onclick=()=>{const d=!dark();r.dataset.theme=d?"dark":"light";try{localStorage.setItem("gt-theme",r.dataset.theme)}catch(e){}lab();if(window.retheme3d)retheme3d(d);const pf=document.getElementById("pipeFrame");if(pf&&pf.contentWindow)pf.contentWindow.postMessage({gtTheme:r.dataset.theme},"*");const tf=document.getElementById("thFrame");if(tf&&tf.contentWindow&&tf.getAttribute("src"))tf.contentWindow.postMessage({gtTheme:r.dataset.theme},"*")};
+ addEventListener("message",e=>{if(e.data&&e.data.gtHeight){const pf=document.getElementById("pipeFrame");if(pf)pf.style.height=Math.max(600,e.data.gtHeight)+"px"}});})();
+</script>
+<script>
+(function(){const f=document.getElementById("thFrame"),sec=document.getElementById("theatre");
+ const load=q=>{const src="theatre.html"+(q?"?s="+q:"");if(f.getAttribute("src")!==src)f.setAttribute("src",src)};
+ document.getElementById("thStart").onclick=()=>load("");
+ /* tell embedded pages whether they are on screen, so off-screen ones stop animating */
+ const vis=(el,frame)=>{let on=false;const send=()=>{const w=frame();if(w)w.postMessage({gtVis:on},"*")};new IntersectionObserver(es=>es.forEach(e=>{on=e.isIntersecting;send()}),{rootMargin:"100px"}).observe(el);el.addEventListener("load",()=>{send();setTimeout(send,500)})};
+ vis(f,()=>f.contentWindow);const pf=document.getElementById("pipeFrame");if(pf)vis(pf,()=>pf.contentWindow);
+ f.addEventListener("load",()=>{document.getElementById("thPoster").hidden=true});
+ const fl=document.getElementById("floor");if(fl)new IntersectionObserver(es=>es.forEach(e=>{window.__FLV=e.isIntersecting})).observe(fl);
+ document.addEventListener("click",e=>{const a=e.target.closest("a[data-film]");if(!a)return;e.preventDefault();load(a.dataset.film);const go=()=>scrollTo({top:sec.querySelector(".thwrap").getBoundingClientRect().top+scrollY-53,behavior:"auto"});go();setTimeout(go,400);setTimeout(go,1200);f.addEventListener("load",()=>setTimeout(go,50),{once:true})});
+ const wrap=document.querySelector(".thwrap"),fs=document.getElementById("thFs");
+ const setMax=on=>{wrap.classList.toggle("max",on);fs.textContent=on?"Close full window":"Expand to full window";document.body.style.overflow=on?"hidden":""};
+ fs.onclick=()=>setMax(!wrap.classList.contains("max"));addEventListener("keydown",e=>{if(e.key==="Escape"&&wrap.classList.contains("max"))setMax(false)});
+ f.addEventListener("load",()=>{try{f.contentWindow.postMessage({gtTheme:document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")},"*")}catch(e){}});
+ addEventListener("message",e=>{if(e.data&&e.data.gtGo){const t=document.getElementById(e.data.gtGo)||document.getElementById("overview");t.scrollIntoView({behavior:"smooth"})}});
+})();
+</script>
+</body>
+</html>

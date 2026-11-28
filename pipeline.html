@@ -1,0 +1,1351 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>GrubTech Automation Pipeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: KPIs, then a BPMN map of GrubTech's engineering (bands A-E with lanes) feeding a collector pipe that pays out to
+   the savings bag or to human work; controls and a ledger below. Single deliberate light look, so no dark variant. */
+:root{
+  --paper:#f5f5f7; --ink:#1d1d1f; --ink-2:#6e6e73; --ink-3:#86868b; --rule:#e8e8ed;
+  --grid:rgba(20,50,80,.07); --check:rgba(20,50,80,.022);
+  --gold:#c9961c; --gold-hi:#f3d98a; --gold-ink:#8a5f0a; --matrix:#14b052; --money:#2b8a57;
+  --card:#ffffff;
+  --f-display:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;
+  --f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;
+  --f-mono:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;
+  color-scheme:light;
+}
+html{background:var(--paper)}
+body{
+  background-color:var(--paper); color:var(--ink); font:400 15px/1.5 var(--f-body);
+
+}
+.wrap{max-width:100%;margin:0 auto;padding-block:4px 8px;padding-left:0;padding-right:0;display:grid;gap:16px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--gold-ink)}
+h1{font:700 clamp(28px,4.4vw,44px)/1.05 var(--f-display);margin:8px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.lede{color:var(--ink-2);max-width:72ch;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;min-width:0}
+.kpi .v{font:700 clamp(20px,2.4vw,28px)/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.kpi .l{font:500 12px/1.3 var(--f-body);color:var(--ink-2);margin-top:4px}
+.kpi.gold{border-color:var(--rule);background:#fff}
+.kpi.gold .v{color:var(--gold-ink)}
+.board{position:relative;background:#fff;border:1px solid var(--rule);border-radius:14px;overflow-x:auto;overflow-y:hidden}
+canvas{display:block;touch-action:pan-x pan-y}
+@media (pointer:fine){canvas{touch-action:none}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 12.5px/1.3 var(--f-body);color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{display:inline-block;width:22px;height:12px;border-radius:3px;border:1.5px solid #6f8091;background:#fff}
+.sw.gold{background:linear-gradient(135deg,#fff1b8,#d4a017);border-color:#7a5a05}
+.sw.dash{border-style:dashed;background:transparent}
+.sw.amber{border:0;border-top:2px dashed #c77d1a;border-radius:0;height:0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.controls label{font:600 13px/1.2 var(--f-body)}
+.slider{display:flex;align-items:center;gap:12px;flex:1 1 320px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
+output{font:700 22px/1 var(--f-display);min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 13px/1 var(--f-body);color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:8px;padding:9px 12px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ledger{background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:660px}
+th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--rule);font-size:13.5px;vertical-align:middle}
+th{font:600 11px/1.2 var(--f-mono);letter-spacing:.1em;text-transform:none;color:var(--ink-3)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-mono)}
+tr.band td{background:rgba(15,29,43,.035);font:700 12px/1.2 var(--f-display);letter-spacing:0;text-transform:none;color:var(--ink-2)}
+.id{font:600 11px/1 var(--f-mono);color:var(--ink-3);margin-right:6px}
+.tog{padding:7px 10px}
+.tog[aria-pressed=true]{background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-color:var(--gold-ink);color:#3d2c00}
+.foot{font-size:12.5px;color:var(--ink-3);max-width:92ch;margin:0}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:first-child{grid-column:1/-1}}
+.kpi{position:relative;overflow:hidden}
+.kpi .v{transition:color .5s}
+.kpi .v.up{color:#16924a!important}.kpi .v.down{color:#c0392b!important}
+.pop{position:absolute;right:10px;top:8px;font:700 13px/1 var(--f-mono);animation:pop 1.8s ease-out forwards;pointer-events:none}
+.pop.up{color:#16924a}.pop.down{color:#c0392b}
+@keyframes pop{0%{opacity:0;transform:translateY(14px)}15%{opacity:1;transform:translateY(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+@media (prefers-reduced-motion:reduce){.pop{display:none}.kpi .v{transition:none}}
+.dist{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.dhead{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start}
+.dhead>div:first-child{flex:1 1 380px;min-width:0}
+.dist h2{font:700 18px/1.2 var(--f-display);margin:0 0 4px}
+.dist p{margin:0;color:var(--ink-2);font-size:13.5px;max-width:70ch}
+.dstats{display:grid;grid-template-columns:repeat(4,auto);gap:4px 18px;align-items:end}
+.dstats div{display:grid;gap:2px}
+.dl{font:600 10.5px/1.2 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.dv{font:700 20px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.dstats .mid .dv{color:var(--gold-ink);font-size:24px}
+#dc{width:100%;height:220px;display:block}
+.dnote{font-size:12px!important;color:var(--ink-3)!important}
+@media (max-width:600px){.dstats{grid-template-columns:repeat(2,auto)}}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chart{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;display:grid;gap:8px;min-width:0}
+.chart.wide{grid-column:1/-1}
+.chart h2{font:700 17px/1.2 var(--f-display);margin:0 0 3px}
+.chart p{margin:0;color:var(--ink-2);font-size:13px;max-width:80ch}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:flex-start}.hrow>div:first-child{flex:1 1 360px;min-width:0}
+.chart canvas{display:block;width:100%}
+.c-bubble{height:400px}.c-chord{height:520px}.c-mid{height:300px}.c-group{height:220px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:8px 12px}.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:#fff4cc;color:var(--gold-ink)}
+.charts>.dnote{grid-column:1/-1;margin:0}
+.tip{position:fixed;z-index:20;max-width:300px;background:rgba(15,29,43,.94);color:#e6edf3;font:500 12px/1.45 var(--f-body);padding:8px 10px;border-radius:8px;pointer-events:none}
+.tip b{color:#fff}.tip .g{color:#f2d27a}.tip .a{color:#f0b46a}
+@media (max-width:760px){.charts{grid-template-columns:1fr}.c-chord{height:420px}.c-bubble{height:340px}}
+.base{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:14px}
+.base h2{font:700 18px/1.2 var(--f-display);margin:4px 0 3px}.base p{margin:0;color:var(--ink-2);font-size:13.5px}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bt{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+.bt.warn{border-color:#e7b9a6;background:#fff7f3}.bt.warn .bv{color:#b4443a}
+.bv{font:700 22px/1.1 var(--f-display);font-variant-numeric:tabular-nums}.bl{font:600 12.5px/1.3 var(--f-body);margin-top:4px}.bs{font:500 11.5px/1.35 var(--f-body);color:var(--ink-3);margin-top:3px}
+.bcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.bfig{margin:0;display:grid;gap:8px;min-width:0;align-content:start}.bfig figcaption{font-size:12.5px;color:var(--ink-2)}
+#cHours{width:100%;height:230px;display:block}
+.vs{width:100%;border-collapse:collapse;min-width:0;font-size:12.5px}.vs th,.vs td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;font-size:12.5px}
+.vs td:first-child{font-weight:600;color:var(--ink-2);white-space:nowrap}.vs td:last-child{color:var(--gold-ink)}
+@media (max-width:860px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bcols{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+
+  <section class="kpis" aria-label="Results">
+    <div class="kpi"><div class="v" id="kShare">0%</div><div class="l">of engineering work automated</div></div>
+    <div class="kpi gold"><div class="v" id="kMonth">$0</div><div class="l">saved per month, after factory run cost</div></div>
+    <div class="kpi gold"><div class="v" id="kYear">$0</div><div class="l">saved per year</div></div>
+    <div class="kpi"><div class="v" id="kFte">0</div><div class="l">people-time freed, of 65.9</div></div>
+    <div class="kpi"><div class="v" id="kCap">1.0×</div><div class="l">work the same team can handle</div></div>
+  </section>
+
+  <div class="board" id="board">
+    <canvas id="cv" aria-label="BPMN map of GrubTech's engineering workflow with automation slots. Money from each task flows to human work or to the savings bag."></canvas>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="sw"></i>Task node, done by people</span>
+    <span><i class="sw gold"></i>Task with automation</span>
+    <span><i class="sw dash"></i>IF check: yes goes right, no goes down</span>
+    <span><i class="sw amber"></i>Rework loop</span>
+    <span>Falling $ = money spent on human work · green 0 1 = automated work</span>
+  </div>
+
+  <section class="controls" aria-label="Automation level">
+    <div class="slider">
+      <label for="lvl">Work automated</label>
+      <input id="lvl" type="range" min="0" max="85" step="1" value="0">
+      <output id="lvlOut" for="lvl">0%</output>
+    </div>
+    <div class="chips">
+      <button id="cToday" type="button">Today</button>
+      <button id="cPilot" type="button">Pilot-proven</button>
+      <button id="c65" type="button">65%</button>
+      <button id="c75" type="button">75%</button>
+      <button id="c85" type="button">85%</button>
+    </div>
+  </section>
+
+  <section class="base" id="secBase" aria-label="GrubTech baseline from Jira">
+    <header class="hrow"><div><div class="eyebrow">Measured · GrubTech Jira, 6 May – 2 Nov 2026</div><h2>The human baseline today</h2>
+      <p>4,194 resolved tickets across engineering, 736 of them in Integrations. Names removed; nothing estimated.</p></div></header>
+    <div class="bgrid">
+      <div class="bt"><div class="bv">10.4 wks</div><div class="bl">Keeta rebuild, first ticket to go-live</div><div class="bs">56 tickets · 439 logged hours · 7 people (Nov 2025 – Jan 2026)</div></div>
+      <div class="bt"><div class="bv">6.9 days</div><div class="bl">Typical integration ticket, created to resolved</div><div class="bs">1 in 4 takes 42+ days · 1 in 10 takes 87+ days</div></div>
+      <div class="bt warn"><div class="bv">6%</div><div class="bl">of a ticket's elapsed time is in an active work status</div><div class="bs">The other 94% is waiting: backlog, partner, on hold, release queue</div></div>
+      <div class="bt"><div class="bv">15% · 11% · 4%</div><div class="bl">Sent back from code review · QA · PO review</div><div class="bs">Integrations; 10.6% of tickets re-enter development</div></div>
+    </div>
+    <div class="bcols">
+      <figure class="bfig"><figcaption><b>Hands-on hours per integration ticket</b> · 460 tickets with logged time. Bars are real counts; the line is the lognormal curve fitted to them (median 3.8 h, mean 7.5 h).</figcaption>
+        <canvas id="cHours" aria-label="Histogram of logged hours per integration ticket with a fitted lognormal curve."></canvas></figure>
+      <figure class="bfig"><figcaption><b>Keeta: people vs the Software Factory</b></figcaption>
+        <table class="vs"><thead><tr><th></th><th>GrubTech team (2025 rebuild)</th><th>Software Factory (pilot)</th></tr></thead><tbody>
+          <tr><td>Scope</td><td>Outbound Keeta integration</td><td>14 packages: signing, orders, status, menus</td></tr>
+          <tr><td>Elapsed time</td><td>73 days</td><td>3–5 min per package run</td></tr>
+          <tr><td>Effort</td><td>439 logged hours (a floor; 41% of tickets had no time logged)</td><td>About $0.35–$1.08 model cost per run</td></tr>
+          <tr><td>People</td><td>7 engineers</td><td>1 human reviewer per merge</td></tr>
+          <tr><td>Checks</td><td>Manual review and QA</td><td>1,535 checks; 272 of 272 fault controls rejected</td></tr>
+          <tr><td>Rework</td><td>15% sent back from review, 11% from QA</td><td>7 of 9 new-order mappers passed first time</td></tr>
+        </tbody></table>
+        <p class="dnote">Not a like-for-like build: the factory ported an existing integration with its tests and data in hand. The Jahez and Glovo tests in Nov–Dec are the fair comparison.</p></figure>
+    </div>
+  </section>
+
+<style>
+
+.sim{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:14px}
+.sim h2{font:700 20px/1.2 var(--f-display);margin:4px 0 4px}.sim h3{font:700 15px/1.2 var(--f-display);margin:0 0 4px}
+.sim p{margin:0;color:var(--ink-2);font-size:13.5px;max-width:80ch}
+.scs{display:flex;flex-wrap:wrap;gap:8px}
+.scs button[aria-pressed=true]{background:#0f1d2b;color:#fff;border-color:#0f1d2b}
+.scs button.fac[aria-pressed=true]{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#3d2c00;border-color:var(--gold-ink)}
+.play{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.play .slider{flex:1 1 300px}
+.wk{font:700 18px/1 var(--f-display);min-width:5.5em;font-variant-numeric:tabular-nums}
+.callout{border-left:4px solid #b4443a;background:#fff7f3;border-radius:8px;padding:10px 14px;display:grid;gap:3px;transition:opacity .4s}
+.callout.good{border-color:#16924a;background:#f1faf4}.callout.idle{border-color:var(--rule);background:#fff}
+.callout .ct{font:700 14px/1.3 var(--f-display)}.callout .ci{font:500 13px/1.45 var(--f-body);color:var(--ink-2)}
+.callout .amp{font:700 13px/1.3 var(--f-mono);color:#b4443a}.callout.good .amp{color:#16924a}
+#simFlow{width:100%;height:430px;display:block}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.sbox{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:12px 14px;display:grid;gap:8px;min-width:0}
+#simLine,#simCurve{width:100%;height:240px;display:block}#simBott{width:100%;height:170px;display:block}
+.rip{width:100%;border-collapse:collapse;min-width:0}.rip th,.rip td{padding:6px 8px;font-size:12.5px;border-bottom:1px solid var(--rule)}
+.rip td.up{color:#b4443a;font-weight:700}.rip td.dn{color:#16924a;font-weight:700}
+.stabs{display:flex;gap:6px;flex-wrap:wrap}.stabs button{padding:6px 9px;font-size:12px}.stabs button[aria-pressed=true]{background:#fff4cc;color:var(--gold-ink);border-color:var(--gold)}
+@media (max-width:860px){.sgrid{grid-template-columns:1fr}#simFlow{height:470px}}
+.v3{position:relative;height:640px;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:#f3f5f7}
+.v3>canvas:first-of-type{display:block;touch-action:none}
+.l3wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.l3{position:absolute;left:0;top:0;white-space:nowrap;font:600 11px/1.25 var(--f-body);color:var(--ink);text-align:center;will-change:transform}
+.l3 small{display:block;font:500 10px/1.2 var(--f-body);color:var(--ink-3)}
+.l3.hdr{font:700 11px/1.2 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--ink-2)}
+.l3.hdr small{text-transform:none;letter-spacing:0}.l3.hdr.sm{font-size:9.5px;color:var(--ink-3)}
+.l3.zone{background:rgba(255,255,255,.92);border:1px solid var(--rule);border-radius:8px;padding:4px 8px;text-align:left}
+.l3.zone b{display:block;font:700 13px/1.2 var(--f-display)}.l3.zone .eng{font:600 11px/1.2 var(--f-mono);color:var(--ink-2)}
+.l3.zone i{font-style:normal}.l3.zone i.up{color:#16924a}.l3.zone i.dn{color:#b4443a}.l3.free b{color:#2b8a57}
+.l3.lead{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:5px 9px}.l3.lead b{font:700 16px/1.1 var(--f-display);display:block}
+.l3.lead.bad{border-color:#b4443a}.l3.lead.bad b{color:#b4443a}.l3.lead.good{border-color:#16924a}.l3.lead.good b{color:#16924a}
+.l3.cnt{font:700 11px/1 var(--f-mono);background:rgba(255,255,255,.85);border-radius:6px;padding:2px 5px}.l3.cnt small{display:inline;font-size:9px}.l3.cnt b{font:700 9.5px/1 var(--f-mono);text-transform:none;color:var(--ink-2);margin-right:3px}.l3.cnt i{font-style:normal;color:#b4443a}
+.l3.bn{font:700 11px/1 var(--f-mono);color:#fff;background:#b4443a;border-radius:6px;padding:4px 7px;box-shadow:0 2px 8px rgba(180,68,58,.4)}
+.l3.fac{font:700 11px/1 var(--f-mono);color:#3d2c00;background:linear-gradient(180deg,#fbe08a,#d4a017);border-radius:6px;padding:4px 7px}
+.z3ctl{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:2}.z3ctl button{padding:7px 10px;background:rgba(255,255,255,.95)}
+.z3zones{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:62%;z-index:2}.z3zones button{padding:6px 9px;font-size:12px;background:rgba(255,255,255,.95)}
+.z3help{position:absolute;left:10px;bottom:8px;font:500 11.5px/1.2 var(--f-body);color:var(--ink-3);z-index:2;background:rgba(255,255,255,.8);padding:3px 7px;border-radius:6px}
+.v3.fallback{height:auto}.v3.fallback>.z3ctl,.v3.fallback>.z3zones,.v3.fallback>.z3help{display:none}
+@media (max-width:760px){.v3{height:520px}.z3zones{max-width:100%;top:48px}}
+
+.ctl4{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.cbox{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:12px 14px;display:grid;gap:8px;align-content:start;min-width:0}
+.cbox h3{font:700 14px/1.2 var(--f-display);margin:0}.cbox .sub{font-size:12px;color:var(--ink-3)}
+.strow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--rule)}
+.strow .ids{font:600 10.5px/1 var(--f-mono);color:var(--ink-3)}.strow .pc{font:700 12px/1 var(--f-mono);color:var(--gold-ink);min-width:3.2em;text-align:right}
+.strow button{padding:6px 10px;font-size:12px}.strow button[aria-pressed=true]{background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-color:var(--gold-ink);color:#3d2c00}
+.chipsm{display:flex;flex-wrap:wrap;gap:6px}.chipsm button{padding:6px 9px;font-size:12px}.chipsm button[aria-pressed=true]{background:#0f1d2b;color:#fff;border-color:#0f1d2b}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 3.4em;gap:8px;align-items:center;font-size:12.5px}.sl output{font:700 13px/1 var(--f-mono);min-width:0;text-align:right;color:var(--ink)}
+.status{font:600 12px/1.2 var(--f-mono);color:var(--ink-3)}.status.busy{color:var(--gold-ink)}
+.tipc{position:fixed;z-index:30;max-width:340px;background:rgba(15,29,43,.96);color:#e6edf3;font:500 12.5px/1.5 var(--f-body);padding:10px 12px;border-radius:10px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tipc b{color:#fff}.tipc .h{font:700 13.5px/1.3 var(--f-display);color:#fff;margin-bottom:4px}.tipc .r{color:#ffb4a8}.tipc .g{color:#f2d27a}.tipc .m{font-family:var(--f-mono);font-size:11.5px;color:#cfd8e0}
+.l3.bn{pointer-events:auto;cursor:help}
+.math{border:1px solid var(--rule);border-radius:10px;background:#fbfcfd;padding:14px 16px;display:grid;gap:12px}
+.math h3{font:700 15px/1.2 var(--f-display);margin:0}.math details{border-top:1px solid var(--rule);padding-top:10px}
+.math summary{cursor:pointer;font:700 13.5px/1.3 var(--f-display)}.math summary small{font:500 12px var(--f-body);color:var(--ink-3);margin-left:6px}
+.eq{font:500 13px/1.7 var(--f-mono);background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.eq i{font-style:italic;font-family:Georgia,serif;font-size:14px}.eq sub,.eq sup{font-size:10px}
+.mt{width:100%;border-collapse:collapse;min-width:620px}.mt th,.mt td{padding:5px 8px;font:500 12px/1.3 var(--f-mono);border-bottom:1px solid var(--rule);text-align:right}.mt th:first-child,.mt td:first-child{text-align:left;font-family:var(--f-body);font-weight:600}
+.mt th{font-size:10.5px;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.mtw{overflow-x:auto}
+@media (max-width:900px){.ctl4{grid-template-columns:1fr}}
+
+.ceo{display:grid;gap:14px}
+.ceo .note{font:600 11.5px/1.3 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.ceo h2{font:700 clamp(22px,3vw,30px)/1.15 var(--f-display);margin:2px 0 0}
+.ceo .lede2{font-size:15px;color:var(--ink-2);max-width:78ch;margin:0}
+.tg{display:inline-flex;border:1.5px solid #0f1d2b;border-radius:12px;overflow:hidden;background:#fff}
+.tg button{border:0;border-radius:0;padding:12px 18px;font:700 15px/1 var(--f-display);background:#fff;color:#0f1d2b}
+.tg button[aria-pressed=true]{background:#0f1d2b;color:#fff}.tg button.f[aria-pressed=true]{background:linear-gradient(180deg,#fbe08a,#d4a017);color:#3d2c00}
+.tgrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.where{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
+.where button{padding:6px 10px;font-size:12.5px}.where button[aria-pressed=true]{background:#fff4cc;border-color:var(--gold);color:var(--gold-ink)}
+.kstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kc{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:12px 14px}
+.kc .v{font:700 clamp(22px,2.6vw,30px)/1.1 var(--f-display);font-variant-numeric:tabular-nums}.kc .l{font-size:13px;color:var(--ink-2);margin-top:4px}
+.kc.f{border:1.5px dashed var(--gold);background:#fffbef}.kc.f .v{color:var(--gold-ink)}
+.floorp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(20,50,80,.05) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(20,50,80,.05) 31px 32px),#f7f9fb;border:1px solid var(--rule);border-radius:14px;padding:14px}
+.tile{grid-column:span 1;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:14px;display:grid;gap:8px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .3s,box-shadow .3s}
+.tile:hover{border-color:#0f1d2b;box-shadow:0 4px 14px rgba(15,29,43,.08)}
+.tile.wide{grid-column:span 1}
+.tile.fac{border:1.5px dashed var(--gold);background:#fffdf6}
+.tile .tn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tile .tn b{font:700 16px/1.2 var(--f-display)}.tile .tn span{font:600 12px/1 var(--f-mono);color:var(--ink-3);white-space:nowrap}
+.tile .big{font:700 30px/1 var(--f-display);font-variant-numeric:tabular-nums;transition:color .4s}.tile .big small{font:500 13px/1.2 var(--f-body);color:var(--ink-2);margin-left:6px}
+.tile .rng{font:600 12px/1.2 var(--f-mono);color:var(--ink-3)}
+.tile .chg{font:700 12.5px/1 var(--f-mono)}.chg.dn{color:#16924a}.chg.up{color:#b4443a}
+.wb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef2f5}.wb i{display:block;height:100%;transition:width .8s ease}
+.wbl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);gap:6px;flex-wrap:wrap}
+.qline{display:flex;flex-wrap:wrap;gap:3px;min-height:20px;align-items:flex-end}
+.qline svg{width:13px;height:17px;transition:opacity .5s,transform .5s}.qline svg.gone{opacity:0;transform:translateY(6px) scale(.6);width:0;margin-left:-3px}
+.qcap{font-size:12px;color:var(--ink-2)}
+.busy{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;color:var(--ink-2)}.busy .m{height:6px;border-radius:3px;background:#eef2f5;overflow:hidden}.busy .m i{display:block;height:100%;transition:width .8s,background .4s}
+.tile .why{font-size:12.5px;color:var(--ink);border-top:1px dashed var(--rule);padding-top:7px}
+.tile .tag{justify-self:start;font:700 10.5px/1 var(--f-mono);letter-spacing:0;color:var(--gold-ink);background:#fff4cc;border-radius:5px;padding:3px 6px}
+.tile .go{font:600 12px/1 var(--f-body);color:var(--ink-3)}
+.caveat{font-size:12.5px;color:var(--ink-3);margin:0;max-width:110ch}
+.deeper{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.deeper button{padding:11px 16px;font-size:14px;background:#0f1d2b;color:#fff;border-color:#0f1d2b}
+#analyst{display:grid;gap:14px;border-top:2px solid var(--rule);padding-top:14px}
+@media (max-width:900px){.floorp{grid-template-columns:repeat(2,minmax(0,1fr))}.tile,.tile.wide{grid-column:span 1}.kstrip{grid-template-columns:1fr}}
+@media (max-width:560px){.floorp{grid-template-columns:1fr}}
+.story{border:1.5px solid #0f1d2b;border-radius:12px;background:#fff;padding:14px 16px;display:grid;gap:10px}
+.story .sn{font:700 11.5px/1 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.story h3{font:700 19px/1.25 var(--f-display);margin:0}.story p{margin:0;font-size:14.5px;color:var(--ink);max-width:90ch}
+.story .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.story .nav button{padding:10px 16px;font-size:14px}
+.story .nav .nx{background:#0f1d2b;color:#fff;border-color:#0f1d2b}.story .dots{display:flex;gap:6px;margin-left:auto}.story .dots i{width:9px;height:9px;border-radius:50%;background:#d9e1e8;cursor:pointer}.story .dots i.on{background:#0f1d2b}
+.tryb{justify-self:start;padding:9px 14px;font-size:13.5px}
+#tryOwn{display:grid;gap:14px}
+.fl3{position:absolute;left:12px;bottom:12px;width:min(400px,calc(100% - 24px));z-index:3;box-shadow:0 10px 30px rgba(15,29,43,.16)}
+.fl3.min>:not(:first-child){display:none}.fl3 h3{font-size:17px}.fl3 p{font-size:14px;line-height:1.5}
+.fl3 .act{justify-self:start;padding:10px 16px;font:700 14px/1 var(--f-display);background:linear-gradient(180deg,#fbe08a,#d4a017);border:1px solid var(--gold-ink);color:#3d2c00;border-radius:10px;min-height:44px}
+.mbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.loc{font:600 13px/1.2 var(--f-mono);color:var(--ink-2)}
+.disc{border:1px solid var(--rule);border-radius:12px;background:#fff;padding:12px 14px}.disc>summary{cursor:pointer;font:700 15px/1.3 var(--f-display);min-height:28px;display:flex;align-items:center}
+.disc[open]>summary{margin-bottom:10px}.disc .legend{margin:0}
+.z3zones button,.z3ctl button{min-height:36px}
+@media (max-width:760px){.fl3{position:static;width:auto;margin:8px}.v3{height:auto;min-height:520px}}
+</style>
+<script>/* pause all animation while this page is hidden or scrolled out of view in the dashboard */
+(function(){const raf=window.requestAnimationFrame.bind(window);let vis=true,q=[];const go=()=>{if(vis&&!document.hidden&&q.length){const c=q;q=[];c.forEach(f=>raf(f))}};
+ window.requestAnimationFrame=f=>(vis&&!document.hidden)?raf(f):(q.push(f),0);
+ document.addEventListener("visibilitychange",go);addEventListener("message",e=>{if(e.data&&"gtVis" in e.data){vis=!!e.data.gtVis;go()}});})();
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<section class="sim" id="sim" aria-label="Live discrete event simulation">
+  <div class="ceo" id="ceo">
+    <div class="note">Simulated from six months of your Jira and your team map · not live data</div>
+    <h2>Your engineering floor, today and with the Software Factory</h2>
+    <p class="lede2">Each card is one of your teams, with its real headcount. The orange cards are requests waiting in line, one card for every four. Switch on the factory and watch how long a request takes, how long the lines are, and how busy each team is.</p>
+    <div class="tgrow"><div class="tg" role="group" aria-label="View"><button type="button" id="vToday" aria-pressed="true">Today</button><button type="button" class="f" id="vFac" aria-pressed="false">With the Software Factory</button></div>
+      <div class="where" id="whereBox" hidden>Factory on development, code review and QA (and triage for support), for <button type="button" data-w="all" aria-pressed="true">All teams</button><button type="button" data-w="int" aria-pressed="false">Integrations only</button></div></div>
+    <div class="kstrip" id="kstrip"></div>
+    <div class="floorp" id="floorp" aria-live="polite"></div>
+    <p class="caveat" id="ceoCave">Today's figures: the model, tuned to your Jira. Factory figures are modelled estimates shown as a range across simulated runs; the Jahez and Glovo blind tests (Nov–Dec) will confirm or correct them. "Being worked on" counts the time a request is in someone's hands, alongside their other duties; Jira's stricter active-status measure for integrations is 6%.</p>
+    <div class="deeper"><button type="button" id="goDeep">Go deeper: analyst view ▾</button><span class="caveat">3D floor, factory stage by stage, what-if events, and the maths</span></div>
+  </div>
+  <div id="analyst" hidden>
+  <div class="mbar"><div class="tg" role="group" aria-label="Scenario"><button type="button" id="mToday" aria-pressed="true">Today</button><button type="button" class="f" id="mFac" aria-pressed="false">With the Software Factory</button></div>
+    <div class="where" id="mScope">Factory covers <button type="button" data-m="all" aria-pressed="true">All teams</button><button type="button" data-m="int" aria-pressed="false">Integrations only</button></div>
+    <span class="loc" id="loc">Whole floor · Today</span></div>
+  <button type="button" class="tryb" id="tryBtn">Try your own changes ▾</button>
+  <div id="tryOwn" hidden>
+  <div class="ctl4">
+    <div class="cbox"><h3>Software Factory, stage by stage</h3><div class="sub">Linked to the workflow map above: automate a stage here or drop the gold block there, and both update. % is the share of that stage the factory takes on.</div>
+      <div id="stRows"></div>
+      <div class="chipsm"><button type="button" data-pre="off">All off</button><button type="button" data-pre="pilot">Pilot-proven (develop, QA)</button><button type="button" data-pre="full">Every stage</button></div>
+      <div class="sub" style="margin-top:4px">Apply the factory to</div><div class="chipsm" id="areaChips"></div></div>
+    <div class="cbox"><h3>What-if events at week 14</h3><div class="sub">Change people or load and watch the ripple.</div>
+      <div class="sl"><label for="evSpike">Incident volume for 3 weeks</label><input id="evSpike" type="range" min="1" max="4" step=".5" value="1"><output id="evSpikeO">×1</output></div>
+      <div class="sl"><label for="evPull">Integration engineers pulled to GC3 for 6 weeks</label><input id="evPull" type="range" min="0" max="6" step="1" value="0"><output id="evPullO">0</output></div>
+      <div class="sl"><label for="evInt">Integrations headcount</label><input id="evInt" type="range" min="-6" max="4" step="1" value="0"><output id="evIntO">19</output></div>
+      <div class="sl"><label for="evGc3">GC3 headcount</label><input id="evGc3" type="range" min="-5" max="4" step="1" value="0"><output id="evGc3O">13</output></div>
+      <div class="sl"><label for="evSto">Store apps headcount</label><input id="evSto" type="range" min="-5" max="4" step="1" value="0"><output id="evStoO">11</output></div>
+      <div class="chipsm"><button type="button" data-ev="reset">Reset events</button><button type="button" data-ev="crunch">GC3 crunch: 4 pulled</button><button type="button" data-ev="attrition">3 integration engineers leave</button><button type="button" data-ev="spike">Incident spike ×4</button></div>
+      <div class="status" id="simStatus">Ready</div></div>
+  </div>
+  <div class="play">
+    <button type="button" id="simPlay">▶ Play</button>
+    <div class="slider"><label for="simWk">Week</label><input id="simWk" type="range" min="8" max="30" step="0.05" value="8"><span class="wk" id="simWkOut">Week 8</span></div>
+  </div>
+  <div class="callout idle" id="simCall" aria-live="polite"><div class="ct" id="simCt">Today, as it runs now</div><div class="ci" id="simCi">Change something above, then press play.</div><div class="amp" id="simAmp"></div></div>
+  </div>
+  <div class="v3" id="sim3d">
+    <div class="l3wrap" id="sim3dLabels"></div>
+  <div class="story fl3" id="story" aria-live="polite">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sn" id="stN">Step 1 of 5</div><button type="button" id="stHide" style="padding:4px 9px;font-size:12px">Hide guide</button></div><h3 id="stH"></h3><p id="stP"></p><button type="button" class="act" id="stA" hidden></button>
+    <div class="nav"><button type="button" id="stB">‹ Back</button><button type="button" class="nx" id="stX">Next ›</button><div class="dots" id="stD"></div></div>
+  </div>
+    <div class="z3ctl"><button type="button" id="z3in" aria-label="Zoom in">＋</button><button type="button" id="z3out" aria-label="Zoom out">－</button><button type="button" id="z3home">Reset view</button></div>
+    <div class="z3zones" id="z3zones" aria-label="Fly to an area"></div>
+    <div class="z3help">Drag to move around · right-drag to tilt · click, then scroll to zoom · hover anything for an explanation · simulated, not live data</div>
+  </div>
+  <details class="disc"><summary>What the shapes mean</summary><div class="legend k3" aria-hidden="true"><span><i class="sw" style="background:#d9822b;border:0"></i>Orange card = requests waiting in line (1 card = 2 requests); the label shows how many and the average wait</span><span><i class="sw" style="background:#f0b46a;border:0"></i>Light orange card = being built</span><span><i class="sw" style="background:#9aa7b4;border:0"></i>Grey card = waiting on the partner</span><span><i class="sw" style="background:#b4443a;border:0"></i>Red ring and tag = bottleneck (hover the tag for why)</span><span>Only the people are people: each is one engineer from the team map, body in their home area's colour, cap by seniority: <b style="color:#0f1d2b">■</b> lead / architect <b style="color:#2e6fb7">■</b> senior <b style="color:#5aa9c9">■</b> engineer <b style="color:#b9d7ea">■</b> associate <b style="color:#8a5cb8">■</b> product &amp; delivery. Faded = little ticket work that week. Standing in another area = helping there.</span><span><i class="sw gold"></i>Gold = automated by the Software Factory</span></div></details>
+  <details class="disc"><summary>Charts: ripple, bottlenecks, week by week</summary><div class="sgrid">
+    <div class="sbox"><h3>The ripple, area by area</h3><p>Median lead time for tickets created after week 14, and how busy each area's people are.</p>
+      <table class="rip"><thead><tr><th>Area</th><th>Today</th><th>Scenario</th><th>Change</th><th>Utilisation ρ</th></tr></thead><tbody id="simRip"></tbody></table></div>
+    <div class="sbox"><div class="hrow"><div><h3>Where a ticket's time goes</h3><p>Share of lead time by stage. Red marks the bottleneck.</p></div><div class="stabs" id="botTabs"></div></div><canvas id="simBott" aria-label="Stacked bars of lead time by stage."></canvas></div>
+    <div class="sbox"><div class="hrow"><div><h3>Lead time, week by week</h3><p>Median days for tickets created each week. Dashed: today. Solid: scenario.</p></div><div class="stabs" id="simTabs"></div></div><canvas id="simLine" aria-label="Weekly median lead time."></canvas></div>
+    <div class="sbox"><h3>The whole spread shifts, not just the median</h3><p>Lognormal curves fitted to every simulated ticket after week 14. Grey: today. Colour: scenario.</p><canvas id="simCurve" aria-label="Lognormal lead-time curves."></canvas><p class="dnote" id="simStat"></p></div>
+  </div>
+  </details>
+  <details class="disc"><summary>How the numbers are derived (the maths)</summary>
+  <div class="math" id="math">
+    <div><div class="eyebrow">Under the hood</div><h3>How the numbers are derived, and how they are checked</h3><p>The simulation is the primary model. The closed-form results below come from queueing theory and statistics. They are used to back-calculate the model from GrubTech's data and to cross-check what the simulation produces. All figures update with the scenario.</p></div>
+    <details open><summary>1 · Back-calculation from GrubTech's records<small>solving for capacity and effort so the model reproduces Jira</small></summary><div id="m1"></div></details>
+    <details><summary>2 · Utilisation and the queueing cliff<small>Sakasegawa's G/G/c approximation vs the simulation</small></summary><div id="m2"></div></details>
+    <details><summary>3 · Little's law consistency check<small>L = λW, per area</small></summary><div id="m3"></div></details>
+    <details><summary>4 · Distribution fitting<small>lognormal maximum likelihood on simulated lead times</small></summary><div id="m4"></div></details>
+    <details><summary>5 · Is the difference real?<small>Mann-Whitney U, effect size and run-to-run intervals</small></summary><div id="m5"></div></details>
+    <details><summary>6 · Model specification<small>events, dispatch rule, effort split</small></summary><div id="m6"></div></details>
+  </div>
+  </details>
+  <p class="dnote">Inputs: GrubTech Jira (tickets created per week per area, logged hours per ticket fitted to a lognormal curve with σ = 1.176, send-back rates of 15% at review and 11% at QA, a 95-hour median wait for partners) and the engineering team map (66 people with their job titles and how their time splits across areas; leadership excluded). Two parameters are back-calculated so the model reproduces Jira's medians: the share of time people spend on Jira tickets, and an effort scale per area. Assumptions (Software Factory estimates): 20/60/20 high/medium/low priority, 30 minutes lost per switch between areas, a 3% chance per pick of helping another area, automated checks cut send-backs by up to 60%. Not simulated: release, rollback and hotfix stages. The floor animates one simulated run; all figures are medians over 10 runs. Seniority shows job title only; HR levels are not yet confirmed.</p>
+  </div>
+</section>
+<div class="tipc" id="tip3" hidden></div>
+<script>
+(()=>{
+const MODEL={"M":{"f":0.35,"workscale":0.73,"sigma":1.176,"partnerMed":22.69047619047619,"switchH":0.5,"cross":0.03,"streams":{"Integrations":{"rate":25.46153846153846,"work":4,"partner":0.41847826086956524,"rb":0.15,"qb":0.11,"k":1.4},"GC3":{"rate":44.65384615384615,"work":3,"partner":0.3,"rb":0.04,"qb":0.03,"k":0.86},"Store apps":{"rate":24.423076923076923,"work":4,"partner":0.3520710059171598,"rb":0.04,"qb":0.03,"k":1.4},"Support":{"rate":10.807692307692308,"work":1,"partner":0,"rb":0,"qb":0,"k":1},"Other":{"rate":32.42307692307692,"work":6,"partner":0.12,"rb":0.05,"qb":0.03,"k":1.3}}},"people":[{"z":"Store apps","share":{"Other":0,"Store apps":1},"title":"Assoc Software Architect","level":"Lead / architect"},{"z":"Other","share":{"Other":1},"title":"Assoc Software Architect (part-time, security)","level":"Lead / architect"},{"z":"Support","share":{"Support":1},"title":"Assoc Lead, App Support","level":"Lead / architect"},{"z":"Support","share":{"Support":1},"title":"Assoc Lead, App Support","level":"Lead / architect"},{"z":"Support","share":{"Support":1},"title":"Sr App Support Engineer","level":"Senior"},{"z":"Support","share":{"Support":1},"title":"Assoc App Support Engineer","level":"Associate"},{"z":"GC3","share":{"Other":0,"GC3":1},"title":"Sr Software Architect","level":"Lead / architect"},{"z":"GC3","share":{"GC3":1,"Integrations":0},"title":"Software Architect","level":"Lead / architect"},{"z":"Other","share":{"Other":0.787,"GC3":0.213},"title":"Assoc Software Engineer","level":"Associate"},{"z":"GC3","share":{"GC3":1},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"GC3","share":{"GC3":1},"title":"Technical Lead","level":"Lead / architect"},{"z":"GC3","share":{"GC3":1},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"GC3","share":{"GC3":1},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"GC3","share":{"GC3":1},"title":"Sr Software Engineer","level":"Senior"},{"z":"GC3","share":{"Other":0,"GC3":1},"title":"Sr Software Engineer","level":"Senior"},{"z":"Store apps","share":{"Store apps":1},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"Store apps","share":{"Store apps":1},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"Store apps","share":{"Store apps":1},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"Store apps":0.11800000000000001,"Other":0.883,"Integrations":0},"title":"Technical Lead","level":"Lead / architect"},{"z":"Store apps","share":{"Store apps":1},"title":"Technical Lead","level":"Lead / architect"},{"z":"Store apps","share":{"Store apps":1.001},"title":"Technical Lead","level":"Lead / architect"},{"z":"Store apps","share":{"Store apps":1},"title":"Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"Other":1},"title":"Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"Other":1},"title":"Assoc Software Engineer","level":"Associate"},{"z":"Other","share":{"Other":1},"title":"Assoc Software Engineer","level":"Associate"},{"z":"Integrations","share":{"Other":0.014,"Integrations":0.986},"title":"Sr Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"Other":0.962,"Integrations":0.038},"title":"Sr Technical Lead","level":"Lead / architect"},{"z":"Integrations","share":{"Integrations":1,"GC3":0},"title":"Technical Lead","level":"Lead / architect"},{"z":"Integrations","share":{"Integrations":1},"title":"Technical Lead","level":"Lead / architect"},{"z":"Integrations","share":{"Integrations":1},"title":"Sr Software Engineer","level":"Senior"},{"z":"Integrations","share":{"Integrations":1},"title":"Software Engineer","level":"Engineer"},{"z":"Integrations","share":{"Integrations":1},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"Integrations","share":{"Integrations":1},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"Integrations","share":{"Integrations":0.963,"Other":0.037},"title":"Sr Software Engineer","level":"Senior"},{"z":"Other","share":{"GC3":0.402,"Other":0.598},"title":"Sr Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"GC3":0.438,"Other":0.562},"title":"Assoc Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"Other":1,"GC3":0},"title":"Sr Software Engineer","level":"Senior"},{"z":"Other","share":{"Other":1},"title":"Sr Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"Other":1},"title":"Sr Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"Other":1},"title":"Technical Lead","level":"Lead / architect"},{"z":"Other","share":{"Other":1},"title":"Site Reliability Engineer","level":"Engineer"},{"z":"Other","share":{"Other":1},"title":"Site Reliability Engineer","level":"Engineer"},{"z":"Integrations","share":{"Other":0.351,"Integrations":0.649},"title":"Head of Delivery","level":"Product & delivery"},{"z":"Store apps","share":{"Store apps":0.7929999999999999,"Other":0.207},"title":"Assoc Business Analyst","level":"Product & delivery"},{"z":"Integrations","share":{"Other":0.42899999999999994,"Integrations":0.571},"title":"Assoc Project Manager","level":"Product & delivery"},{"z":"GC3","share":{"GC3":0.625,"Other":0.292,"Store apps":0.083},"title":"Product Manager","level":"Product & delivery"},{"z":"Other","share":{"Other":0.87,"Store apps":0.13},"title":"Product Manager","level":"Product & delivery"},{"z":"Integrations","share":{"Store apps":0.307,"Integrations":0.654,"Other":0.038},"title":"Sr Project Manager","level":"Product & delivery"},{"z":"GC3","share":{"GC3":0.857,"Integrations":0.143},"title":"Sr Project Manager","level":"Product & delivery"},{"z":"Integrations","share":{"Other":0.308,"Integrations":0.692},"title":"Sr Technical Product Manager","level":"Product & delivery"},{"z":"Integrations","share":{"Other":0.217,"Integrations":0.783},"title":"Technical Product Manager","level":"Product & delivery"},{"z":"Integrations","share":{"Other":0.278,"Integrations":0.722},"title":"Technical Product Manager","level":"Product & delivery"},{"z":"Other","share":{"Other":0.783,"Store apps":0.217},"title":"Product Designer","level":"Product & delivery"},{"z":"Other","share":{"Other":1},"title":"Manager, Quality Assurance","level":"Lead / architect"},{"z":"Store apps","share":{"Store apps":0.873,"Integrations":0,"GC3":0,"Other":0.126},"title":"Sr QA Lead","level":"Lead / architect"},{"z":"Other","share":{"Other":1},"title":"Sr QA Lead, Specialist","level":"Lead / architect"},{"z":"Integrations","share":{"Integrations":1},"title":"Sr QA Lead, Specialist","level":"Lead / architect"},{"z":"GC3","share":{"GC3":1,"Integrations":0},"title":"QA Lead, Specialist","level":"Lead / architect"},{"z":"Integrations","share":{"Integrations":1},"title":"Assoc QA Lead","level":"Lead / architect"},{"z":"GC3","share":{"GC3":1},"title":"Assoc QA Lead","level":"Lead / architect"},{"z":"Integrations","share":{"Other":0.485,"Integrations":0.515},"title":"Sr QA Engineer","level":"Senior"},{"z":"Integrations","share":{"Integrations":0.982,"GC3":0.018},"title":"Sr QA Engineer","level":"Senior"},{"z":"Store apps","share":{"Store apps":1,"GC3":0},"title":"Sr QA Engineer","level":"Senior"},{"z":"Store apps","share":{"Store apps":0.973,"Other":0.027},"title":"QA Engineer","level":"Engineer"},{"z":"Integrations","share":{"Integrations":1},"title":"Assoc QA Engineer","level":"Associate"},{"z":"GC3","share":{"GC3":1},"title":"Assoc QA Engineer","level":"Associate"}]};
+/* GrubTech engineering discrete event simulation (browser + node).
+   Time in working hours (40 h week). Lead times reported in calendar days (x 7/5 / 8). */
+function SIMCORE(){
+const WEEK=40, ST=["Integrations","GC3","Store apps","Support","Other"];
+const days=wh=>wh/8*7/5;
+function rng(seed){let s=seed>>>0||1;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(R){let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+/* binary heap */
+function Heap(){const a=[];return{push(x){a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(a[p][0]<=a[i][0]&&!(a[p][0]===a[i][0]&&a[p][1]>a[i][1]))break;[a[p],a[i]]=[a[i],a[p]];i=p}},
+ pop(){const top=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let m=i;const L=2*i+1,R=L+1;if(L<a.length&&(a[L][0]<a[m][0]||(a[L][0]===a[m][0]&&a[L][1]<a[m][1])))m=L;if(R<a.length&&(a[R][0]<a[m][0]||(a[R][0]===a[m][0]&&a[R][1]<a[m][1])))m=R;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m}}return top},get size(){return a.length}}}
+/* cfg: {M (model params), people:[{z,share}], seed, weeks, warm, ev (event week), auto:{scope,dev,review,qa,po,sup,coord}, areas:{stream:bool}, spike, delta:{stream:int}, pull:int} */
+function run(cfg){
+  const P=cfg.M, R=rng(cfg.seed), T=cfg.weeks*WEEK, EV=cfg.ev*WEEK, A=cfg.auto||{}, areas=cfg.areas||{};
+  const coordFree=(A.coord1||0)*.10+(A.coord2||0)*.05;
+  const fAt=t=>P.f+(t>=EV?coordFree:0);
+  const ppl=cfg.people.map((p,i)=>({i,z:p.z,w:Object.assign({},p.share),last:p.z,busyUntil:0,on:true,hrs:new Array(cfg.weeks).fill(0).map(()=>({}))}));
+  /* headcount changes at the event week */
+  const add=[],leave=new Set(),pulled=new Set();
+  for(const s in (cfg.delta||{})){const d=cfg.delta[s];if(d<0){ppl.filter(p=>p.z===s).slice(-(-d)).forEach(p=>leave.add(p.i))}
+    else for(let k=0;k<d;k++){const tmpl=ppl.find(p=>p.z===s)||ppl[0];const np={i:ppl.length,z:s,w:Object.assign({},tmpl.w),last:s,busyUntil:0,on:false,hire:true,hrs:new Array(cfg.weeks).fill(0).map(()=>({}))};ppl.push(np);add.push(np.i)}}
+  if(cfg.pull){ppl.filter(p=>p.z==="Integrations"&&!leave.has(p.i)).slice(0,cfg.pull).forEach(p=>pulled.add(p.i))}
+  const pullEnd=EV+6*WEEK;
+  const q={};ST.forEach(s=>q[s]=[]);const H=Heap();let seq=0;const done=[];const idle=new Set(ppl.filter(p=>p.on).map(p=>p.i));
+  const snaps=[];
+  const isFac=(s,t)=>t>=EV&&areas[s];
+  const rate=(s,t)=>P.streams[s].rate/WEEK*(s==="Support"&&t>=EV&&t<EV+3*WEEK?(cfg.spike||1):1);
+  const push=(t,k,a)=>H.push([t,++seq,k,a]);
+  function newTicket(s,t){const p=P.streams[s];const w=p.k*P.workscale*Math.exp(Math.log(p.work)+P.sigma*gauss(R));const r=R();
+    const tk={s,t0:t,w,pr:s==="Support"?-1:(r<.2?0:r<.8?1:2),a:isFac(s,t)?A:null,rounds:0,wait:{},work:{},steps:s==="Support"?["dev"]:["dev","review","qa"]};
+    if(tk.a&&(tk.a.dev||0)>0&&s!=="Support")tk.steps.unshift("factory");
+    if(p.partner&&R()<p.partner)tk.steps.splice(tk.steps.indexOf("dev")+1,0,"partner");
+    advance(tk,t)}
+  function effort(tk,st){const w=tk.w,a=tk.a||{};
+    if(tk.s==="Support")return w*(1-(a.sup||0));
+    if(st==="dev")return tk.rounds?.25*w*(1-(a.dev||0)):.15*w*(1-(a.scope||0))+.40*w*(1-(a.dev||0));
+    if(st==="review")return Math.max(.1*w,.25)*(1-(a.review||0));
+    if(st==="qa")return .25*w*(1-(a.qa||0))+.05*w*(1-(a.po||0));return 0}
+  function advance(tk,t){if(!tk.steps.length){tk.t1=t;done.push(tk);return}
+    const st=tk.steps.shift();
+    if(st==="partner"){const d=Math.exp(Math.log(P.partnerMed)+gauss(R));tk.wait.partner=(tk.wait.partner||0)+d;tk.inPartner=true;push(t+d,"resume",tk)}
+    else if(st==="factory"){tk.work.factory=.25;push(t+.25,"resume",tk)}
+    else{tk.enq=t;tk.cur=st;const Q=q[tk.s];Q.push([tk.pr,++seq,tk,st]);Q.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);dispatch(t)}}
+  function finish(tk,st,t){const p=P.streams[tk.s],a=tk.a||{};const rb=p.rb*(1-.6*(a.review||0)),qb=p.qb*(1-.6*(a.qa||0));
+    tk.cur=null;
+    if(st==="review"&&R()<rb){tk.rounds++;tk.steps.unshift("dev","review")}
+    if(st==="qa"&&R()<qb){tk.rounds++;tk.steps.unshift("dev","review","qa")}
+    advance(tk,t)}
+  function dispatch(t){for(const i of Array.from(idle)){const e=ppl[i];
+      let av=ST.filter(s=>q[s].length);if(pulled.has(i)&&t>=EV&&t<pullEnd)av=av.filter(s=>s==="GC3");if(!av.length)continue;
+      let s;if(av.includes("Support")&&(e.w.Support||0)>0&&R()<.8)s="Support";
+      else{const ws=av.map(x=>(e.w[x]||0)+P.cross);let r=R()*ws.reduce((a,b)=>a+b,0);s=av[av.length-1];for(let k=0;k<av.length;k++){r-=ws[k];if(r<=0){s=av[k];break}}}
+      const [pr,_,tk,st]=q[s].shift();const d=effort(tk,st)+(e.last!==s?P.switchH:0);e.last=s;
+      const wk=Math.min(cfg.weeks-1,Math.floor(t/WEEK));e.hrs[wk][s]=(e.hrs[wk][s]||0)+d;
+      tk.wait[st]=(tk.wait[st]||0)+(t-tk.enq);const dur=d/fAt(t);tk.work[st]=(tk.work[st]||0)+dur;tk.cur=st+":work";
+      idle.delete(i);push(t+dur,"free",[i,tk,st])}}
+  ST.forEach(s=>push(-Math.log(R())/rate(s,0),"arr",s));push(WEEK,"snap");push(EV,"event");push(pullEnd,"wake");push(EV+3*WEEK,"wake");
+  while(H.size){const [t,_,k,a]=H.pop();if(t>T)break;
+    if(k==="arr"){newTicket(a,t);push(t-Math.log(R())/rate(a,t),"arr",a)}
+    else if(k==="free"){const [i,tk,st]=a;if(!leave.has(i)||t<EV)idle.add(i);finish(tk,st,t);dispatch(t)}
+    else if(k==="resume"){a.inPartner=false;advance(a,t)}
+    else if(k==="event"){leave.forEach(i=>idle.delete(i));add.forEach(i=>{ppl[i].on=true;idle.add(i)});dispatch(t)}
+    else if(k==="wake")dispatch(t);
+    else if(k==="snap"){const sn={};ST.forEach(s=>{const c={Backlog:0,Develop:0,Review:0,QA:0,Partner:0};q[s].forEach(([,,tk,st])=>{if(st==="dev")c[tk.rounds?"Develop":"Backlog"]++;else if(st==="review")c.Review++;else c.QA++});sn[s]=c});
+      /* tickets with partner */
+      snaps.push(sn);push(t+WEEK,"snap")}}
+  /* partner + in-progress counts are added from done/active tickets cheaply via Little's law in aggregation */
+  return {done,snaps,ppl:ppl.map(p=>({z:p.z,hire:!!p.hire,left:leave.has(p.i),pulled:pulled.has(p.i),hrs:p.hrs}))};
+}
+const STAGE_OF={"wait:dev":"Backlog","work:dev":"Develop","work:factory":"Develop","wait:review":"Review","work:review":"Review","wait:qa":"QA","work:qa":"QA","wait:partner":"Partner"};
+function batch(base,reps){
+  const res=[];for(let r=0;r<reps;r++)res.push(run(Object.assign({},base,{seed:1000+r})));
+  const W=base.weeks,EVw=base.ev,out={median:{},ci:{},p90:{},share:{},stageWait:{},queue:{},weekly:{},hours:{},lognorm:{},n:{}};
+  ST.forEach(s=>{
+    const meds=[],p90=[],all=[],sh={},sw={},sc={};
+    res.forEach(R0=>{const L=R0.done.filter(x=>x.s===s&&x.t0>=EVw*WEEK&&x.t0<(W-4)*WEEK);if(L.length<4)return;
+      const lt=L.map(x=>days(x.t1-x.t0)).sort((a,b)=>a-b);meds.push(lt[lt.length>>1]);p90.push(lt[Math.floor(.9*lt.length)]);all.push(...lt);
+      let tot=0;L.forEach(x=>{tot+=x.t1-x.t0;for(const k in x.wait){const g=STAGE_OF["wait:"+k];if(g){sh[g]=(sh[g]||0)+x.wait[k];if(k!=="partner")sw[g]=(sw[g]||0)+x.wait[k]}}for(const k in x.work){const g=STAGE_OF["work:"+k];if(g)sh[g]=(sh[g]||0)+x.work[k]}});
+      sc.tot=(sc.tot||0)+tot;sc.n=(sc.n||0)+L.length});
+    meds.sort((a,b)=>a-b);p90.sort((a,b)=>a-b);
+    out.median[s]=meds[meds.length>>1];out.ci[s]=[meds[Math.floor(.05*meds.length)],meds[Math.ceil(.95*meds.length)-1]];out.p90[s]=p90[p90.length>>1];out.n[s]=all.length;
+    out.share[s]={};for(const g in sh)out.share[s][g]=sh[g]/(sc.tot||1);
+    out.stageWait[s]={};for(const g in sw)out.stageWait[s][g]=days(sw[g]/(sc.n||1));
+    out.frac=out.frac||{};{const wi=Object.values(sw).reduce((a,b)=>a+b,0)/(sc.tot||1),pa=(sh.Partner||0)/(sc.tot||1);out.frac[s]={wait:wi,partner:pa,work:Math.max(0,1-wi-pa)}}
+    const st_=Math.max(1,Math.floor(all.length/2500));out.samples=out.samples||{};out.samples[s]=all.filter((_,i)=>i%st_===0);
+    const lg=all.filter(x=>x>0).map(Math.log),mu=lg.reduce((a,b)=>a+b,0)/lg.length;out.lognorm[s]={mu,sigma:Math.sqrt(lg.reduce((a,b)=>a+(b-mu)**2,0)/lg.length)};
+    out.queue[s]=[];out.weekly[s]=[];out.hours[s]=[];
+    for(let w=0;w<W;w++){const qq={Backlog:0,Develop:0,Review:0,QA:0,Partner:0};res.forEach(R0=>{const sn=R0.snaps[Math.min(R0.snaps.length-1,w)];if(sn)for(const g in sn[s])qq[g]+=sn[s][g]/res.length});
+      /* partner and in-progress: Little's law from tickets in flight at week w */
+      let pw=0,dv=0;res.forEach(R0=>{R0.done.forEach(x=>{if(x.s!==s)return;const a=x.t0,b=x.t1,t=w*WEEK;if(a<=t&&b>t){const tot=b-a,pt=(x.wait.partner||0)/tot,wt=((x.work.dev||0)+(x.work.factory||0))/tot;pw+=pt;dv+=wt}})});
+      qq.Partner=pw/res.length;qq.Develop+=dv/res.length;out.queue[s].push(qq);
+      const lw=[];res.forEach(R0=>R0.done.forEach(x=>{if(x.s===s&&Math.floor(x.t0/WEEK)===w)lw.push(days(x.t1-x.t0))}));lw.sort((a,b)=>a-b);out.weekly[s].push(lw.length>3?lw[lw.length>>1]:null);
+      let hh=0;res.forEach(R0=>R0.ppl.forEach(p=>hh+=(p.hrs[w][s]||0)));out.hours[s].push(hh/res.length)}
+  });
+  out.people=res[0].ppl.map(p=>({z:p.z,hire:p.hire,left:p.left,pulled:p.pulled,hrs:p.hrs}));
+  return out}
+return {run,batch,ST,WEEK,days};
+}
+
+
+const CORE=SIMCORE();
+const $=id=>document.getElementById(id),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FD='"Chakra Petch","Arial Narrow",sans-serif',FB='"IBM Plex Sans",Helvetica,Arial,sans-serif',FM='"IBM Plex Mono",Menlo,monospace';
+const ST=CORE.ST,SN={"Integrations":"Integrations","GC3":"GC3 / gOnline","Store apps":"Store apps","Support":"Support & incidents","Other":"Platform, data, tooling"};
+const EV=14,WEEKS=34,REPS=10,F=MODEL.M.f;
+const HOME={};ST.forEach(s=>HOME[s]=MODEL.people.filter(p=>p.z===s).length);
+/* ---------- controls state ---------- */
+const STG=[["scope","Scoping and acceptance criteria",["T1","T2"],.77],["dev","Development",["T3"],.95],["review","Code review",["T4"],.70],["qa","QA testing",["QA"],.70],["po","PO review",["T6"],.80],["sup","Support triage and fixes",["S1","S2"],.86],["coord1","Partner talks and planning",["C1"],.50],["coord2","Status, notes and handovers",["C2"],1.0]];
+const cfg={auto:{},areas:{"Integrations":true},spike:1,pull:0,delta:{"Integrations":0,"GC3":0,"Store apps":0}};
+STG.forEach(([k])=>cfg.auto[k]=0);
+$("stRows").innerHTML=STG.map(([k,l,ids])=>`<div class="strow"><span>${l} <span class="ids">${ids.join(" ")}</span></span><span class="pc" id="pc_${k}">0%</span><button type="button" id="tg_${k}" aria-pressed="false">Automate</button></div>`).join("");
+const AREAS=["Integrations","GC3","Store apps","Other"];
+$("areaChips").innerHTML=AREAS.map(s=>`<button type="button" data-a="${s}" aria-pressed="${!!cfg.areas[s]}">${SN[s]}</button>`).join("");
+function paintCtl(){STG.forEach(([k,,,mx])=>{const v=cfg.auto[k];$("pc_"+k).textContent=Math.round(v*100)+"%";const b=$("tg_"+k);b.setAttribute("aria-pressed",v>0);b.textContent=v>0?"Automated":"Automate"});
+  $("areaChips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",!!cfg.areas[b.dataset.a]));
+  $("evSpike").value=cfg.spike;$("evSpikeO").textContent="×"+cfg.spike;$("evPull").value=cfg.pull;$("evPullO").textContent=cfg.pull;
+  [["evInt","Integrations"],["evGc3","GC3"],["evSto","Store apps"]].forEach(([id,s])=>{$(id).value=cfg.delta[s];$(id+"O").textContent=HOME[s]+cfg.delta[s]})}
+function pushTop(){const d={};STG.forEach(([k,,ids])=>ids.forEach(id=>d[id]=cfg.auto[k]));dispatchEvent(new CustomEvent("gt-auto-set",{detail:d}))}
+STG.forEach(([k,,,mx])=>$("tg_"+k).onclick=()=>{cfg.auto[k]=cfg.auto[k]>0?0:mx;paintCtl();pushTop();schedule()});
+$("areaChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{cfg.areas[b.dataset.a]=!cfg.areas[b.dataset.a];paintCtl();schedule()});
+document.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const p=b.dataset.pre;STG.forEach(([k,,,mx])=>cfg.auto[k]=p==="full"?mx:p==="pilot"&&(k==="dev"||k==="qa")?mx:0);paintCtl();pushTop();schedule()});
+[["evSpike","spike"],["evPull","pull"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{cfg[k]=+e.target.value;paintCtl();schedule()}));
+[["evInt","Integrations"],["evGc3","GC3"],["evSto","Store apps"]].forEach(([id,s])=>$(id).addEventListener("input",e=>{cfg.delta[s]=+e.target.value;paintCtl();schedule()}));
+document.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{const e=b.dataset.ev;cfg.spike=1;cfg.pull=0;cfg.delta={"Integrations":0,"GC3":0,"Store apps":0};
+  if(e==="crunch")cfg.pull=4;if(e==="attrition")cfg.delta.Integrations=-3;if(e==="spike")cfg.spike=4;paintCtl();schedule()});
+/* link with the workflow map above */
+addEventListener("gt-auto",e=>{const d=e.detail;let ch=false;STG.forEach(([k,,ids])=>{const v=ids.reduce((a,id)=>a+(d[id]||0),0)/ids.length;if(Math.abs(v-cfg.auto[k])>1e-6){cfg.auto[k]=v;ch=true}});if(ch){paintCtl();schedule()}});
+/* ---------- simulation worker ---------- */
+let worker=null,BASE=null,SCN=null,pending=null,running=false,timer=null,jobId=0;
+try{const src=`${SIMCORE.toString()};const C=SIMCORE();onmessage=e=>{const {id,base,job,reps}=e.data;postMessage({id,out:C.batch(Object.assign({},base,job),reps)})}`;
+  worker=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));}catch(e){worker=null}
+const baseCfg={M:MODEL.M,people:MODEL.people.map(p=>({z:p.z,share:p.share})),weeks:WEEKS,ev:EV,warm:8};
+function runJob(job){return new Promise(res=>{if(worker){const id=++jobId;const h=e=>{if(e.data.id===id){worker.removeEventListener("message",h);res(e.data.out)}};worker.addEventListener("message",h);worker.postMessage({id,base:baseCfg,job,reps:REPS})}
+  else setTimeout(()=>res(CORE.batch(Object.assign({},baseCfg,job),REPS)),20)})}
+function schedule(){clearTimeout(timer);timer=setTimeout(go,350)}
+async function go(){if(running){pending=true;return}running=true;$("simStatus").textContent=`Simulating ${REPS} runs × 34 weeks…`;$("simStatus").className="status busy";
+  const t0=performance.now();const job=JSON.parse(JSON.stringify(cfg));
+  if(!BASE)BASE=await runJob({auto:{},areas:{},spike:1,pull:0,delta:{}});
+  SCN=isBase(job)?BASE:await runJob(job);SCN.cfg=job;
+  $("simStatus").textContent=`Done: ${REPS} runs × 2 scenarios in ${((performance.now()-t0)/1000).toFixed(1)} s`;$("simStatus").className="status";
+  running=false;renderStatic();if(G3)G3.assign="";if(!reduce&&!isBase(job)){wk=8;playing=true;$("simPlay").textContent="❚❚ Pause"}
+  if(pending){pending=false;go()}}
+function isBase(j){return !Object.values(j.auto).some(v=>v>0)&&j.spike===1&&!j.pull&&!Object.values(j.delta).some(v=>v)}
+/* ---------- helpers ---------- */
+let wk=8,playing=false,stream="Integrations",botStream="Integrations";
+const pct=(a,b)=>(b-a)/a*100,days=v=>v==null?"–":v.toFixed(1)+" d";
+const S_at=w=>w>=EV&&SCN?SCN:BASE;
+function hoursAvg(R,s){let t=0;for(let w=16;w<30;w++)t+=R.hours[s][w];return t/14}
+function capacity(s,R){/* share-weighted people time available for tickets, per week */
+  let c=0;MODEL.people.forEach(p=>c+=(p.share[s]||0));const d=(R&&R.cfg&&R.cfg.delta&&R.cfg.delta[s])||0;c+=d*(HOME[s]?MODEL.people.filter(p=>p.z===s).reduce((a,p)=>a+(p.share[s]||0),0)/HOME[s]:0);
+  const co=R&&R.cfg?((R.cfg.auto.coord1||0)*.10+(R.cfg.auto.coord2||0)*.05):0;return c*40*(F+co)}
+const rhoRaw=(s,R)=>hoursAvg(R,s)/capacity(s,R),rho=(s,R)=>Math.min(.98,rhoRaw(s,R));
+const WAITST=["Backlog","Review","QA"];
+function bneck(R,s){const w=(R.stageWait||{})[s]||{};let bi=null,bv=0;WAITST.forEach(g=>{if((w[g]||0)>bv){bv=w[g];bi=g}});return bv>.15?bi:null}
+/* ---------- callout ---------- */
+function describe(j){const p=[];const SHORT={scope:"scoping",dev:"development",review:"code review",qa:"QA",po:"PO review",sup:"support triage",coord1:"planning",coord2:"status and handovers"};const on=STG.filter(([k])=>j.auto[k]>0).map(([k])=>SHORT[k]);
+  if(on.length)p.push(`Software Factory on ${on.join(", ")} for ${AREAS.filter(a=>j.areas[a]).map(a=>SN[a]).join(", ")||"no area"}`);
+  if(j.spike>1)p.push(`incidents ×${j.spike} for three weeks`);if(j.pull)p.push(`${j.pull} integration engineers pulled to GC3 for six weeks`);
+  for(const s in j.delta)if(j.delta[s])p.push(`${SN[s]} ${j.delta[s]>0?"+":""}${j.delta[s]} people`);return p.join(" · ")}
+function callout(){$("simWkOut").textContent="Week "+Math.floor(wk);const c=$("simCall");
+  if(!SCN||SCN===BASE||!SCN.cfg){c.className="callout idle";$("simCt").textContent="Today, as it runs now";$("simCi").textContent="The team runs close to full, so requests queue at every hand-off. Change something above to see what happens.";$("simAmp").textContent="";return}
+  const d=describe(SCN.cfg);if(wk<EV){c.className="callout idle";$("simCt").textContent="Before the change: today's normal";$("simCi").textContent=`From week ${EV}: ${d}.`;$("simAmp").textContent="";return}
+  const i0=BASE.median.Integrations,i=SCN.median.Integrations,good=i<i0;c.className="callout"+(good?" good":"");
+  $("simCt").textContent="Week 14: "+d;
+  $("simCi").textContent="Impact: "+["Integrations","GC3","Store apps","Other"].map(s=>`${SN[s]} ${BASE.median[s].toFixed(1)} → ${SCN.median[s].toFixed(1)} days`).join(" · ")+".";
+  const cap=Object.values(SCN.cfg.delta).reduce((a,b)=>a+b,0)-SCN.cfg.pull;
+  let amp=`Integrations ${pct(i0,i)>0?"+":""}${pct(i0,i).toFixed(0)}% lead time`;
+  if(cap<0){const lost=-cap/66*100;amp+=` from ${lost.toFixed(0)}% less engineering capacity`}
+  const fr=hoursAvg(BASE,"Integrations")-hoursAvg(SCN,"Integrations");if(fr>15)amp+=` · ${(fr/(40*F)).toFixed(1)} engineers' ticket time released from integrations`;
+  $("simAmp").textContent=amp}
+/* ---------- ripple table ---------- */
+function ripple(){$("simRip").innerHTML=ST.map(s=>{const a=BASE.median[s],b=SCN.median[s],c=pct(a,b),r0=rhoRaw(s,BASE),r1=rhoRaw(s,SCN);const cls=Math.abs(c)<4?"":c>0?"up":"dn";
+  return `<tr><td>${SN[s]}</td><td>${days(a)}</td><td>${days(b)}</td><td class="${cls}">${Math.abs(c)<4?"≈ same":(c>0?"+":"")+c.toFixed(0)+"%"}</td><td>${(r0*100).toFixed(0)}% → ${(r1*100).toFixed(0)}%</td></tr>`}).join("")}
+/* ---------- canvas charts ---------- */
+function setup(cv,h){const r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;cv.width=Math.round(w*r);cv.height=Math.round(h*r);const c=cv.getContext("2d");c.setTransform(r,0,0,r,0,0);return [c,w,h]}
+const STG5=["Backlog","Develop","Review","QA","Partner"],SC5=["#c8d3de","#2e5a87","#e6c27a","#cfa36a","#9aa7b4"];
+function bott(){const [c,W,H]=setup($("simBott"),170);c.clearRect(0,0,W,H);
+  [["Today",BASE],["Scenario",SCN]].forEach(([lab,R],r)=>{const sh=STG5.map(g=>(R.share[botStream]||{})[g]||0),t=sh.reduce((a,b)=>a+b,0)||1,bi=bneck(R,botStream);let x=90;const y=14+r*58;
+    c.fillStyle="#0f1d2b";c.font="600 12px "+FB;c.textAlign="left";c.fillText(lab,0,y+16);
+    sh.forEach((v,k)=>{const w=(W-100)*v/t;c.fillStyle=STG5[k]===bi?"#b4443a":SC5[k];c.fillRect(x,y,Math.max(0,w-1),26);if(w>30){c.fillStyle=STG5[k]===bi||k===1?"#fff":"#0f1d2b";c.font="600 10.5px "+FM;c.textAlign="center";c.fillText(Math.round(v/t*100)+"%",x+w/2,y+17)}x+=w})});
+  let lx=90;STG5.forEach((n,k)=>{c.fillStyle=SC5[k];c.fillRect(lx,H-14,10,10);c.fillStyle="#4a5a6a";c.font="500 11px "+FB;c.textAlign="left";c.fillText(n,lx+14,H-5);lx+=c.measureText(n).width+28})}
+function line(){const [c,W,H]=setup($("simLine"),240);c.clearRect(0,0,W,H);const l=40,r=W-24,t=10,b=H-26,w0=8,w1=29;
+  const a=BASE.weekly[stream].slice(w0,w1+1),z=SCN.weekly[stream].slice(w0,w1+1),mx=Math.max(4,...a.concat(z).filter(v=>v!=null))*1.1;
+  const X=w=>l+(w-w0)/(w1-w0)*(r-l),Y=v=>b-v/mx*(b-t);
+  if(SCN!==BASE){c.fillStyle="rgba(212,160,23,.08)";c.fillRect(X(EV),t,X(w1)-X(EV),b-t)}
+  c.strokeStyle="#d9e1e8";c.lineWidth=1;c.font="500 10px "+FM;c.fillStyle="#7b8996";c.textAlign="right";for(let i=0;i<=4;i++){const v=mx*i/4;c.beginPath();c.moveTo(l,Y(v));c.lineTo(r,Y(v));c.stroke();c.fillText(v.toFixed(0)+"d",l-6,Y(v)+3)}
+  c.textAlign="center";for(let w=w0;w<=w1;w+=3)c.fillText("wk "+w,X(w),H-8);
+  const pl=(arr,col,dash,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash);c.beginPath();let st=0;arr.forEach((v,i)=>{if(v==null)return;const x=X(w0+i),y=Y(v);st?c.lineTo(x,y):c.moveTo(x,y);st=1});c.stroke();c.setLineDash([])};
+  pl(a,"#7b8996",[5,4],1.6);if(SCN!==BASE){const good=SCN.median[stream]<=BASE.median[stream];pl(z.map((v,i)=>w0+i<EV-1?null:v),good?"#b8860b":"#b4443a",[],2.4)}
+  c.strokeStyle="#0f1d2b";c.setLineDash([2,3]);c.beginPath();c.moveTo(X(Math.min(w1,wk)),t);c.lineTo(X(Math.min(w1,wk)),b);c.stroke();c.setLineDash([])}
+function curve(){const [c,W,H]=setup($("simCurve"),240);c.clearRect(0,0,W,H);const l=10,r=W-10,t=12,b=H-26,mx=25;
+  const pdf=(x,m,s)=>Math.exp(-((Math.log(x)-m)**2)/(2*s*s))/(x*s*Math.sqrt(2*Math.PI));const A=BASE.lognorm[stream],Z=SCN.lognorm[stream];
+  let peak=0;for(let x=.05;x<mx;x+=.05)peak=Math.max(peak,pdf(x,A.mu,A.sigma),pdf(x,Z.mu,Z.sigma));const X=x=>l+x/mx*(r-l),Y=v=>b-v/peak*(b-t)*.95;
+  const draw=(p,col,fill)=>{c.beginPath();c.moveTo(X(0),b);for(let x=.05;x<mx;x+=.05)c.lineTo(X(x),Y(pdf(x,p.mu,p.sigma)));c.lineTo(X(mx),b);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=col;c.lineWidth=2;c.stroke();
+    const md=Math.exp(p.mu);c.setLineDash([3,3]);c.beginPath();c.moveTo(X(md),t);c.lineTo(X(md),b);c.stroke();c.setLineDash([]);c.fillStyle=col;c.font="600 10.5px "+FM;c.textAlign="center";c.fillText(md.toFixed(1)+" d",X(md),t+2)};
+  draw(A,"#7b8996","rgba(123,137,150,.15)");if(SCN!==BASE){const good=SCN.median[stream]<=BASE.median[stream];draw(Z,good?"#b8860b":"#b4443a",good?"rgba(212,160,23,.2)":"rgba(180,68,58,.14)")}
+  c.strokeStyle="#c3ccd5";c.beginPath();c.moveTo(l,b+.5);c.lineTo(r,b+.5);c.stroke();c.fillStyle="#7b8996";c.font="500 10px "+FM;c.textAlign="center";for(let d=0;d<=mx;d+=5)c.fillText(d+" days",Math.min(r-20,Math.max(l+14,X(d))),H-8);
+  $("simStat").textContent=`Median per run, 90% of runs: today ${BASE.ci[stream].map(v=>v.toFixed(1)).join("–")} days`+(SCN!==BASE?`; scenario ${SCN.ci[stream].map(v=>v.toFixed(1)).join("–")} days.`:".")}
+const TABS=["Integrations","GC3","Store apps","Other"];
+$("simTabs").innerHTML=TABS.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s===stream}">${SN[s]}</button>`).join("");
+$("simTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{stream=b.dataset.s;$("simTabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));line();curve()});
+$("botTabs").innerHTML=TABS.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s===botStream}">${SN[s]}</button>`).join("");
+$("botTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{botStream=b.dataset.s;$("botTabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));bott()});
+/* ---------- maths panels ---------- */
+const f2=(v,d=2)=>v==null||!isFinite(v)?"–":(+v).toFixed(d);
+function mwu(a,b){const n1=a.length,n2=b.length,all=a.map(v=>[v,0]).concat(b.map(v=>[v,1])).sort((x,y)=>x[0]-y[0]);let r1=0,i=0;while(i<all.length){let j=i;while(j+1<all.length&&all[j+1][0]===all[i][0])j++;const rk=(i+j+2)/2;for(let k=i;k<=j;k++)if(!all[k][1])r1+=rk;i=j+1}
+  const U1=r1-n1*(n1+1)/2,mu=n1*n2/2,sd=Math.sqrt(n1*n2*(n1+n2+1)/12),z=(U1-mu)/sd;const p=2*(1-ncdf(Math.abs(z)));return {U:U1,z,p,delta:2*U1/(n1*n2)-1}}
+function ncdf(x){const t=1/(1+.2316419*x),d=.3989423*Math.exp(-x*x/2);return 1-d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))))}
+function maths(){const M=MODEL.M,R=SCN,sig=M.sigma,cs2=Math.exp(sig*sig)-1;
+  const rows1=ST.map(s=>{const p=M.streams[s],ES=p.k*M.workscale*p.work*Math.exp(sig*sig/2);return `<tr><td>${SN[s]}</td><td>${f2(p.rate,1)}</td><td>${f2(p.work,1)}</td><td>${f2(p.k)}</td><td>${f2(ES,1)}</td><td>${f2(hoursAvg(BASE,s),0)}</td><td>${f2(capacity(s,BASE),0)}</td><td>${f2(rhoRaw(s,BASE)*100,0)}%</td><td>${s==="Support"?"–":{"Integrations":"6.96","GC3":"4.74","Store apps":"8.06","Other":"~7.5"}[s]}</td><td>${f2(BASE.median[s],1)}</td></tr>`}).join("");
+  $("m1").innerHTML=`<p>Jira gives arrivals λ and logged effort; the team map gives each person's time split. Two unknowns are solved by iterative back-calculation (fixed-point on the median, 10 iterations × 8 runs) so that simulated medians match the observed ones: the share of paid time spent on Jira tickets <i>f</i>, and an effort scale <i>k</i> per area that corrects for unlogged work (only 59% of tickets carry logged time).</p>
+   <div class="eq"><i>w</i> ~ LogNormal(ln(<i>m</i>·0.73·<i>k</i>), σ = ${sig}) &nbsp;⇒&nbsp; E[<i>w</i>] = <i>m</i>·0.73·<i>k</i>·e<sup>σ²/2</sup> = <i>m</i>·0.73·<i>k</i>·${f2(Math.exp(sig*sig/2),3)} &nbsp;·&nbsp; <i>k</i><sub>n+1</sub> = <i>k</i><sub>n</sub>·(median<sub>Jira</sub> / median<sub>sim</sub>)<sup>0.25</sup> &nbsp;·&nbsp; solved <i>f</i> = ${f2(F,3)}</div>
+   <div class="mtw"><table class="mt"><thead><tr><th>Area</th><th>λ / week</th><th>median h <i>m</i></th><th><i>k</i></th><th>E[w] h</th><th>load h/wk</th><th>capacity h/wk</th><th>ρ</th><th>Jira median d</th><th>model median d</th></tr></thead><tbody>${rows1}</tbody></table></div>
+   <p class="dnote">ρ above 100% means the area is drawing on people whose main area is elsewhere. Capacity = Σ<sub>people</sub> share<sub>area</sub> × 40 h × <i>f</i>. Load = simulated engineer hours per week on that area (weeks 16–30, today). The remaining ${f2((1-F)*100,0)}% of paid time goes to meetings, knowledge transfer, investigations and other work Jira does not record, consistent with the team map's timesheet buckets (about 131 hours a month on INT-8022 alone).</p>`;
+  const rows2=ST.map(s=>{const out=[s];[BASE,R].forEach(X=>{const r=rho(s,X),c=Math.max(1,capacity(s,X)/(40*F)),ES=hoursAvg(X,s)/Math.max(1e-9,MODEL.M.streams[s].rate)/F;
+      const Wq=Math.pow(r,Math.sqrt(2*(c+1))-1)/(c*(1-r))*((1+cs2)/2)*ES;const simW=((X.stageWait[s]||{}).Backlog||0)+((X.stageWait[s]||{}).Review||0)+((X.stageWait[s]||{}).QA||0);
+      out.push(r,c,CORE.days(Wq),simW,ES*(1+cs2)/2*Math.pow(r,Math.sqrt(2*(c+1))-1)/(c*(1-r)**2))});return out});
+  $("m2").innerHTML=`<p>Each area behaves like a multi-server queue. Waiting time grows with utilisation ρ as 1/(1−ρ), so near full capacity a small loss of people produces a large rise in waiting: the amplification seen in the simulation. Sakasegawa's approximation gives a closed-form check.</p>
+   <div class="eq">W<sub>q</sub> ≈ ( ρ<sup>√(2(c+1)) − 1</sup> / ( c (1 − ρ) ) ) · ( (c<sub>a</sub>² + c<sub>s</sub>²) / 2 ) · E[S] &nbsp;·&nbsp; c<sub>a</sub>² = 1 (Poisson arrivals) &nbsp;·&nbsp; c<sub>s</sub>² = e<sup>σ²</sup> − 1 = ${f2(cs2)} &nbsp;·&nbsp; ∂W<sub>q</sub>/∂ρ ∝ 1/(1 − ρ)²</div>
+   <div class="mtw"><table class="mt"><thead><tr><th>Area</th><th>ρ today</th><th>c (FTE)</th><th>W<sub>q</sub> approx d</th><th>sim queue wait d</th><th>ρ scenario</th><th>W<sub>q</sub> approx d</th><th>sim queue wait d</th><th>sensitivity d per +1pt ρ</th></tr></thead><tbody>${rows2.map(r=>`<tr><td>${SN[r[0]]}</td><td>${f2(r[1]*100,0)}%</td><td>${f2(r[2],1)}</td><td>${f2(r[3],1)}</td><td>${f2(r[4],1)}</td><td>${f2(r[6]*100,0)}%</td><td>${f2(r[8],1)}</td><td>${f2(r[9],1)}</td><td>${f2(CORE.days(r[5])/100,2)}</td></tr>`).join("")}</tbody></table></div>
+   <p class="dnote">The approximation treats each area as one pooled queue with exponential-like arrivals; the simulation adds priorities, partner waits, rework loops and people shared between areas, so the two agree on direction and order of magnitude rather than exactly.</p>`;
+  const rows3=ST.map(s=>{const lam=MODEL.M.streams[s].rate/7;const L=STG5.reduce((a,g)=>a+avgQ(BASE,s,g),0);const W=L/lam;return `<tr><td>${SN[s]}</td><td>${f2(lam,2)}</td><td>${f2(L,1)}</td><td>${f2(W,1)}</td><td>${f2(BASE.median[s],1)}</td><td>${f2(Math.exp(BASE.lognorm[s].mu+BASE.lognorm[s].sigma**2/2),1)}</td></tr>`}).join("");
+  $("m3").innerHTML=`<div class="eq">L = λ · W &nbsp;⇒&nbsp; W = L / λ &nbsp;·&nbsp; L = average tickets in the system (queues + in progress + with partner), λ = arrivals per calendar day</div>
+   <div class="mtw"><table class="mt"><thead><tr><th>Area</th><th>λ / day</th><th>L tickets</th><th>W = L/λ days</th><th>sim median d</th><th>sim mean d</th></tr></thead><tbody>${rows3}</tbody></table></div>
+   <p class="dnote">W from Little's law is a mean, so it should sit near the simulated mean (e<sup>μ+σ²/2</sup>), well above the median: lead times are right-skewed. Where W = L/λ is well above the simulated mean, tickets are piling up faster than they finish: the open queue holds work that has not completed yet, so that area is running over capacity.</p>`;
+  const rows4=ST.map(s=>{const a=BASE.lognorm[s],b=R.lognorm[s];const q=(p,z)=>Math.exp(p.mu+z*p.sigma);return `<tr><td>${SN[s]}</td><td>${f2(a.mu,3)}</td><td>${f2(a.sigma,3)}</td><td>${f2(q(a,0),1)}</td><td>${f2(Math.exp(a.mu+a.sigma**2/2),1)}</td><td>${f2(q(a,1.2816),1)}</td><td>${f2(b.mu,3)}</td><td>${f2(b.sigma,3)}</td><td>${f2(q(b,0),1)}</td><td>${f2(q(b,1.2816),1)}</td></tr>`}).join("");
+  $("m4").innerHTML=`<div class="eq">μ̂ = (1/n) Σ ln x<sub>i</sub> &nbsp;·&nbsp; σ̂² = (1/n) Σ (ln x<sub>i</sub> − μ̂)² &nbsp;·&nbsp; median = e<sup>μ̂</sup> &nbsp;·&nbsp; mean = e<sup>μ̂ + σ̂²/2</sup> &nbsp;·&nbsp; P90 = e<sup>μ̂ + 1.2816 σ̂</sup></div>
+   <div class="mtw"><table class="mt"><thead><tr><th>Area</th><th>μ̂ today</th><th>σ̂</th><th>median</th><th>mean</th><th>P90</th><th>μ̂ scenario</th><th>σ̂</th><th>median</th><th>P90</th></tr></thead><tbody>${rows4}</tbody></table></div>
+   <p class="dnote">Effort per ticket uses σ = ${sig}, fitted by maximum likelihood to 460 integration tickets with logged time in GrubTech's Jira (μ = 1.326 on log-hours, median about 3.8 h).</p>`;
+  const rows5=ST.filter(s=>s!=="Support").map(s=>{const a=BASE.samples[s]||[],b=R.samples[s]||[];if(R===BASE||a.length<20||b.length<20)return `<tr><td>${SN[s]}</td><td colspan="6">Change something above to compare.</td></tr>`;
+      const t=mwu(a,b);const md=BASE.median[s]-R.median[s];return `<tr><td>${SN[s]}</td><td>${a.length.toLocaleString()} / ${b.length.toLocaleString()}</td><td>${f2(t.z,2)}</td><td>${t.p<1e-4?"< 0.0001":f2(t.p,4)}</td><td>${f2(t.delta,3)}</td><td>${f2(md,2)}</td><td>${f2(BASE.ci[s][0],1)}–${f2(BASE.ci[s][1],1)} → ${f2(R.ci[s][0],1)}–${f2(R.ci[s][1],1)}</td></tr>`}).join("");
+  $("m5").innerHTML=`<div class="eq">U = R<sub>1</sub> − n<sub>1</sub>(n<sub>1</sub>+1)/2 &nbsp;·&nbsp; z = (U − n<sub>1</sub>n<sub>2</sub>/2) / √(n<sub>1</sub>n<sub>2</sub>(n<sub>1</sub>+n<sub>2</sub>+1)/12) &nbsp;·&nbsp; Cliff's δ = 2U/(n<sub>1</sub>n<sub>2</sub>) − 1 &nbsp;(positive = today slower)</div>
+   <div class="mtw"><table class="mt"><thead><tr><th>Area</th><th>n today / scenario</th><th>z</th><th>p (two-sided)</th><th>Cliff's δ</th><th>Δ median d</th><th>90% run interval of median</th></tr></thead><tbody>${rows5}</tbody></table></div>
+   <p class="dnote">Both scenarios use the same random seeds (common random numbers), so differences come from the change, not from luck. Ticket-level tests over-state certainty because tickets in one run are not independent; the run-to-run interval is the more conservative read.</p>`;
+  $("m6").innerHTML=`<div class="eq">Events: arrival(area) ~ Poisson(λ<sub>area</sub>) · pick(engineer) · finish(step) · send-back ~ Bernoulli(p) · partner wait ~ LogNormal(ln 22.7 h, 1.0) · weekly snapshot</div>
+   <div class="eq">P(engineer <i>i</i> takes area <i>j</i>) = (s<sub>ij</sub> + 0.03) / Σ<sub>j'∈open</sub>(s<sub>ij'</sub> + 0.03) &nbsp;·&nbsp; support first with p = 0.8 if s<sub>i,support</sub> > 0 &nbsp;·&nbsp; within an area: priority, then first-in-first-out</div>
+   <div class="eq">effort: develop = 0.15w(1−a<sub>scope</sub>) + 0.40w(1−a<sub>dev</sub>) · review = max(0.1w, 0.25 h)(1−a<sub>review</sub>) · QA = 0.25w(1−a<sub>qa</sub>) + 0.05w(1−a<sub>po</sub>) · rework = 0.25w(1−a<sub>dev</sub>)</div>
+   <div class="eq">p<sub>review</sub> = p<sub>0</sub>(1 − 0.6 a<sub>review</sub>) · p<sub>QA</sub> = p<sub>0</sub>(1 − 0.6 a<sub>qa</sub>) · factory build adds 0.25 h without an engineer · time on tickets f' = f + 0.10 a<sub>C1</sub> + 0.05 a<sub>C2</sub></div>`}
+function avgQ(R,s,g){let t=0,n=0;for(let w=16;w<30;w++){t+=(R.queue[s][w]||{})[g]||0;n++}return t/n}
+function renderStatic(){if(!BASE||$("analyst").hidden)return;if(!SCN)SCN=BASE;if(!SCN)SCN=BASE;ripple();bott();line();curve();callout();maths()}
+
+/* ---------- CEO view ---------- */
+const CEOJOB={int:{auto:{dev:.95,review:.7,qa:.7},areas:{"Integrations":true},spike:1,pull:0,delta:{}},all:{auto:{dev:.95,review:.7,qa:.7,sup:.86},areas:{"Integrations":true,"GC3":true,"Store apps":true,"Other":true,"Support":true},spike:1,pull:0,delta:{}}};
+const CEOR={};let ceoView="today",ceoWhere="all";
+const TEAMS5=[["Integrations",1],["GC3",1],["Store apps",1],["Other",1],["Support",0]];
+const WHY={Backlog:"for a free engineer to pick it up",Review:"for a second engineer to review it",QA:"for testing",Partner:"for the partner to reply"};
+const fig='<svg viewBox="0 0 14 18" aria-hidden="true"><rect x="1" y="1" width="12" height="16" rx="2" fill="#d9822b"/><rect x="3.5" y="5" width="7" height="1.6" rx=".8" fill="#fff"/><rect x="3.5" y="8.6" width="5" height="1.6" rx=".8" fill="#fff"/></svg>';
+function qAvg(R,s){let t=0;for(let w=16;w<30;w++){const q=R.queue[s][w]||{};t+=(q.Backlog||0)+(q.Review||0)+(q.QA||0)}return t/14}
+function ceoTile(s,wide){const T=ceoView==="today"?BASE:CEOR[ceoWhere];if(!T)return "";const f=T.frac[s],med=T.median[s],b=BASE.median[s],chg=pct(b,med);
+  const q=Math.round(qAvg(T,s)),q0=Math.round(qAvg(BASE,s)),r=rhoRaw(s,T);const fac=ceoView==="fac"&&T.cfg&&T.cfg.areas[s];
+  const bi=bneck(T,s),wt=Math.round((f.wait+f.partner)*100);const busyC=r>=.95?"#c0502a":r>=.8?"#d9a33a":"#2e9461";
+  const icons=Array.from({length:44},(_,k)=>fig.replace('<svg','<svg class="'+(k<Math.min(44,Math.ceil(q/4))?"":"gone")+'"')).join("");
+  return `<button type="button" class="tile${wide?" wide":""}${fac?" fac":""}" data-team="${s}" aria-label="${SN[s]}: open the analyst view">
+   <div class="tn"><b>${SN[s]}</b><span>${HOME[s]} people</span></div>
+   <div><div class="big">${med.toFixed(1)} days<small>per request</small></div>
+   ${ceoView==="fac"?`<div class="rng">${Math.abs(chg)<4?"about the same":`<span class="chg ${chg<0?"dn":"up"}">${chg<0?"▼":"▲"} ${Math.abs(chg).toFixed(0)}%</span> from ${b.toFixed(1)} days today`} · likely ${T.ci[s][0].toFixed(1)}–${T.ci[s][1].toFixed(1)} days</div>`:`<div class="rng">likely ${T.ci[s][0].toFixed(1)}–${T.ci[s][1].toFixed(1)} days</div>`}</div>
+   <div><div class="wb"><i style="width:${f.wait*100}%;background:#d9822b"></i><i style="width:${f.partner*100}%;background:#b7c1cb"></i><i style="width:${f.work*100}%;background:#2e5a87"></i></div>
+   <div class="wbl"><span><b style="color:#d9822b">${Math.round(f.wait*100)}%</b> in a queue</span>${f.partner>.01?`<span><b style="color:#7b8996">${Math.round(f.partner*100)}%</b> with partner</span>`:""}<span><b style="color:#2e5a87">${Math.round(f.work*100)}%</b> being worked on</span></div></div>
+   <div><div class="qline">${icons}</div><div class="qcap">${q} requests in line <span style="color:var(--ink-3)">(1 card = 4)</span>${ceoView==="fac"&&Math.abs(q-q0)>=2?` (${q0} today)`:""}</div></div>
+   <div class="busy"><span>How busy</span><span class="m"><i style="width:${Math.min(100,r*100)}%;background:${busyC}"></i></span><b>${r>1?"over 100%":Math.round(r*100)+"%"}</b></div>${r>1?`<div class="caveat" style="font-size:11.5px;margin-top:-4px">More work than this team's own time covers; it borrows people from other teams.</div>`:""}
+   <div class="why">${bi?`Longest wait: ${WHY[bi]}.`:"No queue to speak of."}${fac?" <span class=\"tag\">FACTORY ON</span>":""}</div>
+   <span class="go">See inside this team ›</span></button>`}
+function ceoRender(){if(!BASE||!CEOR.int)return;const T=ceoView==="today"?BASE:CEOR[ceoWhere];
+  $("vToday").setAttribute("aria-pressed",ceoView==="today");$("vFac").setAttribute("aria-pressed",ceoView==="fac");$("whereBox").hidden=ceoView!=="fac";
+  $("whereBox").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===ceoWhere));
+  const fi=BASE.frac.Integrations,ti=BASE.median.Integrations;
+  if(ceoView==="today"){$("kstrip").innerHTML=`<div class="kc"><div class="v">${ti.toFixed(1)} days</div><div class="l">for a typical integration request (your Jira: 6.96)</div></div>
+     <div class="kc"><div class="v">${Math.round((fi.wait+fi.partner)*100)}%</div><div class="l">of that time the request is waiting: in a queue or with the partner</div></div>
+     <div class="kc"><div class="v">${["Integrations","GC3","Store apps","Other"].filter(s=>rhoRaw(s,BASE)>=.95).length} of 4</div><div class="l">product teams running at 95% busy or more, where small shocks cause long delays</div></div>`}
+  else{const fr=(hoursAvg(BASE,"Integrations")-hoursAvg(T,"Integrations"))/(40*F);const others=["GC3","Store apps","Other"].map(s=>pct(BASE.median[s],T.median[s]));const best=Math.min(...others);
+    $("kstrip").innerHTML=`<div class="kc f"><div class="v">${ti.toFixed(1)} → ${T.median.Integrations.toFixed(1)} days</div><div class="l">integration request, likely ${T.ci.Integrations[0].toFixed(1)}–${T.ci.Integrations[1].toFixed(1)} days</div></div>
+     <div class="kc f"><div class="v">${fr.toFixed(1)} people</div><div class="l">of engineering time no longer needed on integration tickets, and free for other work</div></div>
+     <div class="kc f"><div class="v">${best<-4?Math.abs(best).toFixed(0)+"% faster":"≈ same"}</div><div class="l">${ceoWhere==="int"?"best gain in another team, from the freed time alone":"best gain in another team with the factory there too"}</div></div>`}
+  $("floorp").innerHTML=TEAMS5.map(([s],k)=>ceoTile(s,k<1||k===3)).join("");
+  $("floorp").querySelectorAll(".tile").forEach(t=>t.onclick=()=>openDeep(t.dataset.team))}
+async function ceoRun(){if(!BASE)BASE=await runJob({auto:{},areas:{},spike:1,pull:0,delta:{}});
+  for(const k of ["int","all"]){if(!CEOR[k]){CEOR[k]=await runJob(JSON.parse(JSON.stringify(CEOJOB[k])));CEOR[k].cfg=CEOJOB[k]}}ceoRender()}
+$("vToday").onclick=()=>{ceoView="today";ceoRender()};$("vFac").onclick=()=>{ceoView="fac";ceoRender()};
+$("whereBox").querySelectorAll("button").forEach(b=>b.onclick=()=>{ceoWhere=b.dataset.w;ceoRender()});
+let deepOpen=false;
+function openDeep(team){if(!deepOpen){deepOpen=true;$("analyst").hidden=false;$("goDeep").textContent="Hide analyst view ▴";if(!G3)init3d();
+    story(team==="Integrations"?1:0)}
+  $("analyst").scrollIntoView({behavior:"smooth",block:"start"});if(team&&team!=="Integrations")setTimeout(()=>{const b=document.querySelector(`#z3zones button[data-z="${team}"]`);if(b)b.click()},500)}
+$("goDeep").onclick=()=>{if(deepOpen){deepOpen=false;$("analyst").hidden=true;$("goDeep").textContent="Go deeper: analyst view ▾"}else openDeep(null)};
+
+/* ---------- guided story ---------- */
+let stp=0;const STEPS=5;
+$("stD").innerHTML=Array.from({length:STEPS},(_,i)=>`<i data-i="${i}" title="Step ${i+1}"></i>`).join("");
+$("stD").querySelectorAll("i").forEach(d=>d.onclick=()=>story(+d.dataset.i));
+$("stB").onclick=()=>story(Math.max(0,stp-1));$("stX").onclick=()=>story(stp<STEPS-1?stp+1:0);
+$("tryBtn").onclick=()=>{const h=$("tryOwn").hidden;$("tryOwn").hidden=!h;$("tryBtn").textContent=h?"Hide controls ▴":"Try your own changes ▾";if(h)renderStatic()};
+function useScn(R,job){SCN=R;if(R!==BASE){SCN.cfg=job;STG.forEach(([k])=>cfg.auto[k]=job.auto[k]||0);cfg.areas=Object.assign({},job.areas)}else{STG.forEach(([k])=>cfg.auto[k]=0);cfg.areas={"Integrations":true}}
+  cfg.spike=1;cfg.pull=0;cfg.delta={"Integrations":0,"GC3":0,"Store apps":0};paintCtl();pushTop();wk=24;playing=false;$("simWk").value=wk;$("simPlay").textContent="▶ Play";if(G3)G3.assign="";renderStatic()}
+let focusTeam=null,modeFac=false;
+function fly(team){focusTeam=team;spot();setTimeout(()=>{const b=team?document.querySelector(`#z3zones button[data-z="${team}"]`):$("z3home");if(b)b.click()},60)}
+function spot(){if(G3)ST.forEach(s=>{const z=G3.Z[s];if(z.veil)z.veil.visible=!!focusTeam&&s!==focusTeam;[z.zl,z.lt,z.bl,z.fl,...z.ql].forEach(L=>L.dim=!!focusTeam&&s!==focusTeam)});
+  $("loc").textContent=(focusTeam?SN[focusTeam]:"Whole floor")+" · "+(modeFac?"With the Software Factory":"Today")}
+let mScope="all";
+function setMode(fac,scope){if(scope)mScope=scope;modeFac=fac;$("mToday").setAttribute("aria-pressed",!fac);$("mFac").setAttribute("aria-pressed",fac);
+  $("mScope").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mScope));
+  if(fac)useScn(CEOR[mScope],CEOJOB[mScope]);else useScn(BASE);spot();$("loc").textContent+=fac?(mScope==="all"?" (all teams)":" (integrations only)"):""}
+$("stHide").onclick=()=>{const st=$("story"),min=st.classList.toggle("min");$("stHide").textContent=min?"Show guide":"Hide guide"};
+function explore(){$("stN").textContent="Exploring on your own";$("stD").querySelectorAll("i").forEach(d=>d.classList.remove("on"));$("stA").hidden=true;$("stX").textContent="Back to the guided tour ›";$("stB").disabled=true;
+  if(!modeFac){$("stH").textContent="Today";$("stP").textContent="Your floor as it runs now. Hover any card, counter or person to see what it is."}
+  else{const R=CEOR[mScope];$("stH").textContent="With the Software Factory"+(mScope==="all"?" on all teams":" on integrations");
+    $("stP").textContent=`Gold machines show where the factory works. Integrations ${BASE.median.Integrations.toFixed(1)} → ${R.median.Integrations.toFixed(1)} days, GC3 ${BASE.median.GC3.toFixed(1)} → ${R.median.GC3.toFixed(1)}, store apps ${BASE.median["Store apps"].toFixed(1)} → ${R.median["Store apps"].toFixed(1)}. Hover anything for an explanation.`}
+  $("stX").onclick=()=>{$("stX").onclick=()=>story(stp<STEPS-1?stp+1:0);story(0)}}
+$("mToday").onclick=()=>{setMode(false);explore()};$("mFac").onclick=()=>{setMode(true);explore()};
+$("mScope").querySelectorAll("button").forEach(b=>b.onclick=()=>{setMode(true,b.dataset.m);explore()});
+function story(i){stp=i;if(!BASE||!CEOR.int){$("stH").textContent="Loading the simulation…";$("stP").textContent="";setTimeout(()=>story(i),400);return}
+  const F1=CEOR.int,b=BASE,bi=bneck(b,"Integrations"),q=b.queue.Integrations[24]||{};
+  $("stN").textContent=`Step ${i+1} of ${STEPS}`;$("stD").querySelectorAll("i").forEach((d,k)=>d.classList.toggle("on",k===i));
+  $("stB").disabled=i===0;$("stX").textContent=i===STEPS-1?"Start again ↺":"Next ›";
+  const T=[
+   ["This is your engineering floor, today",`Each zone is one of your teams, with its real people at their desks (66 from your team map). To the right of each team are its stages: backlog, develop, review, QA and the partner. The orange cards are requests waiting at each stage. The longer the row of cards, the longer people wait.`,()=>{setMode(false);fly(null)}],
+   ["Integrations: where the time goes",`A typical integration request takes ${b.median.Integrations.toFixed(1)} days. Most of that is waiting, not work. Right now about ${Math.round(q.Backlog||0)} wait in the backlog for a free engineer and ${Math.round(q.Review||0)} wait for review. The red ring marks the longest wait${bi?`: ${bi.toLowerCase()}, about ${b.stageWait.Integrations[bi].toFixed(1)} days per request`:""}. Hover the red tag to see why.`,()=>{setMode(false);fly("Integrations")}],
+   ["Switch on the Software Factory",`Press the gold button. A machine appears that builds and checks the code and takes over most of code review and QA; engineers review and approve. Integration requests drop from ${b.median.Integrations.toFixed(1)} to ${F1.median.Integrations.toFixed(1)} days (likely ${F1.ci.Integrations[0].toFixed(1)}–${F1.ci.Integrations[1].toFixed(1)}), and the rows of waiting cards shrink.`,()=>{setMode(false);fly("Integrations")}],
+   ["The freed people help other teams",`About ${((hoursAvg(b,"Integrations")-hoursAvg(F1,"Integrations"))/(40*F)).toFixed(1)} people's worth of time is no longer needed on integration tickets. Watch them walk over to the other zones. Without any factory there, GC3 goes from ${b.median.GC3.toFixed(1)} to ${F1.median.GC3.toFixed(1)} days, and store apps from ${b.median["Store apps"].toFixed(1)} to ${F1.median["Store apps"].toFixed(1)}.`,()=>{setMode(true,"int");fly(null)}],
+   ["Now the whole floor",`This is the factory on every team: development, code review and QA everywhere, plus triage for support. Every zone now has its gold machine. The controls above the floor are open too. Place the factory on other stages or teams, change headcount, or add an incident spike, and the floor updates. Charts and the maths behind every number are in the sections below the floor.`,()=>{setMode(true,"all");if($("tryOwn").hidden)$("tryBtn").click();fly(null)}]];
+  $("stH").textContent=T[i][0];$("stP").textContent=T[i][1];T[i][2]();
+  const A=$("stA");A.hidden=i!==2;if(i===2){A.textContent="Switch on the factory";A.onclick=()=>{setMode(true,"int");A.hidden=true;$("stP").textContent=$("stP").textContent.replace("Press the gold button. A machine appears that","The factory is on. The gold machine")}}}
+/* ---------- play ---------- */
+$("simPlay").onclick=()=>{if(wk>=30)wk=8;playing=!playing;$("simPlay").textContent=playing?"❚❚ Pause":"▶ Play"};
+$("simWk").addEventListener("input",e=>{wk=+e.target.value;playing=false;$("simPlay").textContent="▶ Play";callout();line()});
+/* ---------- 3D engineering floor (three.js), live ---------- */
+let G3=null;
+const ZC={"Integrations":0x2e5a87,"GC3":0x6b5ca5,"Store apps":0x1d7f8c,"Support":0x8d6e63,"Other":0x5b6b7b};
+const LVC={"Lead / architect":0x0f1d2b,"Senior":0x2e6fb7,"Engineer":0x5aa9c9,"Associate":0xb9d7ea,"Product & delivery":0x8a5cb8};
+const ZX0=-50,ZW=100,ZD=23,ZGAP=4,SX=[-14,0,14,28,42],DESKX=-46;
+const NAMES=["Backlog","Develop","Review","QA","Partner"],AUTOK=[null,"dev","review","qa",null];
+function zoneZ(i){return -((ST.length-1)*(ZD+ZGAP))/2+i*(ZD+ZGAP)}
+const tip=$("tip3");function showTip(html,x,y){tip.innerHTML=html;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,x+14)+"px";tip.style.top=Math.min(innerHeight-h-8,y+14)+"px"}
+function hideTip(){tip.hidden=true}
+const HOV=[];
+function init3d(){
+  const host=$("sim3d");if(!window.THREE||!THREE.OrbitControls){host.innerHTML='<p style="padding:16px">The 3D view needs WebGL and could not load here. The charts below still update.</p>';return false}
+  let R;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){return false}
+  R.setPixelRatio(Math.min(1.5,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(R.domElement);
+  R.domElement.setAttribute("aria-label","3D engineering floor: one zone per area of work, the real roster at desks, queues of waiting requests at each stage and the bottleneck in red.");
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xf3f5f7);scene.fog=new THREE.Fog(0xf3f5f7,220,420);
+  const cam=new THREE.PerspectiveCamera(38,1,.5,900);
+  const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.enableRotate=true;ctl.enablePan=true;ctl.enableZoom=false;ctl.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ctl.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};ctl.panSpeed=1.1;
+  R.domElement.addEventListener("pointerdown",()=>{ctl.enableZoom=true});R.domElement.addEventListener("pointerleave",()=>{ctl.enableZoom=false});R.domElement.style.cursor="grab";ctl.dampingFactor=.08;ctl.maxPolarAngle=1.42;ctl.minDistance=22;ctl.maxDistance=300;ctl.screenSpacePanning=true;
+  const HOME={pos:new THREE.Vector3(-52,196,116),tgt:new THREE.Vector3(-48,0,12)};cam.position.copy(HOME.pos);ctl.target.copy(HOME.tgt);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xb8c2cc,.75));
+  const sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(-60,120,60);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-120,right:120,top:100,bottom:-100,near:10,far:320});scene.add(sun);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(360,280),new THREE.MeshStandardMaterial({color:0xfafbfc,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const grid=new THREE.GridHelper(360,72,0xdfe5ea,0xe9edf1);grid.position.y=.02;scene.add(grid);
+  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o));
+  const labels=[],lay=$("sim3dLabels");
+  function label(html,cls,pos,minD=0,maxD=999){const el=document.createElement("div");el.className="l3 "+(cls||"");el.innerHTML=html;lay.appendChild(el);const L={el,pos,minD,maxD};labels.push(L);return L}
+  const Z={};
+  ST.forEach((s,i)=>{const z=zoneZ(i),col=ZC[s],g=new THREE.Group();scene.add(g);
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(ZW+12,.3,ZD),M(col,{transparent:true,opacity:.09}));pad.position.set(ZX0+ZW/2-4,.15,z);pad.receiveShadow=true;g.add(pad);
+    const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(ZW+12,.3,ZD)),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.45}));edge.position.copy(pad.position);g.add(edge);
+    const desks=[];for(let r=0;r<3;r++)for(let c=0;c<7;c++){const x=DESKX+c*3.2,dz=z-7+r*6.4;const d=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.1,1.6),M(0xe6dccb));d.position.set(x,.85,dz+1.3);d.castShadow=true;g.add(d);
+      const mon=new THREE.Mesh(new THREE.BoxGeometry(1.4,.9,.12),M(0x2b3540));mon.position.set(x,1.85,dz+1.8);g.add(mon);desks.push(new THREE.Vector3(x,0,dz))}
+    const visit=[];for(let k=0;k<16;k++)visit.push(new THREE.Vector3(-24.6+(k%2)*2.6,0,z-8+(k/2|0)*2.2));
+    const belt=new THREE.Mesh(new THREE.BoxGeometry(SX[4]-SX[0]+10,.25,2.2),M(0xcfd7df));belt.position.set((SX[0]+SX[4])/2,.45,z+8.6);belt.userData={kind:"belt",s};g.add(belt);HOV.push(belt);
+    const trays=[],qs=[],rings=[];
+    SX.forEach((x,k)=>{const partner=k===4;const tray=new THREE.Mesh(new THREE.BoxGeometry(9.5,1.6,1.8),M(partner?0xaab6c2:0xffffff,{emissive:0x000000}));tray.position.set(x,.95,z-8.4);tray.castShadow=true;g.add(tray);trays.push(tray);
+      const qc=partner?0x9aa7b4:k===1?0xf0b46a:0xd9822b;
+      const bd=new THREE.InstancedMesh(new THREE.BoxGeometry(2.1,.16,1.45),M(qc,{roughness:.85}),30),hd=new THREE.InstancedMesh(new THREE.BoxGeometry(1.4,.03,.18),M(0xffffff),30);
+      bd.castShadow=true;bd.count=hd.count=0;g.add(bd);g.add(hd);qs.push({bd,hd,qc});bd.userData=hd.userData=tray.userData={kind:"q",s,k};HOV.push(bd,tray);
+      const ring=new THREE.Mesh(new THREE.RingGeometry(6.2,7.2,40),new THREE.MeshBasicMaterial({color:0xd0392b,transparent:true,opacity:.5,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.35,z-3);ring.visible=false;g.add(ring);rings.push(ring)});
+    const fac=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(9,6,7),M(0xd4a017,{metalness:.5,roughness:.35,emissive:0x5a3e00,emissiveIntensity:.4}));body.position.y=3.3;body.userData={kind:"fac",s};HOV.push(body);body.castShadow=true;fac.add(body);
+    const chim=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,3,16),M(0x7a5a05));chim.position.set(2.5,7.5,-1.5);fac.add(chim);
+    const lamp=new THREE.PointLight(0xffc94a,0,26);lamp.position.set(0,8,0);fac.add(lamp);fac.position.set(SX[1],0,z-4);fac.visible=false;g.add(fac);
+    const zl=label(`<b>${SN[s]}</b><span class="eng"></span>`,"zone",new THREE.Vector3(ZX0-19,0,z+2));
+    const lt=label("","lead",new THREE.Vector3(ZX0+ZW+15,0,z+4));
+    const ql=SX.map((x,k)=>label("","cnt",new THREE.Vector3(x,2.4,z-8.4),0,165));
+    const bl=label("BOTTLENECK ⓘ","bn",new THREE.Vector3(0,5.2,z-8.4));bl.el.dataset.z=s;
+    bl.el.addEventListener("mouseenter",e=>bnTip(s,e));bl.el.addEventListener("mousemove",e=>bnTip(s,e));bl.el.addEventListener("mouseleave",hideTip);bl.el.addEventListener("click",e=>bnTip(s,e));
+    const fl=label("SOFTWARE FACTORY","fac",new THREE.Vector3(SX[1],10,z-4));
+    const veil=new THREE.Mesh(new THREE.BoxGeometry(ZW+14,12,ZD+1),new THREE.MeshBasicMaterial({color:0xf3f5f7,transparent:true,opacity:.72,depthWrite:false}));veil.position.set(ZX0+ZW/2-4,6,z);veil.visible=false;veil.renderOrder=5;g.add(veil);
+    Z[s]={veil,z,desks,visit,trays,qs,rings,fac,body,lamp,zl,lt,ql,bl,fl,cards:[],acc:Math.random()}});
+  const lz=zoneZ(ST.length-1)+ZD/2+10;
+  const lounge=new THREE.Mesh(new THREE.BoxGeometry(40,.3,12),M(0xb8c2cc,{transparent:true,opacity:.3}));lounge.position.set(DESKX+10,.15,lz+2);scene.add(lounge);
+  label("<b>Work Jira doesn't track</b><small>meetings, knowledge transfer, investigations</small>","zone",new THREE.Vector3(DESKX-10,0,lz-4));
+  const exitP=new THREE.Vector3(ZX0-34,0,lz+6);const door=new THREE.Mesh(new THREE.BoxGeometry(1,7,8),M(0x0f1d2b));door.position.set(exitP.x,3.5,exitP.z);scene.add(door);label("Exit / new joiners","cnt",new THREE.Vector3(exitP.x,9,exitP.z));
+  /* people: roster + up to 12 hires */
+  const people=[];const skin=M(0xe9c9a7),geoB=new THREE.CylinderGeometry(.75,.95,2.6,12),geoH=new THREE.SphereGeometry(.72,16,12),geoC=new THREE.CylinderGeometry(.74,.74,.35,16);
+  const roster=MODEL.people.map(p=>({z:p.z,level:p.level,title:p.title,share:p.share}));
+  for(let k=0;k<12;k++)roster.push({z:null,level:"Engineer",title:"New joiner",share:{},hirePool:true});
+  roster.forEach((p,idx)=>{const g=new THREE.Group();const mb=M(p.z?ZC[p.z]:0x7b8996,{transparent:true,opacity:1});const body=new THREE.Mesh(geoB,mb);body.position.y=1.3;body.castShadow=true;g.add(body);
+    const head=new THREE.Mesh(geoH,skin);head.position.y=3.15;g.add(head);const cap=new THREE.Mesh(geoC,M(LVC[p.level]||0x5aa9c9));cap.position.y=3.72;g.add(cap);
+    g.scale.setScalar(1.3);scene.add(g);g.userData.idx=idx;[body,head,cap].forEach(m=>m.userData.idx=idx);
+    const P={g,body,mb,meta:p,tgt:new THREE.Vector3(),pos:g.position,walk:0,state:"desk"};people.push(P);g.position.copy(exitP);g.visible=!p.hirePool});
+  const homeIdx={};ST.forEach(s=>homeIdx[s]=0);people.forEach(p=>{if(p.meta.z){p.desk=Z[p.meta.z].desks[homeIdx[p.meta.z]++%21];p.pos.copy(p.desk);p.tgt.copy(p.desk)}});
+  const MC=new THREE.InstancedMesh(new THREE.BoxGeometry(2.4,.25,1.7),M(0xffffff),400);const dummy=new THREE.Object3D();const c0=new THREE.Color(0xd9822b);for(let i=0;i<400;i++)MC.setColorAt(i,c0);MC.count=0;scene.add(MC);
+  function resize(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);R.domElement.style.width=w+"px";R.domElement.style.height=h+"px";cam.aspect=w/h;cam.updateProjectionMatrix()}
+  resize();addEventListener("resize",resize);
+  let fly=null;const flyTo=(pos,tgt)=>{fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:pos,t1:tgt,t:0}};
+  $("z3in").onclick=()=>{const d=cam.position.clone().sub(ctl.target).multiplyScalar(.7);flyTo(ctl.target.clone().add(d),ctl.target.clone())};
+  $("z3out").onclick=()=>{const d=cam.position.clone().sub(ctl.target).multiplyScalar(1.4);flyTo(ctl.target.clone().add(d),ctl.target.clone())};
+  $("z3home").textContent="Whole floor";$("z3home").onclick=()=>{focusTeam=null;spot();flyTo(HOME.pos.clone(),HOME.tgt.clone())};
+
+  $("z3zones").innerHTML=ST.map(s=>`<button type="button" data-z="${s}">${SN[s]}</button>`).join("");
+  $("z3zones").querySelectorAll("button").forEach(b=>b.onclick=()=>{focusTeam=b.dataset.z;spot();const z=Z[b.dataset.z].z;flyTo(new THREE.Vector3(0,98,z+84),new THREE.Vector3(0,0,z+3))});
+  /* hover people */
+  const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+  R.domElement.addEventListener("pointermove",e=>{const b=R.domElement.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);
+    const hit=ray.intersectObjects(people.filter(p=>p.g.visible).map(p=>p.g),true)[0];if(hit){personTip(hit.object.userData.idx,e);return}
+    const h2=ray.intersectObjects(HOV.filter(o=>o.visible&&(o.userData.kind!=="fac"||Z[o.userData.s].fac.visible)&&(!o.isInstancedMesh||o.count>0)&&!(Z[o.userData.s].veil.visible)),false)[0];if(h2){objTip(h2.object.userData,e);R.domElement.style.cursor="help"}else{hideTip();R.domElement.style.cursor="grab"}});
+  R.domElement.addEventListener("pointerleave",hideTip);
+  G3={R,scene,cam,ctl,Z,people,MC,dummy,labels,get fly(){return fly},set fly(v){fly=v},lz,exitP,assign:""};
+  return true}
+function wIdx(){return Math.max(1,Math.min(WEEKS-1,Math.floor(wk)))}
+function personHours(idx){const R=S_at(wk);if(!R||!R.people)return null;const P=R.people[idx<MODEL.people.length?idx:-1];
+  if(idx<MODEL.people.length)return R.people[idx];
+  /* hire pool: map to scenario hires in order */
+  const hires=R.people.filter(p=>p.hire);return hires[idx-MODEL.people.length]||null}
+function personTip(idx,e){const p=G3.people[idx],m=p.meta,h=personHours(idx);if(!h){hideTip();return}
+  const hr=h.hrs[wIdx()]||{},tot=Object.values(hr).reduce((a,b)=>a+b,0);const parts=Object.entries(hr).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`${SN[s]} ${Math.round(v/Math.max(tot,1e-9)*100)}%`).join(" · ");
+  const homeShare=Object.entries(m.share||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s,v])=>`${SN[s]} ${Math.round(v*100)}%`).join(" · ");
+  showTip(`<div class="h">${m.title}</div><div>${m.level}${m.z?" · home area "+SN[m.z]:" · joins in week "+EV}</div>
+   <div class="m">Team map time split: ${homeShare||"–"}</div>
+   ${parts?`<div class="m">Working on this week: ${parts}</div>`:""}
+   ${h.left&&wk>=EV?'<div class="r">Leaves the team in week 14</div>':""}${h.pulled&&wk>=EV&&wk<EV+6?'<div class="g">Pulled onto the GC3 deadline</div>':""}<div class="m" style="margin-top:4px">Anonymised: job title from the team map, no names.</div>`,e.clientX,e.clientY)}
+function bnTip(s,e){const R=S_at(wk),g=bneck(R,s);if(!g)return;const sw=R.stageWait[s]||{},sh=R.share[s]||{},q=(R.queue[s][wIdx()]||{})[g]||0,r=rhoRaw(s,R);
+  const tot=Object.values(sh).reduce((a,b)=>a+b,0)||1,people=(capacity(s,R)/(40*F)).toFixed(1),p=MODEL.M.streams[s];
+  const auto=R.cfg&&R.cfg.areas&&R.cfg.areas[s]?R.cfg.auto:{};
+  const why={Backlog:`Requests wait for a free engineer. ${SN[s]} gets about ${people} people's worth of ticket time and they are ${Math.round(r*100)}% busy, so new work queues before anyone can start.`,
+    Review:`Every change needs a second engineer to review it. Reviewers are pulled from the same busy pool, and ${Math.round(p.rb*(1-.6*(auto.review||0))*100)}% of reviews send the change back to development, where it queues again.`,
+    QA:`QA takes about 30% of hands-on effort per ticket and ${Math.round(p.qb*(1-.6*(auto.qa||0))*100)}% of tickets fail and go back through development and review.`}[g];
+  showTip(`<div class="h"><span class="r">Bottleneck:</span> ${g} in ${SN[s]}</div><div>${why}</div>
+   <div class="m" style="margin-top:6px">Waiting here now: ${Math.round(q)} tickets<br>Average wait at this stage: ${sw[g].toFixed(1)} days per ticket<br>Share of a ticket's total lead time: ${Math.round((sh[g]||0)/tot*100)}%<br>Area utilisation ρ: ${Math.round(r*100)}%</div>
+   <div class="g" style="margin-top:4px">${g==="Backlog"?"Lever: free engineer time (factory on development and QA, AI for coordination).":g==="Review"?"Lever: AI pre-review and automated checks before a person reviews.":"Lever: automated tests and replay of real orders."}</div>`,e.clientX,e.clientY)}
+
+const STAGE_INFO={Backlog:["Backlog: waiting for an engineer","Requests that have arrived but nobody has started yet. They sit here until an engineer in this team is free."],
+ Develop:["Develop: being built","Requests an engineer is working on right now, alongside their other duties. Light orange cards are in progress, not waiting."],
+ Review:["Review: waiting for a code review","Finished changes waiting for a second engineer to review them. Some are sent back to Develop and queue again."],
+ QA:["QA: waiting for testing","Reviewed changes waiting to be tested. Ones that fail go back through Develop and Review."],
+ Partner:["Partner: waiting on the partner","Requests paused while the partner (for example Talabat or Deliveroo) replies or tests on their side. This wait is outside GrubTech's control; in Jira the median is about 95 hours."]};
+function objTip(u,e){const R=S_at(wk),w=wIdx();
+  if(u.kind==="q"){const nm=NAMES[u.k],[h,d]=STAGE_INFO[nm],n=Math.round(((R.queue[u.s][w]||{})[nm])||0),sw=(R.stageWait[u.s]||{})[nm],sh=R.share[u.s]||{},tot=Object.values(sh).reduce((a,b)=>a+b,0)||1;
+    const auto=R.cfg&&R.cfg.areas&&R.cfg.areas[u.s]&&wk>=EV&&(R.cfg.auto[AUTOK[u.k]]||0)>0;
+    showTip(`<div class="h">${h}</div><div>${d}</div><div class="m" style="margin-top:6px">${SN[u.s]} · week ${w}<br>${n} ${u.k===1?"in progress":"requests here"} (each card = 2)${sw!=null?`<br>Average wait at this stage: ${sw.toFixed(1)} days`:""}<br>Share of a request's total time: ${Math.round((sh[nm]||0)/tot*100)}%</div>${auto?`<div class="g" style="margin-top:4px">The Software Factory handles ${Math.round(R.cfg.auto[AUTOK[u.k]]*100)}% of this stage's work here.</div>`:""}`,e.clientX,e.clientY)}
+  else if(u.kind==="belt")showTip(`<div class="h">Requests on the move</div><div>Each card on this belt is a request moving from stage to stage in ${SN[u.s]}. They slow down where time is lost and speed up where the factory takes over.</div>`,e.clientX,e.clientY);
+  else if(u.kind==="fac")showTip(`<div class="h">Software Factory</div><div>AI agents write the specification, tests and code, and run the checks against real data, in about 15 minutes per request. An engineer in ${SN[u.s]} then reviews and approves every change.</div>`,e.clientX,e.clientY)}
+function alloc(){/* where each person is this week, from the simulated run */
+  const out=[];const R=S_at(wk),w=wIdx();
+  G3.people.forEach((p,idx)=>{const h=personHours(idx);let st={where:"desk",zone:p.meta.z,u:0};
+    if(!h){st.where=p.meta.hirePool?"hidden":"desk";out.push(st);return}
+    if(h.left&&wk>=EV){st.where="exit";out.push(st);return}
+    if(h.hire&&wk<EV){st.where="hidden";out.push(st);return}
+    const [w0,w1]=wk>=EV?[EV+2,30]:[8,EV],hr={};for(let x=w0;x<w1;x++)for(const k in (h.hrs[x]||{}))hr[k]=(hr[k]||0)+h.hrs[x][k]/(w1-w0);
+    const tot=Object.values(hr).reduce((a,b)=>a+b,0);st.u=tot/(40*F);
+    const top=Object.entries(hr).sort((a,b)=>b[1]-a[1])[0];const home=h.z;
+    if(top&&top[0]!==home&&top[1]>tot*.5&&top[1]>4){st.where="visit";st.zone=top[0]}
+    else if(st.u<.2){st.where="off"}else{st.zone=home;st.where="desk"}
+    st.home=home;out.push(st)});return out}
+function tick3d(dt){const g=G3,t=performance.now()/1000;if(g.fly){g.fly.t=Math.min(1,g.fly.t+dt*1.6);const e=1-Math.pow(1-g.fly.t,3);g.cam.position.lerpVectors(g.fly.p0,g.fly.p1,e);g.ctl.target.lerpVectors(g.fly.t0,g.fly.t1,e);if(g.fly.t>=1)g.fly=null}
+  g.ctl.update();const R=S_at(wk),w=wIdx(),j=R.cfg||{auto:{},areas:{}};
+  const key=(R===SCN?"s":"b")+(wk>=EV?"post":"pre")+(R.cfg?JSON.stringify(R.cfg.areas)+JSON.stringify(R.cfg.delta||{})+(R.cfg.pull||0):"");
+  if(key!==g.assign){g.assign=key;const A=alloc();const vc={},oc={n:0};ST.forEach(s=>vc[s]=0);
+    A.forEach((a,idx)=>{const p=g.people[idx];p.u=a.u;p.where=a.where;
+      if(a.where==="hidden"){p.tgt.copy(g.exitP);p.hideAt=true;return}p.hideAt=false;
+      if(a.where==="exit")p.tgt.copy(g.exitP);
+      else if(a.where==="visit"){p.tgt.copy(g.Z[a.zone].visit[vc[a.zone]++%16])}
+      else if(a.where==="off"){const n=oc.n++;p.tgt.set(DESKX-6+(n%12)*3.1,0,g.lz-1+(n/12|0)*3)}
+      else{if(!p.desk&&a.zone){p.desk=g.Z[a.zone].desks[(13+idx)%21];p.mb.color.setHex(ZC[a.zone])}p.tgt.copy(p.desk)}});
+    if(!g.first){g.first=true;g.people.forEach(p=>{if(!p.hideAt&&p.where!=="exit")p.pos.copy(p.tgt)})}}
+  g.people.forEach(p=>{const d=p.tgt.clone().sub(p.pos);const L=d.length();
+    if(L>.05){const v=Math.min(L,dt*Math.max(10,L*.9));p.pos.add(d.multiplyScalar(v/L));p.walk+=dt*12;p.g.position.y=Math.abs(Math.sin(p.walk))*.35;p.g.rotation.y=Math.atan2(d.x,d.z);p.g.visible=true}
+    else{p.g.position.y=0;p.g.rotation.y=Math.PI;p.g.visible=!(p.hideAt||p.where==="exit")}
+    const op=p.where==="off"?.35:Math.max(.45,Math.min(1,.45+(p.u||0)));p.mb.opacity=op});
+  let mi=0;
+  ST.forEach(s=>{const z=g.Z[s],qq=R.queue[s][w]||{},bi=bneck(R,s),on=!!(j.areas&&j.areas[s])&&wk>=EV;
+    const facOn=on&&(j.auto.dev||0)>0;z.fac.visible=facOn;z.trays[1].visible=!facOn;z.qs[1].bd.visible=z.qs[1].hd.visible=!facOn;
+    if(facOn){z.body.material.emissiveIntensity=.35+.25*Math.sin(t*4);z.lamp.intensity=1.2+.5*Math.sin(t*4)}
+    NAMES.forEach((nm,k)=>{const n=Math.round(qq[nm]||0),ppl=Math.min(30,Math.ceil(n/2)),Q=z.qs[k],isB=nm===bi&&n>=2;Q.bd.count=Q.hd.count=ppl;
+      Q.bd.material.color.setHex(isB?0xc0502a:Q.qc);
+      for(let c=0;c<ppl;c++){const col=c%5,row=c/5|0,bob=0,px=SX[k]+(col-2)*2.4,pz=z.z-5.6+row*2.0;
+        g.dummy.position.set(px,.55,pz);g.dummy.rotation.set(-.35,Math.sin(c*1.7)*.08,0);g.dummy.updateMatrix();Q.bd.setMatrixAt(c,g.dummy.matrix);g.dummy.position.set(px,.66,pz-.18);g.dummy.updateMatrix();Q.hd.setMatrixAt(c,g.dummy.matrix)}
+      Q.bd.instanceMatrix.needsUpdate=true;Q.hd.instanceMatrix.needsUpdate=true;
+      const rows=Math.max(1,Math.ceil(ppl/5));z.rings[k].visible=isB;z.rings[k].position.z=z.z-6.2+(rows-1)*1.05;const rs=.55+.15*rows;z.rings[k].scale.set(rs,rs,1);z.rings[k].material.opacity=.4+.3*Math.sin(t*5);
+      const ak=AUTOK[k],auto=on&&ak&&(j.auto[ak]||0)>0;z.trays[k].material.emissive.setHex(isB?0x5a1010:auto?0x6a4a00:0);z.trays[k].material.color.setHex(auto?0xf3d27a:k===4?0xaab6c2:0xffffff);
+      const over=n>60?` <i>+${n-60}</i>`:"";const htm=(k===1&&facOn)||!n?"":`<b>${nm}</b> ${n}${over}`;z.ql[k].el.innerHTML=htm;z.ql[k].el.style.display=htm?"":"none"});
+    const bOk=bi&&Math.round(qq[bi]||0)>=2;z.bl.el.style.display=bOk?"":"none";if(bOk)z.bl.pos.set(SX[NAMES.indexOf(bi)],5.2,z.z-8.4);
+    z.fl.el.style.display=facOn?"":"none";
+    const m=R.weekly[s][Math.min(29,w)],m0=BASE.weekly[s][Math.min(29,w)];
+    const cls=m!=null&&m0!=null&&R!==BASE?(m>m0*1.05&&m-m0>.3?"bad":m<m0*.95&&m0-m>.3?"good":""):"";const qt=Object.values(qq).reduce((a,b)=>a+b,0);
+    z.lt.el.className="l3 lead "+cls;z.lt.el.innerHTML=`<b>${m==null?"–":m.toFixed(1)+" days"}</b><small>median lead time</small><small>${Math.round(qt)} tickets in flight</small>`;
+    const hc=HOME[s]+((R.cfg&&R.cfg.delta&&R.cfg.delta[s]&&wk>=EV)?R.cfg.delta[s]:0);const r=rhoRaw(s,R);
+    z.zl.el.querySelector(".eng").innerHTML=`${hc} people · ${Math.round(r*100)}% busy`+(R!==BASE?(()=>{const d=Math.round((r-rhoRaw(s,BASE))*100);return Math.abs(d)>=2?` <i class="${d<0?"up":"dn"}">${d>0?"▲":"▼"}${Math.abs(d)} pts</i>`:""})():"");
+    if(!reduce){z.acc+=dt*MODEL.M.streams[s].rate/7*.5;while(z.acc>1){z.acc-=1;z.cards.push(SX[0]-4)}}
+    const sh=R.share[s]||{},stot=Object.values(sh).reduce((a,b)=>a+b,0)||1;
+    z.cards=z.cards.map(x=>{const k=Math.max(0,Math.min(4,Math.round((x-SX[0])/14)));return x+dt*14/Math.max(.35,((sh[NAMES[k]]||0)/stot)*8)}).filter(x=>x<SX[4]+4);
+    z.cards.forEach(x=>{if(mi>=400)return;g.dummy.position.set(x,.75,z.z+8.6);g.dummy.rotation.set(0,0,0);g.dummy.updateMatrix();g.MC.setMatrixAt(mi,g.dummy.matrix);mi++})});
+  g.MC.count=mi;g.MC.instanceMatrix.needsUpdate=true;
+  g.R.render(g.scene,g.cam);
+  const W=g.R.domElement.clientWidth,H=g.R.domElement.clientHeight,dist=g.cam.position.distanceTo(g.ctl.target),v=new THREE.Vector3();
+  g.labels.forEach(L=>{v.copy(L.pos).project(g.cam);const vis=v.z<1&&!L.dim&&dist>=L.minD&&dist<=L.maxD&&L.el.style.display!=="none";
+    L.el.style.visibility=vis&&v.x>-1.2&&v.x<1.2&&v.y>-1.2&&v.y<1.2?"visible":"hidden";L.el.style.transform=`translate(-50%,-100%) translate(${(v.x+1)/2*W}px,${(1-v.y)/2*H}px)`})}
+
+let last=0;function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(playing&&BASE){wk+=dt*1.1;if(wk>=30){wk=30;playing=false;$("simPlay").textContent="▶ Play"}$("simWk").value=wk;callout();line()}
+  if(G3&&BASE)tick3d(dt);requestAnimationFrame(loop)}
+paintCtl();addEventListener("resize",()=>{if(BASE&&deepOpen)renderStatic()});
+ceoRun();requestAnimationFrame(loop);
+})();
+</script>
+
+  <section class="dist" id="secDist" aria-label="Range of likely savings">
+    <div class="dhead">
+      <div>
+        <h2>Range of monthly savings</h2>
+        <p>Every automated task carries uncertainty: how much of the team's time it really takes, and how much the factory really removes. We simulate the month 4,000 times; the bars show how often each saving came up, and the line is the normal (bell) curve they follow.</p>
+      </div>
+      <div class="dstats">
+        <div><span class="dl">Pessimistic (P10)</span><span class="dv" id="dP10">$0</span></div>
+        <div class="mid"><span class="dl">Most likely</span><span class="dv" id="dMean">$0</span></div>
+        <div><span class="dl">Optimistic (P90)</span><span class="dv" id="dP90">$0</span></div>
+        <div><span class="dl">Simulations</span><span class="dv" id="dRuns">0</span></div>
+      </div>
+    </div>
+    <canvas id="dc" aria-label="Bell curve of simulated monthly savings with the 10th to 90th percentile range shaded."></canvas>
+    <p class="dnote">Assumes each task's saving can land 25% either side of our estimate, plus a shared 15% swing for the whole programme (pay levels, adoption). Savings are a sum of many tasks, so the total follows a normal curve. Task times themselves are skewed and follow a lognormal curve, shown in the baseline panel above from GrubTech's own Jira data.</p>
+  </section>
+
+  <section class="charts" id="secCharts" aria-label="Analysis">
+    <article class="chart wide">
+      <header><h2>Where to automate first</h2><p>Each bubble is a task. Further right means more of it can be automated; higher means the automation is better proven. Bubble size is monthly spend. Click a bubble to automate it.</p></header>
+      <canvas id="cBubble" class="c-bubble" aria-label="Bubble chart of tasks by automatable share, how proven the automation is, and monthly spend."></canvas>
+    </article>
+    <article class="chart wide">
+      <header class="hrow"><div><h2>What affects what</h2><p>Steps around the circle, sized by spend. Strings show how work flows between them and how much is sent back. When QA or review is automated, problems are caught earlier and less rework lands on development. Hover a step to see its links.</p></div>
+        <div class="seg" role="group" aria-label="Strings to show"><button type="button" data-m="both" aria-pressed="true">Both</button><button type="button" data-m="handoff" aria-pressed="false">Handoffs</button><button type="button" data-m="rework" aria-pressed="false">Rework</button></div></header>
+      <canvas id="cChord" class="c-chord" aria-label="Chord diagram of handoffs and rework between workflow steps."></canvas>
+    </article>
+    <article class="chart">
+      <header><h2>From today's cost to cost with the factory</h2><p>Monthly pay, minus the work automated in each part of the workflow, plus the factory's running cost.</p></header>
+      <canvas id="cWater" class="c-mid" aria-label="Waterfall chart from today's monthly cost to cost with the factory."></canvas>
+    </article>
+    <article class="chart">
+      <header><h2>A few tasks hold most of the spend</h2><p>Tasks from most to least expensive, with the running total. Gold shows the part already automated.</p></header>
+      <canvas id="cPareto" class="c-mid" aria-label="Pareto chart of monthly spend by task."></canvas>
+    </article>
+    <article class="chart wide">
+      <header><h2>Spend by part of the workflow</h2><p>Monthly spend for each part of the workflow, split into human work and automated work (gold).</p></header>
+      <canvas id="cGroup" class="c-group" aria-label="Bar chart of spend by workflow area, split into human and automated."></canvas>
+    </article>
+    <p class="dnote">Handoff and rework strings between scoping, development, review, QA, PO review and release are measured from GrubTech's Jira (Integrations, 6 May–2 Nov 2026). Support, hotfix and coordination links, how proven each task's automation is, and the 60% drop in rework from automated checks are Software Factory estimates.</p>
+  </section>
+
+  <section class="ledger" aria-label="Tasks">
+    <table>
+      <thead><tr><th>Task</th><th class="num">People-time</th><th class="num">Cost / month</th><th class="num">Can automate</th><th class="num">Saved / month</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <p class="foot">Workflow from GrubTech's as-is BPMN v1.0, plus the QA, support and coordination work their team map shows. Task IDs match their BPMN. Pay from GrubTech's engineering team map (68 people, about $140k a month, October 2026; leadership and benefits not included). Ticket volumes, lead times, rework and hours per ticket from GrubTech's Jira (4,194 tickets resolved 6 May–2 Nov 2026); only 59% of tickets have logged time, so hours are a floor. Decision costs sit with the task before each IF check. How work splits across tasks, and how much of each can be automated, are Software Factory estimates for GrubTech to confirm. Savings are people-time released at today's pay, after a factory run cost of about 4.3% of the work it takes over.</p>
+</div>
+
+<script>
+(()=>{
+/* ---------- the map (n8n-style node graph) ---------- */
+const TOTAL=139941, FTE=65.9, RUN=0.043, DW=1400, DH=1030;
+const GROUPS={A:{t:"Build & verify",x:24,y:40,w:1090,h:170,c:"#1f3a5f"},B:{t:"Release & operate",x:100,y:268,w:840,h:255,c:"#1d7f8c"},
+ C:{t:"Hotfix",x:24,y:555,w:1010,h:245,c:"#b4443a"},D:{t:"Support",x:350,y:812,w:480,h:140,c:"#6b5ca5"},E:{t:"Coordination",x:24,y:812,w:300,h:140,c:"#5b6b7b"}};
+const T=[
+ ["T1",["Investigate","& scope"],200,125,.06,.80,"A","Investigate & scope requirement"],
+ ["T2",["Acceptance","criteria"],320,125,.09,.75,"A","Write acceptance criteria (and ready-for-dev call)"],
+ ["T3",["Develop code","& open PR"],545,125,.20,.95,"A","Develop code & open pull request"],
+ ["T4",["PR code","review"],665,125,.05,.70,"A","PR code review"],
+ ["T5",["CI build"],885,125,.02,1.0,"A","CI build and failure triage"],
+ ["QA",["QA testing"],1000,125,.16,.70,"A","QA testing (test design, runs, sandbox, exploratory)"],
+ ["T6",["PO review"],160,355,.06,.80,"B","PO review (and accept call)"],
+ ["T7",["Deploy to","production"],400,355,.02,.95,"B","Deploy to production (full release)"],
+ ["T8",["Monitor","(manual)"],515,355,.03,.99,"B","Monitor errors, latency & order flow (and health call)"],
+ ["T9",["Release notes","to Ops"],745,355,.01,1.0,"B","Mark released & share release notes"],
+ ["T10",["Roll back"],745,465,.005,.95,"B","Roll back to previous version"],
+ ["T11",["Root-cause","fix"],865,465,.005,.95,"B","Root-cause fix"],
+ ["H1",["Assess urgency","& impact"],200,640,.015,.50,"C","Assess urgency & impact (and critical call)"],
+ ["H2",["Quick patch"],430,640,.02,.95,"C","Develop quick patch (spec & PR review skipped)"],
+ ["H3",["Deploy direct","to prod"],545,640,.005,.95,"C","Deploy patch directly to production"],
+ ["H4",["Monitor","(manual)"],660,640,.01,.975,"C","Monitor (and health call)"],
+ ["H5",["Merge back","to main"],880,640,.005,1.0,"C","Merge hotfix back to main"],
+ ["H6",["Hotfix ticket"],430,740,.005,1.0,"C","Raise hotfix ticket into the standard flow"],
+ ["S1",["Triage &","routine asks"],520,880,.03,1.0,"D","Incident triage and routine requests"],
+ ["S2",["Fix or","escalate"],640,880,.05,.77,"D","Fix known issues or escalate complex ones"],
+ ["C1",["Partner talks","& planning"],110,880,.10,.50,"E","Partner conversations, planning, ceremonies"],
+ ["C2",["Status, notes","& handovers"],240,880,.05,1.0,"E","Status reports, notes, handovers, documentation"]
+].map(([id,lines,x,y,s,max,band,name])=>({id,lines,x,y,s,max,band,name,cost:s*TOTAL,ppl:s*FTE,w:64,h:64,kind:"task"}));
+const TI={};T.forEach((t,i)=>TI[t.id]=i);
+const tr=id=>T[TI[id]];
+const IFS=[["IF1","Ready?",430,125],["IF2","Approved?",775,125],["IF4","Accepted?",280,355],["IF5","Healthy?",630,355],["IF6","Critical?",315,640],["IF7","Healthy?",770,640]].map(([id,l,x,y])=>({id,l,x,y,w:44,h:44,kind:"if"}));
+const TRIG=[["TR1",["Request or","bug report"],70,125],["TR2",["Production","issue"],70,640],["TR3",["Support","ticket"],400,880]].map(([id,lines,x,y])=>({id,lines,x,y,w:52,h:52,kind:"trig"}));
+const ENDS=[["E1","Released",865,355],["E2","Resolved",990,640],["E3","Closed",750,880]].map(([id,l,x,y])=>({id,l,x,y,w:28,h:28,kind:"end"}));
+const NODE={};[...T,...IFS,...TRIG,...ENDS].forEach(n=>NODE[n.id]=n);
+const COL={x:1170,y0:330,y1:965,spoutY:600}, BAG={x:1305,y:200}, HUM={x:1300,y:720}, TRAY={x:1222,y:905};
+const DIR={r:[1,0],l:[1,0],t:[0,1],b:[0,1]};
+function port(n,s){return s==="r"?[n.x+n.w/2,n.y]:s==="l"?[n.x-n.w/2,n.y]:s==="t"?[n.x,n.y-n.h/2]:[n.x,n.y+n.h/2]}
+function bez(P0,d0,P3,d3){const dist=Math.hypot(P3[0]-P0[0],P3[1]-P0[1]),k=Math.max(50,Math.min(230,dist*.45));
+  const P1=[P0[0]+d0[0]*k,P0[1]+d0[1]*k],P2=[P3[0]-d3[0]*k,P3[1]-d3[1]*k],pts=[];
+  for(let i=0;i<=40;i++){const t=i/40,u=1-t;pts.push([u*u*u*P0[0]+3*u*u*t*P1[0]+3*u*t*t*P2[0]+t*t*t*P3[0],u*u*u*P0[1]+3*u*u*t*P1[1]+3*u*t*t*P2[1]+t*t*t*P3[1]])}return pts}
+const E=(f,fs,t,ts,k="seq",lab)=>({f,fs,t,ts,k,lab});
+const DEF=[
+ E("TR1","r","T1","l"),E("T1","r","T2","l"),E("T2","r","IF1","l"),E("IF1","r","T3","l"),E("T3","r","T4","l"),E("T4","r","IF2","l"),E("IF2","r","T5","l"),E("T5","r","QA","l"),
+ E("QA","r","T6","l"),E("T6","r","IF4","l"),E("IF4","r","T7","l"),E("T7","r","T8","l"),E("T8","r","IF5","l"),E("IF5","r","T9","l"),E("T9","r","E1","l"),E("IF5","b","T10","l"),E("T10","r","T11","l"),
+ E("TR2","r","H1","l"),E("H1","r","IF6","l"),E("IF6","r","H2","l"),E("H2","r","H3","l"),E("H3","r","H4","l"),E("H4","r","IF7","l"),E("IF7","r","H5","l"),E("H5","r","E2","l"),E("IF6","b","H6","l"),
+ E("TR3","r","S1","l"),E("S1","r","S2","l"),E("S2","r","E3","l"),
+ E("IF1","b","T1","t","loop","No: refine"),E("IF2","b","T3","t","loop"),E("IF4","b","T3","t","loop","Changes needed"),
+ E("T11","r","T3","t","loop","Fix goes back to development"),E("H6","r","T3","t","loop"),E("IF7","b","H2","t","loop"),
+ E("C1","r","C2","l","msg"),
+ E("E1","r","COL","l","out"),E("E2","r","COL","l","out"),E("E3","r","COL","l","out"),E("C2","b","COL","l","msg")
+];
+const EDGES=DEF.map(d=>{const a=NODE[d.f],P0=port(a,d.fs);let P3;if(d.t==="COL")P3=[COL.x-13,d.f==="C2"?955:a.y];else P3=port(NODE[d.t],d.ts);
+  const e={k:d.k==="out"?"seq":d.k,out:d.k==="out"||d.t==="COL",lab:d.lab,from:T[TI[d.f]]?d.f:null,pts:bez(P0,DIR[d.fs],P3,DIR[d.ts])};return e});
+EDGES.forEach(e=>{let L=0;e.seg=[];for(let i=1;i<e.pts.length;i++){const d=Math.hypot(e.pts[i][0]-e.pts[i-1][0],e.pts[i][1]-e.pts[i-1][1]);e.seg.push(d);L+=d}e.len=L});
+function at(e,d){let r=d;for(let i=0;i<e.seg.length;i++){if(r<=e.seg[i]){const a=e.pts[i],b=e.pts[i+1],f=e.seg[i]?r/e.seg[i]:0;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}r-=e.seg[i]}return e.pts[e.pts.length-1]}
+
+
+/* ---------- state & model ---------- */
+const N=T.length, MAXSHARE=T.reduce((t,x)=>t+x.s*x.max,0);
+const state={a:new Array(N).fill(0)};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=id=>document.getElementById(id);
+const money=n=>n>=1e6?"$"+(n/1e6).toFixed(2)+"M":n>=1e3?"$"+(n/1e3).toFixed(1)+"k":"$"+Math.round(n);
+function calc(){let auto=0,freed=0;T.forEach((x,i)=>{auto+=x.cost*state.a[i];freed+=x.ppl*state.a[i]});
+  const share=auto/TOTAL,net=auto*(1-RUN);return {auto,share,net,year:net*12,freed,human:TOTAL-auto,cap:1/Math.max(.05,1-share)}}
+function fillTo(target){const order=[...T.keys()].sort((i,j)=>T[j].max-T[i].max||T[j].s-T[i].s);let rem=Math.min(target,MAXSHARE);state.a.fill(0);
+  for(const i of order){const take=Math.min(T[i].s*T[i].max,rem);state.a[i]=take/T[i].s;rem-=take;if(rem<=1e-9)break}update()}
+let tgt=null;const disp={share:0,net:0,year:0,freed:0,cap:1,human:TOTAL};let lastR=null;
+const KF={kShare:r=>Math.round(r.share*100)+"%",kMonth:r=>money(r.net),kYear:r=>money(r.year),kFte:r=>r.freed.toFixed(1),kCap:r=>r.cap.toFixed(1)+"×"};
+const KK={kShare:"share",kMonth:"net",kYear:"year",kFte:"freed",kCap:"cap"};
+function renderKpis(){for(const id in KF){const el=$(id),t=KF[id](disp),moving=tgt&&Math.abs(tgt[KK[id]]-disp[KK[id]])>Math.abs(tgt[KK[id]])*0.002+1e-3;
+  if(el.textContent!==t)el.textContent=t;if(!moving)el.classList.remove("up","down")}}
+function tween(dt){if(!tgt)return;const f=Math.min(1,dt*2.6);for(const k in disp){const d=tgt[k]-disp[k];disp[k]=Math.abs(d)<1e-4?tgt[k]:disp[k]+d*f}}
+function pop(id,txt,up){if(reduce)return;const v=$(id),tile=v.parentElement,el=document.createElement("span");
+  v.classList.remove("up","down");void v.offsetWidth;v.classList.add(up?"up":"down");
+  el.className="pop "+(up?"up":"down");el.textContent=(up?"▲ ":"▼ ")+txt;tile.appendChild(el);setTimeout(()=>el.remove(),1800)}
+function pops(r){if(lastR){const dm=r.net-lastR.net,ds=(r.share-lastR.share)*100,df=r.freed-lastR.freed,dc=r.cap-lastR.cap;
+  if(Math.abs(dm)>20){pop("kMonth",(dm>0?"+":"−")+money(Math.abs(dm)),dm>0);pop("kYear",(dm>0?"+":"−")+money(Math.abs(dm*12)),dm>0)}
+  if(Math.abs(ds)>=.5)pop("kShare",(ds>0?"+":"−")+Math.abs(ds).toFixed(0)+" pts",ds>0);
+  if(Math.abs(df)>=.05)pop("kFte",(df>0?"+":"−")+Math.abs(df).toFixed(1),df>0);
+  if(Math.abs(dc)>=.05)pop("kCap",(dc>0?"+":"−")+Math.abs(dc).toFixed(1)+"×",dc>0)}lastR=r}
+function setTask(i,on){state.a[i]=on?T[i].max:0;update()}
+
+/* ---------- ledger ---------- */
+const BN={A:"Build & verify",B:"Release & operate",C:"Hotfix",D:"Support",E:"Coordination"};
+let html="",cur="";
+T.forEach((t,i)=>{if(t.band!==cur){cur=t.band;html+=`<tr class="band"><td colspan="6">${BN[cur]}</td></tr>`}
+  html+=`<tr><td><span class="id">${t.id}</span>${t.name}</td><td class="num">${t.ppl.toFixed(1)}</td><td class="num">${money(t.cost)}</td><td class="num">${Math.round(t.max*100)}%</td><td class="num" id="sv${i}">–</td><td><button type="button" class="tog" id="t${i}" aria-pressed="false">Automate</button></td></tr>`});
+$("rows").innerHTML=html;
+T.forEach((t,i)=>$("t"+i).onclick=()=>setTask(i,state.a[i]===0));
+
+
+/* ---------- uncertainty: Monte Carlo savings, normal curve (seeded, stable) ---------- */
+const SD_TASK=.25, SD_COMMON=.15, BINS=40, NS=4000, REVEAL=1.2;
+const dc=$("dc"),dctx=dc.getContext("2d");let DWd=0,DHd=220;
+const dist={mu:0,sd:1,lo:0,hi:1,samples:[],shown:0,t:REVEAL,key:""};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function distParams(){let mu=0,v=0;T.forEach((t,i)=>{const m=t.cost*state.a[i]*(1-RUN);mu+=m;v+=(m*SD_TASK)**2});v+=(mu*SD_COMMON)**2;return {mu,sd:Math.sqrt(v)}}
+function resetDist(){const key=state.a.map(v=>v.toFixed(3)).join(",");if(key===dist.key)return;dist.key=key;
+  const {mu,sd}=distParams();dist.mu=mu;dist.sd=Math.max(sd,1);dist.lo=Math.max(0,mu-4*dist.sd);dist.hi=mu+4*dist.sd;
+  const R=rng(12345),g=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  dist.samples=[];if(mu>0)for(let k=0;k<NS;k++){const c=1+SD_COMMON*g();let tot=0;T.forEach((t,i)=>{const m=t.cost*state.a[i]*(1-RUN);if(m)tot+=m*c*(1+SD_TASK*g())});dist.samples.push(tot)}
+  const z=1.2816;$("dP10").textContent=money(Math.max(0,mu-z*dist.sd));$("dMean").textContent=money(mu);$("dP90").textContent=money(mu+z*dist.sd);
+  $("dRuns").textContent=dist.samples.length.toLocaleString();
+  dist.t=reduce?REVEAL:0;drawDist()}
+function layoutDist(){DWd=dc.clientWidth;const r=Math.min(2,window.devicePixelRatio||1);dc.width=Math.round(DWd*r);dc.height=Math.round(DHd*r);dctx.setTransform(r,0,0,r,0,0)}
+function stepDist(dt){if(dist.t>=REVEAL)return;dist.t=Math.min(REVEAL,dist.t+dt);drawDist()}
+function drawDist(){const W=DWd,H=DHd,c=dctx,pad=14,base=H-28,top=30;c.clearRect(0,0,W,H);
+  if(dist.mu<=0){c.fillStyle="#7b8996";c.font='500 13px '+FB;c.textAlign="center";c.fillText("Automate a task to see the range of savings",W/2,H/2);return}
+  const X=v=>pad+(v-dist.lo)/(dist.hi-dist.lo)*(W-2*pad),z=1.2816,p10=dist.mu-z*dist.sd,p90=dist.mu+z*dist.sd;
+  const e=1-Math.pow(1-dist.t/REVEAL,3),n=Math.round(NS*e),hist=new Array(BINS).fill(0);
+  for(let k=0;k<n;k++){const b=Math.floor((dist.samples[k]-dist.lo)/(dist.hi-dist.lo)*BINS);if(b>=0&&b<BINS)hist[b]++}
+  const peak=NS*(dist.hi-dist.lo)/BINS/(dist.sd*Math.sqrt(2*Math.PI)),scale=peak*1.18,hgt=base-top;
+  c.fillStyle="rgba(212,160,23,.10)";c.fillRect(X(p10),top-8,X(p90)-X(p10),base-top+8);
+  const bw=(W-2*pad)/BINS;
+  hist.forEach((h,k)=>{if(!h)return;const hh=Math.min(hgt,h/scale*hgt),x0=pad+k*bw,mid=dist.lo+(k+.5)/BINS*(dist.hi-dist.lo);
+    c.fillStyle=mid<p10||mid>p90?"rgba(15,29,43,.2)":"rgba(212,160,23,.55)";c.fillRect(x0+1,base-hh,bw-2,hh)});
+  c.beginPath();for(let i=0;i<=200;i++){const v=dist.lo+(dist.hi-dist.lo)*i/200,d=Math.exp(-.5*((v-dist.mu)/dist.sd)**2),y=base-d*peak/scale*hgt;i?c.lineTo(X(v),y):c.moveTo(X(v),y)}
+  c.strokeStyle="#7a5a05";c.lineWidth=2;c.stroke();
+  c.strokeStyle="#c3ccd5";c.lineWidth=1;c.beginPath();c.moveTo(pad,base+.5);c.lineTo(W-pad,base+.5);c.stroke();
+  c.font='500 11px '+FM;c.fillStyle="#7b8996";c.textAlign="center";
+  for(let i=0;i<=4;i++){const v=dist.lo+(dist.hi-dist.lo)*i/4;c.fillText(money(v),Math.min(W-30,Math.max(30,X(v))),H-10)}
+  [[p10,"P10","#4a5a6a"],[dist.mu,"Most likely","#7a5a05"],[p90,"P90","#4a5a6a"]].forEach(([v,l,col])=>{c.strokeStyle=col;c.setLineDash(v===dist.mu?[]:[4,3]);c.beginPath();c.moveTo(X(v)+.5,top-8);c.lineTo(X(v)+.5,base);c.stroke();c.setLineDash([]);
+    c.fillStyle=col;c.font='600 11px '+FM;c.textAlign=v===p10?"right":v===p90?"left":"center";c.fillText(l,X(v)+(v===p10?-4:v===p90?4:0),v===dist.mu?12:26)});c.textAlign="center"}
+
+function update(){const r=calc();resetDist();dispatchEvent(new CustomEvent("gt-auto",{detail:Object.fromEntries(T.map((t,i)=>[t.id,state.a[i]]))}));if(window.__charts)drawCharts();
+  pops(r);tgt=r;if(reduce){Object.assign(disp,r);renderKpis()}
+  $("lvl").value=Math.round(r.share*100);$("lvlOut").textContent=Math.round(r.share*100)+"%";
+  T.forEach((t,i)=>{const a=state.a[i];$("sv"+i).textContent=a?money(t.cost*a*(1-RUN)):"–";const b=$("t"+i);b.setAttribute("aria-pressed",a>0?"true":"false");b.textContent=a>0?Math.round(a*100)+"% automated":"Automate"});
+  if(reduce)draw();}
+$("lvl").addEventListener("input",e=>fillTo(+e.target.value/100));
+addEventListener("gt-auto-set",e=>{let ch=0;for(const id in e.detail){const i=TI[id];if(i!=null&&Math.abs(state.a[i]-e.detail[id])>1e-6){state.a[i]=e.detail[id];ch=1}}if(ch)update()});
+$("cToday").onclick=()=>fillTo(0);
+$("cPilot").onclick=()=>{state.a.fill(0);["T3","QA","T5"].forEach(id=>state.a[TI[id]]=tr(id).max);update()};
+$("lvl").max=Math.round(MAXSHARE*100);$("c85").textContent="Max "+Math.round(MAXSHARE*100)+"%";
+$("c65").onclick=()=>fillTo(.65);$("c75").onclick=()=>fillTo(.75);$("c85").onclick=()=>fillTo(MAXSHARE);
+
+/* ---------- canvas ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d");let S=1,dpr=1;
+function layout(){const w=$("board").clientWidth;S=Math.min(1,Math.max(.62,w/DW));dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.style.width=DW*S+"px";cv.style.height=DH*S+"px";cv.width=Math.round(DW*S*dpr);cv.height=Math.round(DH*S*dpr);}
+const FD='"Chakra Petch","Arial Narrow",sans-serif',FB='"IBM Plex Sans",Helvetica,Arial,sans-serif',FM='"IBM Plex Mono",Menlo,monospace';
+function font(w,s,f){ctx.font=`${w} ${s}px ${f}`}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function arrowHead(a,b,c){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);ctx.save();ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(b[0]-8*Math.cos(ang-.42),b[1]-8*Math.sin(ang-.42));ctx.lineTo(b[0]-8*Math.cos(ang+.42),b[1]-8*Math.sin(ang+.42));ctx.closePath();ctx.fill();ctx.restore()}
+function goldBlock(cx,cy,sz,label,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor="rgba(212,160,23,.6)";ctx.shadowBlur=14;
+  const g=ctx.createLinearGradient(cx-sz/2,cy-sz/2,cx+sz/2,cy+sz/2);g.addColorStop(0,"#fff1b8");g.addColorStop(.45,"#e9bd3a");g.addColorStop(1,"#a8780a");
+  rr(cx-sz/2,cy-sz/2,sz,sz,8);ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=1.5;ctx.strokeStyle="#7a5a05";ctx.stroke();
+  ctx.fillStyle="#3d2c00";font(700,sz>36?13:11,FM);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,cx,cy);ctx.restore()}
+function hexA(c,a){const n=parseInt(c.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function drawGroups(){Object.values(GROUPS).forEach(g=>{ctx.save();rr(g.x,g.y,g.w,g.h,14);ctx.fillStyle=hexA(g.c,.045);ctx.fill();ctx.strokeStyle=hexA(g.c,.28);ctx.lineWidth=1.2;ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([]);
+  font(700,11,FM);ctx.fillStyle=g.c;ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillText(g.t.toUpperCase(),g.x+14,g.y+20);ctx.restore()})}
+function drawEdges(){EDGES.forEach(e=>{ctx.save();const c=e.k==="loop"?"#c77d1a":e.k==="msg"?"#9aa7b4":e.out?"#6f8091":"#94a3b2";
+  ctx.strokeStyle=c;ctx.lineWidth=e.out?2.4:e.k==="loop"?1.6:2;if(e.k==="loop")ctx.setLineDash([6,4]);if(e.k==="msg")ctx.setLineDash([2,4]);
+  ctx.beginPath();e.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);
+  const n=e.pts.length;arrowHead(e.pts[n-3],e.pts[n-1],c);
+  if(e.lab){const m=e.pts[Math.floor(n*.5)];font(500,10,FB);const w=ctx.measureText(e.lab).width+10;rr(m[0]-w/2,m[1]-8,w,16,8);ctx.fillStyle="#fff7ea";ctx.fill();ctx.fillStyle=c;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(e.lab,m[0],m[1]+.5)}
+  ctx.restore()})}
+function portDot(x,y){ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#8796a5";ctx.lineWidth=1.3;ctx.stroke()}
+function labelBelow(n,lines,y0){ctx.save();font(600,10.5,FB);ctx.fillStyle="#24323f";ctx.textAlign="center";ctx.textBaseline="alphabetic";lines.forEach((l,k)=>ctx.fillText(l,n.x,y0+k*13));ctx.restore()}
+function drawNodes(hover){
+  TRIG.forEach(n=>{ctx.save();const x=n.x-n.w/2,y=n.y-n.h/2;ctx.beginPath();ctx.moveTo(x+n.w/2,y);ctx.lineTo(x+n.w-8,y);ctx.arcTo(x+n.w,y,x+n.w,y+8,8);ctx.lineTo(x+n.w,y+n.h-8);ctx.arcTo(x+n.w,y+n.h,x+n.w-8,y+n.h,8);ctx.lineTo(x+n.w/2,y+n.h);ctx.arc(x+n.w/2,y+n.h/2,n.h/2,Math.PI/2,Math.PI*1.5);ctx.closePath();
+    ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#2b8a57";ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle="#2b8a57";ctx.beginPath();ctx.moveTo(n.x-5,n.y-9);ctx.lineTo(n.x+9,n.y);ctx.lineTo(n.x-5,n.y+9);ctx.closePath();ctx.fill();
+    portDot(n.x+n.w/2,n.y);ctx.restore();labelBelow(n,n.lines,n.y+n.h/2+15)});
+  IFS.forEach(n=>{ctx.save();rr(n.x-22,n.y-22,44,44,9);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#8796a5";ctx.lineWidth=1.4;ctx.stroke();
+    font(700,13,FD);ctx.fillStyle="#5b6b7b";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("IF",n.x,n.y+1);
+    portDot(n.x-22,n.y);portDot(n.x+22,n.y);portDot(n.x,n.y+22);
+    font(600,8.5,FM);ctx.fillStyle="#2b8a57";ctx.textAlign="left";ctx.fillText("yes",n.x+26,n.y-8);ctx.fillStyle="#c77d1a";ctx.fillText("no",n.x+6,n.y+30);
+    font(500,10,FB);ctx.fillStyle="#4a5a6a";ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillText(n.l,n.x,n.y-28);ctx.restore()});
+  ENDS.forEach(n=>{ctx.save();ctx.beginPath();ctx.arc(n.x,n.y,13,0,7);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#0f1d2b";ctx.lineWidth=3.2;ctx.stroke();
+    font(500,10,FB);ctx.fillStyle="#4a5a6a";ctx.textAlign="center";ctx.fillText(n.l,n.x,n.y+30);ctx.restore()});
+  T.forEach((t,i)=>{const a=state.a[i],g=GROUPS[t.band],x=t.x-32,y=t.y-32;ctx.save();
+    if(a>0){ctx.shadowColor="rgba(212,160,23,.6)";ctx.shadowBlur=18;const gr=ctx.createLinearGradient(x,y,x+64,y+64);gr.addColorStop(0,"#fff1b8");gr.addColorStop(.5,"#ebc240");gr.addColorStop(1,"#b8860b");ctx.fillStyle=gr}
+    else{ctx.shadowColor="rgba(15,29,43,.12)";ctx.shadowBlur=8;ctx.shadowOffsetY=2;ctx.fillStyle="#fff"}
+    rr(x,y,64,64,12);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.lineWidth=a>0?2:1.5;ctx.strokeStyle=a>0?"#7a5a05":hover===i?"#c99a1a":"#c3ccd5";ctx.stroke();
+    if(!a){ctx.fillStyle=g.c;rr(x,y,64,5,3);ctx.fill()}
+    ctx.textAlign="center";ctx.textBaseline="middle";font(700,18,FD);ctx.fillStyle=a>0?"#4a3600":g.c;ctx.fillText(t.id,t.x,t.y-6);
+    font(600,9.5,FM);ctx.fillStyle=a>0?"#4a3600":"#7b8996";ctx.fillText(a>0?Math.round(a*100)+"% AI":t.ppl.toFixed(1)+" ppl",t.x,t.y+14);
+    portDot(x,t.y);portDot(x+64,t.y);
+    const txt=a>0?"−"+money(t.cost*a):money(t.cost);font(600,9.5,FM);const pw=ctx.measureText(txt).width+10;
+    rr(x+64-pw+6,y-10,pw,16,8);ctx.fillStyle=a>0?"#7a5a05":"#eef2f5";ctx.fill();ctx.fillStyle=a>0?"#fff6cf":"#3b4a5a";ctx.fillText(txt,x+64-pw/2+6,y-1.5);
+    ctx.restore();labelBelow(t,t.lines,t.y+47)});
+}
+function drawCollector(){ctx.save();
+  const g=ctx.createLinearGradient(COL.x-12,0,COL.x+12,0);g.addColorStop(0,"#e6ecf1");g.addColorStop(.5,"#b9c6d2");g.addColorStop(1,"#dfe6ec");
+  rr(COL.x-12,COL.y0,24,COL.y1-COL.y0,10);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#8798a8";ctx.stroke();
+  ctx.beginPath();ctx.moveTo(COL.x+10,COL.spoutY-16);ctx.lineTo(COL.x+34,COL.spoutY-7);ctx.lineTo(COL.x+34,COL.spoutY+7);ctx.lineTo(COL.x+10,COL.spoutY+16);ctx.closePath();ctx.fillStyle="#8a9aab";ctx.fill();
+  ctx.translate(COL.x,COL.y0-10);font(600,10,FM);ctx.fillStyle="#7b8996";ctx.textAlign="center";ctx.fillText("ALL WORK OUT",0,0);ctx.restore()}
+function ctrl(t){return [COL.x+90,t.y]}
+function guides(){ctx.save();ctx.setLineDash([3,5]);ctx.lineWidth=1.2;const sx=COL.x+34,sy=COL.spoutY;
+  ctx.strokeStyle="rgba(201,154,26,.6)";ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(...ctrl(BAG),BAG.x,BAG.y+48);ctx.stroke();
+  ctx.strokeStyle="rgba(59,74,90,.35)";ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(...ctrl(HUM),HUM.x,HUM.y-46);ctx.stroke();ctx.restore()}
+function drawBag(r){const sc=(0.85+0.45*r.share)*(1+pulse*0.06),s=50*sc;ctx.save();ctx.translate(BAG.x,BAG.y);
+  ctx.shadowColor=`rgba(212,160,23,${.2+.5*r.share})`;ctx.shadowBlur=24;ctx.beginPath();ctx.moveTo(-s*.35,-s*.62);ctx.quadraticCurveTo(0,-s*.8,s*.35,-s*.62);ctx.lineTo(s*.22,-s*.42);
+  ctx.bezierCurveTo(s*1.05,-s*.1,s,s*.85,0,s*.85);ctx.bezierCurveTo(-s,s*.85,-s*1.05,-s*.1,-s*.22,-s*.42);ctx.closePath();
+  const g=ctx.createLinearGradient(-s,-s,s,s);g.addColorStop(0,"#e9c77c");g.addColorStop(1,"#a7782f");ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle="#6e4f1c";ctx.stroke();
+  ctx.fillStyle="#6e4f1c";ctx.fillRect(-s*.26,-s*.5,s*.52,s*.09);ctx.fillStyle="#fff6d6";font(700,Math.round(s*.78),FD);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("$",0,s*.24);ctx.restore();
+  ctx.save();ctx.textAlign="center";font(700,13,FD);ctx.fillStyle="#0f1d2b";ctx.fillText("SAVED",BAG.x,BAG.y-s*.8-34);
+  font(700,19,FD);ctx.fillStyle="#7a5a05";ctx.fillText(money(r.net)+"/mo",BAG.x,BAG.y-s*.8-14);font(500,11,FM);ctx.fillStyle="#4a5a6a";ctx.fillText(money(r.year)+" a year",BAG.x+40,BAG.y+s*.85+18);ctx.restore()}
+function stick(x,y,freed){ctx.save();ctx.lineWidth=2.6;ctx.lineCap="round";ctx.strokeStyle=freed?"#c99a1a":"#3b4a5a";ctx.fillStyle=freed?"#fff4cc":"#3b4a5a";
+  ctx.beginPath();ctx.arc(x,y-30,7,0,7);ctx.fill();if(freed)ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-22);ctx.lineTo(x,y);ctx.moveTo(x,y-16);ctx.lineTo(x-9,y-6);ctx.moveTo(x,y-16);ctx.lineTo(x+9,y-6);
+  ctx.moveTo(x,y);ctx.lineTo(x-7,y+14);ctx.moveTo(x,y);ctx.lineTo(x+7,y+14);ctx.stroke();ctx.restore()}
+function drawHumans(r){const n=6,gap=30,w=gap*(n-1)+44,x0=HUM.x-w/2,y0=HUM.y-40;ctx.save();rr(x0,y0,w,84,12);ctx.fillStyle="rgba(59,74,90,.06)";ctx.fill();ctx.strokeStyle="rgba(59,74,90,.35)";ctx.stroke();ctx.restore();
+  const freed=Math.round(n*r.share);for(let k=0;k<n;k++)stick(x0+22+k*gap,HUM.y+10,k>=n-freed);
+  ctx.save();ctx.textAlign="center";font(700,13,FD);ctx.fillStyle="#0f1d2b";ctx.fillText("HUMAN",HUM.x,y0+104);font(600,12.5,FM);ctx.fillStyle="#3b4a5a";ctx.fillText(money(r.human)+"/mo of human work",HUM.x,y0+122);
+  if(freed){font(500,11,FB);ctx.fillStyle="#7a5a05";ctx.fillText(`${r.freed.toFixed(1)} people-time freed for new work`,HUM.x,y0+139)}ctx.restore()}
+function drawTray(){ctx.save();font(600,11,FM);ctx.fillStyle="#7a5a05";ctx.textAlign="left";ctx.fillText("AUTOMATION BLOCK",TRAY.x+30,TRAY.y-10);
+  font(500,11.5,FB);ctx.fillStyle="#4a5a6a";ctx.fillText("Drag onto any task,",TRAY.x+30,TRAY.y+6);ctx.fillText("or click a node.",TRAY.x+30,TRAY.y+21);ctx.restore();
+  if(!drag||drag.from!=null)goldBlock(TRAY.x,TRAY.y,40,"AI");}
+
+
+/* ---------- particles ---------- */
+let packets=[],cash=[],bits=[],drips=[],pulse=0,last=0,acc={c:0};
+function step(dt){const r=calc();
+  EDGES.forEach(e=>{if(e.k==="loop")return;e.acc=(e.acc||Math.random())+dt*(e.out?1.6:0.9);while(e.acc>1){e.acc-=1;packets.push({e,d:0})}});
+  packets.forEach(p=>p.d+=dt*90);packets=packets.filter(p=>p.d<p.e.len);
+  acc.c+=dt;while(acc.c>0.16){acc.c-=0.16;cash.push({t:0,bag:Math.random()<r.share,j:(Math.random()-.5)*30})}
+  cash.forEach(c=>c.t+=dt*.75);cash=cash.filter(c=>{if(c.t>=1){if(c.bag)pulse=1;return false}return true});
+  T.forEach((t,i)=>{const a=state.a[i];t.dr=(t.dr||Math.random())+dt*t.s*(1-a)*14;while(t.dr>1){t.dr-=1;drips.push({x:t.x+(Math.random()-.5)*36,y:t.y+t.h/2+2,v:20,l:1,c:"$"})}
+    t.br=(t.br||Math.random())+dt*t.s*a*40;while(t.br>1){t.br-=1;drips.push({x:t.x+(Math.random()-.5)*70,y:t.y+(Math.random()-.5)*50,v:-14,l:1,c:Math.random()<.5?"0":"1",g:1})}});
+  drips.forEach(d=>{d.y+=d.v*dt;d.l-=dt*1.1});drips=drips.filter(d=>d.l>0);
+  bits.push(...Array.from({length:Math.random()<dt*(6+60*r.share)?1:0},()=>({x:COL.x+36,y:COL.spoutY+(Math.random()-.5)*12,vx:30+Math.random()*50,vy:(Math.random()-.5)*60,l:1,ch:Math.random()<.5?"0":"1"})));
+  if(Math.random()<dt*(6+60*r.share))bits.push({x:COL.x+36,y:COL.spoutY+(Math.random()-.5)*12,vx:30+Math.random()*50,vy:(Math.random()-.5)*60,l:1,ch:Math.random()<.5?"0":"1"});
+  bits.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt*.9});bits=bits.filter(b=>b.l>0);
+  pulse=Math.max(0,pulse-dt*3)}
+function srcAuto(e){if(!e.from)return 0;return state.a[TI[e.from]]||0}
+function drawParticles(){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+  for(const p of packets){const [x,y]=at(p.e,p.d);if(Math.random()<srcAuto(p.e)*0+0&&0){}const auto=(p.k??(p.k=Math.random()))<srcAuto(p.e);
+    if(auto){font(600,10,FM);ctx.fillStyle="#14b052";ctx.fillText(p.d%20<10?"0":"1",x,y)}else{ctx.fillStyle="rgba(15,29,43,.6)";rr(x-3,y-3,6,6,1.5);ctx.fill()}}
+  for(const d of drips){ctx.globalAlpha=Math.max(0,d.l);font(d.g?600:700,d.g?10:11,FM);ctx.fillStyle=d.g?"#14b052":"#2b8a57";ctx.fillText(d.c,d.x,d.y)}
+  for(const b of bits){ctx.globalAlpha=Math.max(0,b.l);font(600,10,FM);ctx.fillStyle="#14b052";ctx.fillText(b.ch,b.x,b.y)}
+  ctx.globalAlpha=1;const sx=COL.x+34,sy=COL.spoutY;
+  for(const c of cash){const tg=c.bag?BAG:HUM,[cx,cy]=ctrl(tg),ty=c.bag?tg.y+48:tg.y-46,t=c.t,u=1-t;const x=u*u*sx+2*u*t*cx+t*t*tg.x+c.j*t*u*2,y=u*u*sy+2*u*t*cy+t*t*ty;
+    font(700,15,FM);if(c.bag){ctx.shadowColor="rgba(212,160,23,.8)";ctx.shadowBlur=8;ctx.fillStyle="#b8860b"}else{ctx.shadowBlur=0;ctx.fillStyle="#2b8a57"}ctx.fillText("$",x,y)}
+  ctx.restore()}
+let hover=-1,mouse=null;
+function drawTip(){if(hover<0||!mouse||drag)return;const t=T[hover],a=state.a[hover];
+  const lines=[t.name,`${t.ppl.toFixed(1)} people-time · ${money(t.cost)}/mo`,a?`${Math.round(a*100)}% automated · saves ${money(t.cost*a*(1-RUN))}/mo`:`Can automate up to ${Math.round(t.max*100)}%`];
+  ctx.save();font(500,11.5,FB);const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+20;let x=mouse.x+14,y=mouse.y+14;if(x+w>DW-6)x=mouse.x-w-14;if(y+64>DH)y=mouse.y-70;
+  rr(x,y,w,62,8);ctx.fillStyle="rgba(15,29,43,.92)";ctx.fill();ctx.fillStyle="#fff";font(600,11.5,FB);ctx.fillText(lines[0],x+10,y+18);font(500,11,FM);ctx.fillStyle="#cfd8e0";ctx.fillText(lines[1],x+10,y+36);ctx.fillStyle="#f2d27a";ctx.fillText(lines[2],x+10,y+52);ctx.restore()}
+function draw(){ctx.setTransform(S*dpr,0,0,S*dpr,0,0);ctx.clearRect(0,0,DW,DH);const r=disp;
+  drawGroups();drawEdges();drawCollector();guides();if(!reduce)drawParticles();drawNodes(hover);drawBag(r);drawHumans(r);drawTray();
+  if(drag)goldBlock(drag.x,drag.y,42,"AI",.95);drawTip()}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;tween(dt);renderKpis();step(dt);draw();stepDist(dt);drawDist();requestAnimationFrame(loop)}
+
+/* ---------- interaction ---------- */
+let drag=null,down=null;
+function pos(e){const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)/S,y:(e.clientY-b.top)/S}}
+function taskAt(p){return T.findIndex(t=>Math.abs(p.x-t.x)<=t.w/2+4&&Math.abs(p.y-t.y)<=t.h/2+6)}
+function onTray(p){return Math.abs(p.x-TRAY.x)<22&&Math.abs(p.y-TRAY.y)<22}
+cv.addEventListener("pointerdown",e=>{const p=pos(e);down=p;
+  if(onTray(p)){drag={from:null,...p};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";return}
+  const i=taskAt(p);if(i>=0&&state.a[i]>0&&e.pointerType==="mouse"){drag={from:i,...p,start:p};cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener("pointermove",e=>{const p=pos(e);mouse=p;
+  if(drag){drag.x=p.x;drag.y=p.y;if(drag.from!=null&&Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>6)cv.style.cursor="grabbing";if(reduce)draw();return}
+  hover=taskAt(p);cv.style.cursor=hover>=0||onTray(p)?"pointer":"default";if(reduce)draw()});
+cv.addEventListener("pointerleave",()=>{hover=-1;mouse=null;if(reduce)draw()});
+cv.addEventListener("pointerup",e=>{const p=pos(e);
+  if(drag){const j=taskAt(p),moved=Math.hypot(p.x-down.x,p.y-down.y)>6;
+    if(drag.from!=null&&!moved)state.a[drag.from]=0;
+    else if(j>=0){if(drag.from!=null&&drag.from!==j)state.a[drag.from]=0;state.a[j]=T[j].max}
+    else if(drag.from!=null)state.a[drag.from]=0;
+    drag=null;cv.style.cursor="default";update();return}
+  if(down&&Math.hypot(p.x-down.x,p.y-down.y)<8){const i=taskAt(p);if(i>=0)setTask(i,state.a[i]===0)}down=null});
+
+/* ---------- analysis charts ---------- */
+const GN={A:"Build & verify",B:"Release & operate",C:"Hotfix",D:"Support",E:"Coordination"};
+const GC={A:"#1f3a5f",B:"#1d7f8c",C:"#b4443a",D:"#6b5ca5",E:"#5b6b7b"};
+// how proven each task's automation is (0-1): pilot-proven, partly proven, assumption
+const PROVEN={T3:.92,T5:.9,QA:.72,T4:.62,H2:.62,T9:.58,C2:.55,S1:.55,T8:.5,T7:.5,H3:.5,H4:.48,H5:.52,H6:.5,T10:.45,T11:.45,T1:.42,T2:.4,S2:.38,T6:.34,H1:.28,C1:.2};
+const tip=document.createElement("div");tip.className="tip";tip.hidden=true;document.body.appendChild(tip);
+function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.hidden=true}
+function prep(id){const c=$(id),w=c.clientWidth,h=c.clientHeight,r=Math.min(2,devicePixelRatio||1);c.width=Math.round(w*r);c.height=Math.round(h*r);const x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return [x,w,h]}
+const kfmt=n=>"$"+(n/1000).toFixed(n>=1e4?0:1)+"k";
+
+/* bubble */
+let bubbleHit=[],bubbleHover=-1;
+function drawBubble(){const [c,W,H]=prep("cBubble"),L=80,R=16,Tp=16,B=40,x0=.45,x1=1.03;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>Tp+(1-v)*(H-Tp-B),maxC=Math.max(...T.map(t=>t.cost)),rad=t=>Math.max(5,Math.sqrt(t.cost/maxC)*Math.min(42,W/16));
+  c.fillStyle="rgba(212,160,23,.07)";c.fillRect(X(.85),Y(1),X(x1)-X(.85),Y(.5)-Y(1));
+  c.font='600 11px '+FM;c.fillStyle="#7a5a05";c.textAlign="right";c.fillText("QUICK WINS",X(x1)-6,Y(1)+14);
+  c.fillStyle="#7b8996";c.textAlign="left";c.fillText("PROVE FIRST",X(.85)+6,Y(.5)+16);
+  c.strokeStyle="#e3e8ee";c.lineWidth=1;c.font='500 10.5px '+FM;c.fillStyle="#7b8996";
+  for(let v=.5;v<=1.001;v+=.1){c.beginPath();c.moveTo(X(v),Tp);c.lineTo(X(v),H-B);c.stroke();c.textAlign="center";c.fillText(Math.round(v*100)+"%",X(v),H-B+16)}
+  for(let v=0;v<=1.001;v+=.25){c.beginPath();c.moveTo(L,Y(v));c.lineTo(W-R,Y(v));c.stroke()}
+  c.textAlign="right";[[0,"Untested"],[.5,"Partly"],[1,"Proven"]].forEach(([v,l])=>c.fillText(l,L-6,Y(v)+4));
+  c.textAlign="center";c.font='600 11px '+FB;c.fillStyle="#4a5a6a";c.fillText("How much of the task can be automated →",(L+W-R)/2,H-6);
+  c.save();c.translate(12,(Tp+H-B)/2);c.rotate(-Math.PI/2);c.fillText("How proven the automation is →",0,0);c.restore();
+  bubbleHit=[];const order=[...T.keys()].sort((i,j)=>T[j].cost-T[i].cost);
+  order.forEach(i=>{const t=T[i],a=state.a[i],x=X(t.max),y=Y(PROVEN[t.id]),r=rad(t);bubbleHit.push({i,x,y,r});
+    c.beginPath();c.arc(x,y,r,0,7);if(a>0){const g=c.createRadialGradient(x-r/3,y-r/3,1,x,y,r);g.addColorStop(0,"#fff1b8");g.addColorStop(1,"#d4a017");c.fillStyle=g}else c.fillStyle=hexA(GC[t.band],.18);
+    c.fill();c.lineWidth=bubbleHover===i?2.5:1.3;c.strokeStyle=a>0?"#7a5a05":GC[t.band];c.stroke();
+    if(r>=11){c.font='700 '+(r>22?12:10)+'px '+FD;c.fillStyle=a>0?"#3d2c00":GC[t.band];c.textAlign="center";c.textBaseline="middle";c.fillText(t.id,x,y);c.textBaseline="alphabetic"}})}
+function bubbleAt(e){const b=$("cBubble").getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;for(let k=bubbleHit.length-1;k>=0;k--){const h=bubbleHit[k];if(Math.hypot(x-h.x,y-h.y)<=h.r+2)return h.i}return -1}
+
+/* chord */
+const CN=[["Scoping",["T1","T2"]],["Development",["T3"]],["Code review",["T4"]],["CI build",["T5"]],["QA",["QA"]],["PO review",["T6"]],["Release",["T7","T8","T9"]],["Rollback & fix",["T10","T11"]],["Hotfix",["H1","H2","H3","H4","H5","H6"]],["Support",["S1","S2"]],["Coordination",["C1","C2"]]];
+const CI={};CN.forEach((n,k)=>CI[n[0]]=k);
+// weights: share of tickets flowing between steps (handoff) or sent back (rework); estimates until the Jira export arrives
+// handoffs: share of Integrations tickets that entered each next stage (Jira, 6 May-2 Nov 2026, relative to Development);
+// rework: share of tickets that re-entered a stage after it (same source). Support, hotfix and coordination links are estimates (not tracked in Jira).
+const LINKS=[["Scoping","Development",1,"h"],["Development","Code review",.54,"h"],["Code review","CI build",.54,"h"],["CI build","QA",.52,"h"],["QA","PO review",.39,"h"],["PO review","Release",.57,"h"],["Release","Rollback & fix",.015,"h"],["Support","Hotfix",.12,"h"],["Support","Development",.2,"h"],["Hotfix","Development",.15,"h"],["Coordination","Scoping",.35,"h"],["Coordination","PO review",.2,"h"],["Coordination","Release",.12,"h"],
+ ["Code review","Development",.15,"r"],["QA","Development",.11,"r"],["PO review","Development",.04,"r"],["Rollback & fix","Development",.015,"r"]].filter(l=>l[2]>0);
+let chordMode="both",chordHover=-1,chordGeo=[];
+function chordR(W,H){return Math.min(W,H)/2-(W<520?92:58)}
+function nodeAuto(k){let c=0,s=0;CN[k][1].forEach(id=>{const i=TI[id];c+=T[i].cost;s+=T[i].cost*state.a[i]});return c?s/c:0}
+function nodeCost(k){return CN[k][1].reduce((t,id)=>t+tr(id).cost,0)}
+function drawChord(){const [c,W,H]=prep("cChord"),cx=W/2,cy=H/2+4,Rr=chordR(W,H),gap=.035,tot=CN.reduce((t,_,k)=>t+nodeCost(k),0);
+  let ang=-Math.PI/2;chordGeo=CN.map((n,k)=>{const span=(2*Math.PI-gap*CN.length)*nodeCost(k)/tot,g={a0:ang,a1:ang+span,mid:ang+span/2};ang+=span+gap;return g});
+  const P=(a,r)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+  // strings
+  const used=CN.map(()=>0);
+  LINKS.forEach(([f,t,w,k])=>{if(chordMode!=="both"&&chordMode!==(k==="h"?"handoff":"rework"))return;const a=CI[f],b=CI[t];
+    const ga=chordGeo[a],gb=chordGeo[b],oa=(used[a]++%5-2)*.18*(ga.a1-ga.a0)/2,ob=(used[b]++%5-2)*.18*(gb.a1-gb.a0)/2;
+    const pa=P(ga.mid+oa,Rr-4),pb=P(gb.mid+ob,Rr-4),hi=chordHover<0||chordHover===a||chordHover===b;
+    let ww=w,col;if(k==="r"){ww=w*(1-.6*nodeAuto(a));col=`rgba(199,125,26,${hi?.75:.12})`}else{const au=(nodeAuto(a)+nodeAuto(b))/2;col=au>0?`rgba(212,160,23,${hi?.55:.1})`:`rgba(31,58,95,${hi?.35:.07})`}
+    c.beginPath();c.moveTo(...pa);c.quadraticCurveTo(cx,cy,...pb);c.strokeStyle=col;c.lineWidth=Math.max(1.2,ww*16);c.lineCap="round";if(k==="r")c.setLineDash([2,0]);c.stroke();
+    if(k==="r"&&hi){const ang2=Math.atan2(pb[1]-cy,pb[0]-cx);c.fillStyle="rgba(199,125,26,.9)";c.beginPath();c.arc(...P(gb.mid+ob,Rr-10),3,0,7);c.fill()}});
+  // arcs + labels
+  CN.forEach((n,k)=>{const g=chordGeo[k],au=nodeAuto(k),hi=chordHover<0||chordHover===k;
+    c.beginPath();c.arc(cx,cy,Rr+9,g.a0,g.a1);c.arc(cx,cy,Rr,g.a1,g.a0,true);c.closePath();c.fillStyle=au>0?`rgba(212,160,23,${hi?1:.35})`:`rgba(31,58,95,${hi?.85:.25})`;c.fill();
+    const [lx,ly]=P(g.mid,Rr+22),right=Math.cos(g.mid)>=0;c.textAlign=Math.abs(Math.cos(g.mid))<.25?"center":right?"left":"right";c.textBaseline="middle";
+    const sm=W<520;c.font='600 '+(sm?10:11.5)+'px '+FB;c.fillStyle=hi?"#0f1d2b":"#9aa7b4";c.fillText(n[0],lx,ly-6);c.font='500 '+(sm?9:10)+'px '+FM;c.fillStyle=au>0?"#7a5a05":"#7b8996";c.fillText(kfmt(nodeCost(k))+(au>0?(sm?" · ":" · ")+Math.round(au*100)+"%"+(sm?"":" AI"):""),lx,ly+7)});
+  c.textBaseline="alphabetic"}
+function chordAt(e){const cvs=$("cChord"),b=cvs.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,cx=b.width/2,cy=b.height/2+4,d=Math.hypot(x-cx,y-cy),Rr=chordR(b.width,b.height);
+  if(d<Rr-6||d>Rr+70)return -1;let a=Math.atan2(y-cy,x-cx);for(let k=0;k<chordGeo.length;k++){const g=chordGeo[k];for(const off of[0,2*Math.PI,-2*Math.PI])if(a+off>=g.a0-.03&&a+off<=g.a1+.03)return k}return -1}
+
+/* waterfall */
+function drawWaterfall(){const [c,W,H]=prep("cWater"),L=48,R=10,Tp=20,B=46;
+  const steps=[["Today",TOTAL,"t"]];let run=TOTAL,auto=0;
+  Object.keys(GN).forEach(g=>{const v=T.reduce((s,t,i)=>s+(t.band===g?t.cost*state.a[i]:0),0);auto+=v;steps.push([GN[g],-v,"d"])});
+  steps.push(["Factory cost",auto*RUN,"u"]);steps.push(["With factory",TOTAL-auto+auto*RUN,"t"]);
+  const Y=v=>Tp+(1-v/TOTAL)*(H-Tp-B),bw=(W-L-R)/steps.length;
+  c.strokeStyle="#e3e8ee";c.font='500 10.5px '+FM;c.fillStyle="#7b8996";c.textAlign="right";
+  for(let v=0;v<=TOTAL;v+=35000){c.beginPath();c.moveTo(L,Y(v));c.lineTo(W-R,Y(v));c.stroke();c.fillText(kfmt(v),L-6,Y(v)+4)}
+  steps.forEach(([l,v,k],j)=>{const x=L+j*bw+bw*.15,w=bw*.7;let y0,y1,col;
+    if(k==="t"){y0=Y(v);y1=Y(0);col=j?"#7a5a05":"#3b4a5a";run=v}else{const a=run,b=run+v;y0=Y(Math.max(a,b));y1=Y(Math.min(a,b));col=k==="d"?"#2b9a5a":"#c0392b";run=b}
+    c.fillStyle=col;c.fillRect(x,y0,w,Math.max(1,y1-y0));
+    if(j&&k!=="t"&&j<steps.length-1){c.strokeStyle="#c3ccd5";c.setLineDash([3,3]);c.beginPath();c.moveTo(x-bw*.3,k==="d"?y0:y1);c.lineTo(x,k==="d"?y0:y1);c.stroke();c.setLineDash([])}
+    c.fillStyle="#0f1d2b";c.font='600 10.5px '+FM;c.textAlign="center";if(Math.abs(v)>=50&&(bw>=60||Math.abs(v)>=8000))c.fillText((k==="d"?"−":k==="u"?"+":"")+kfmt(Math.abs(v)),x+w/2,y0-5);
+    const nar=bw<60;c.font='500 '+(nar?8.5:10)+'px '+FB;c.fillStyle="#4a5a6a";const words=(nar?({"Build & verify":"Build","Release & operate":"Release","Factory cost":"Factory","With factory":"After","Coordination":"Coord."}[l]||l):l).split(" ");c.fillText(words.slice(0,Math.ceil(words.length/2)).join(" "),x+w/2,H-B+15);c.fillText(words.slice(Math.ceil(words.length/2)).join(" "),x+w/2,H-B+28)})}
+
+/* pareto */
+let paretoHit=[];
+function drawPareto(){const [c,W,H]=prep("cPareto"),L=44,R=40,Tp=16,B=30,o=[...T.keys()].sort((i,j)=>T[j].cost-T[i].cost),maxC=T[o[0]].cost,bw=(W-L-R)/o.length;
+  const Y=v=>Tp+(1-v/maxC)*(H-Tp-B),Yp=p=>Tp+(1-p)*(H-Tp-B);
+  c.strokeStyle="#e3e8ee";c.font='500 10px '+FM;c.fillStyle="#7b8996";c.textAlign="right";
+  for(let p=0;p<=1.001;p+=.25){c.beginPath();c.moveTo(L,Yp(p));c.lineTo(W-R,Yp(p));c.stroke();c.fillText(kfmt(maxC*p),L-5,Yp(p)+4);c.textAlign="left";c.fillText(Math.round(p*100)+"%",W-R+5,Yp(p)+4);c.textAlign="right"}
+  c.strokeStyle="#c0392b";c.setLineDash([4,3]);c.beginPath();c.moveTo(L,Yp(.8));c.lineTo(W-R,Yp(.8));c.stroke();c.setLineDash([]);
+  let cum=0;const pts=[];paretoHit=[];
+  o.forEach((i,j)=>{const t=T[i],a=state.a[i],x=L+j*bw+1,y=Y(t.cost);paretoHit.push({i,x,w:bw-2});
+    c.fillStyle=hexA(GC[t.band],.85);c.fillRect(x,y,bw-2,H-B-y);if(a>0){c.fillStyle="#d4a017";const ah=(H-B-y)*a;c.fillRect(x,H-B-ah,bw-2,ah)}
+    cum+=t.cost/TOTAL;pts.push([x+(bw-2)/2,Yp(cum)]);
+    c.save();c.translate(x+(bw-2)/2,H-B+6);c.rotate(-Math.PI/2.6);c.font='600 9px '+FM;c.fillStyle="#4a5a6a";c.textAlign="right";c.fillText(t.id,0,4);c.restore()});
+  c.strokeStyle="#0f1d2b";c.lineWidth=1.6;c.beginPath();pts.forEach((p,k)=>k?c.lineTo(...p):c.moveTo(...p));c.stroke();pts.forEach(p=>{c.fillStyle="#0f1d2b";c.beginPath();c.arc(...p,2.2,0,7);c.fill()});
+  const k80=pts.findIndex(p=>p[1]<=Yp(.8));if(k80>=0){c.font='600 10.5px '+FB;c.fillStyle="#c0392b";c.textAlign="left";c.textAlign="right";c.fillText(`${k80+1} of ${T.length} tasks hold 80% of the spend`,W-R-4,Yp(.8)+14)}}
+
+/* spend by group */
+function drawGroups2(){const [c,W,H]=prep("cGroup"),L=118,R=70,Tp=8,rows=Object.keys(GN),rh=(H-Tp-8)/rows.length;
+  const vals=rows.map(g=>{let tot=0,au=0;T.forEach((t,i)=>{if(t.band===g){tot+=t.cost;au+=t.cost*state.a[i]}});return {g,tot,au}}),max=Math.max(...vals.map(v=>v.tot));
+  vals.forEach((v,k)=>{const y=Tp+k*rh+rh*.2,h=rh*.6,X=n=>L+n/max*(W-L-R);
+    c.font='600 11.5px '+FB;c.fillStyle="#0f1d2b";c.textAlign="right";c.textBaseline="middle";c.fillText(GN[v.g],L-8,y+h/2);
+    c.fillStyle=hexA(GC[v.g],.8);c.fillRect(L,y,X(v.tot-v.au)-L,h);c.fillStyle="#d4a017";c.fillRect(X(v.tot-v.au),y,X(v.tot)-X(v.tot-v.au),h);
+    c.font='600 10.5px '+FM;c.fillStyle="#4a5a6a";c.textAlign="left";c.fillText(kfmt(v.tot)+(v.au?" · "+Math.round(v.au/v.tot*100)+"%":""),X(v.tot)+6,y+h/2)});c.textBaseline="alphabetic"}
+
+
+/* baseline: logged hours histogram + lognormal fit (Integrations, 460 tickets) */
+const HB={edges:[0,1,2,3,4,6,8,12,16,24,32,48,64],counts:[92,53,59,45,40,43,54,31,24,10,6,3],n:460,mu:1.326,sigma:1.176};
+function drawHours(){const [c,W,H]=prep("cHours"),L=40,R=10,Tp=10,B=34,maxX=64,X=v=>L+v/maxX*(W-L-R);
+  const dens=HB.counts.map((n,k)=>n/(HB.edges[k+1]-HB.edges[k])),maxD=Math.max(...dens)*1.1,Y=d=>H-B-d/maxD*(H-Tp-B);
+  c.strokeStyle="#e3e8ee";c.font='500 10px '+FM;c.fillStyle="#7b8996";c.textAlign="center";
+  [0,8,16,24,32,48,64].forEach(v=>{c.beginPath();c.moveTo(X(v),Tp);c.lineTo(X(v),H-B);c.stroke();c.fillText(v+"h",X(v),H-B+14)});
+  c.fillText("Logged hours per ticket",(L+W-R)/2,H-4);
+  HB.counts.forEach((n,k)=>{const x0=X(HB.edges[k]),x1=X(HB.edges[k+1]);c.fillStyle="rgba(31,58,95,.55)";c.fillRect(x0+1,Y(dens[k]),x1-x0-2,H-B-Y(dens[k]))});
+  c.beginPath();for(let i=1;i<=300;i++){const v=i/300*maxX,d=HB.n*Math.exp(-((Math.log(v)-HB.mu)**2)/(2*HB.sigma**2))/(v*HB.sigma*Math.sqrt(2*Math.PI));const y=Math.max(Tp,Y(d));i>1?c.lineTo(X(v),y):c.moveTo(X(v),y)}
+  c.strokeStyle="#c77d1a";c.lineWidth=2.2;c.stroke();
+  const med=Math.exp(HB.mu);c.setLineDash([4,3]);c.strokeStyle="#7a5a05";c.lineWidth=1.2;c.beginPath();c.moveTo(X(med),Tp);c.lineTo(X(med),H-B);c.stroke();c.setLineDash([]);
+  c.fillStyle="#7a5a05";c.font='600 10.5px '+FM;c.textAlign="left";c.fillText("median 3.8 h",X(med)+5,Tp+12);c.fillText("1 in 10 tickets: 16 h+",X(16)+5,Tp+30)}
+function drawCharts(){drawHours();drawBubble();drawChord();drawWaterfall();drawPareto();drawGroups2()}
+$("cBubble").addEventListener("pointermove",e=>{const i=bubbleAt(e);if(i!==bubbleHover){bubbleHover=i;drawBubble()}$("cBubble").style.cursor=i>=0?"pointer":"default";
+  if(i>=0){const t=T[i],a=state.a[i];showTip(e,`<b>${t.id} · ${t.name}</b><br>${money(t.cost)}/mo · ${t.ppl.toFixed(1)} people-time<br>Can automate up to ${Math.round(t.max*100)}%<br>${a?`<span class="g">Automated: saves ${money(t.cost*a*(1-RUN))}/mo</span>`:"Click to automate"}`)}else hideTip()});
+$("cBubble").addEventListener("pointerleave",()=>{bubbleHover=-1;hideTip();drawBubble()});
+$("cBubble").addEventListener("click",e=>{const i=bubbleAt(e);if(i>=0)setTask(i,state.a[i]===0)});
+$("cChord").addEventListener("pointermove",e=>{const k=chordAt(e);if(k!==chordHover){chordHover=k;drawChord()}
+  if(k>=0){const n=CN[k][0],ins=LINKS.filter(l=>l[1]===n),outs=LINKS.filter(l=>l[0]===n),rw=LINKS.filter(l=>l[3]==="r"&&l[0]===n);
+    showTip(e,`<b>${n}</b> · ${money(nodeCost(k))}/mo${nodeAuto(k)?` · ${Math.round(nodeAuto(k)*100)}% automated`:""}<br>Receives from: ${ins.map(l=>l[0]).join(", ")||"–"}<br>Hands to: ${outs.filter(l=>l[3]==="h").map(l=>l[1]).join(", ")||"–"}${rw.length?`<br><span class="a">Sends back: ${rw.map(l=>l[1]+" ("+Math.round(l[2]*100)+"% of tickets)").join(", ")}</span>`:""}`)}else hideTip()});
+$("cChord").addEventListener("pointerleave",()=>{chordHover=-1;hideTip();drawChord()});
+$("cPareto").addEventListener("pointermove",e=>{const b=$("cPareto").getBoundingClientRect(),x=e.clientX-b.left,h=paretoHit.find(h=>x>=h.x&&x<=h.x+h.w);
+  if(h){const t=T[h.i];showTip(e,`<b>${t.id} · ${t.name}</b><br>${money(t.cost)}/mo (${Math.round(t.cost/TOTAL*100)}% of spend)`)}else hideTip()});
+$("cPareto").addEventListener("pointerleave",hideTip);
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{chordMode=b.dataset.m;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawChord()});
+
+/* ---------- boot ---------- */
+function start(data){
+  if(data&&Array.isArray(data.a)&&data.a.length===N)state.a=data.a.slice();
+  else["T3","QA","T5"].forEach(id=>state.a[TI[id]]=tr(id).max);
+  window.__charts=1;layout();layoutDist();update();draw();drawDist();drawCharts();if(!reduce)requestAnimationFrame(loop);
+  window.addEventListener("resize",()=>{layout();layoutDist();draw();drawDist();drawCharts()});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+}
+window.claude?.hot?.snapshot?.(()=>({a:state.a}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+})();
+</script>
+
+<style>
+/* dark: the page sits on the dashboard's dark background; figure panels stay light like printed charts */
+html[data-theme=dark],html[data-theme=dark] body{background:#000}
+html[data-theme=dark] .legend,html[data-theme=dark] .foot,html[data-theme=dark] .charts>.dnote{color:#a1a1a6}
+html,body{background:var(--paper)}body{overflow:hidden}
+</style>
+<script>
+(function(){const r=document.documentElement;
+ const set=t=>{if(t)r.dataset.theme=t;else delete r.dataset.theme};
+ try{const t=localStorage.getItem("gt-theme");set(t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":""))}catch(e){}
+ addEventListener("message",e=>{if(e.data&&e.data.gtTheme)set(e.data.gtTheme)});
+ const post=()=>{try{parent.postMessage({gtHeight:document.documentElement.scrollHeight},"*")}catch(e){}};
+ addEventListener("load",post);new ResizeObserver(post).observe(document.documentElement);setInterval(post,1500);
+})();
+</script>
+</body></html>
