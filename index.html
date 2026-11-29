@@ -248,6 +248,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 #pats .find .n{font-size:34px}
 #lvSeg,#hSeg{margin-top:4px}
 @media(max-width:700px){.stb .bar{grid-template-columns:120px 1fr 52px}.flow{flex-direction:column}.flow .fa{transform:rotate(90deg)}.flow .fs{min-width:0}}
+#nLeg span.off{opacity:.35;text-decoration:line-through}.dsl{margin-top:8px}.dsl input{width:100%;accent-color:var(--blue)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -343,16 +344,16 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   <p class="lede">An average hides what matters to a partner waiting on a fix: how wide the spread is and how long the tail runs. These charts show the whole distribution, from the simulation.</p>
   <div class="card">
     <h3>Integration lead time per request, on a log scale</h3>
-    <p class="small" style="margin:4px 0 10px">Bars are every simulated request; the curve is the fitted normal distribution of log lead time (a log-normal fit). The dashed lines mark the median and the slowest 10%.</p>
-    <div class="seg" id="hSeg"><button data-k="base" class="on">Today</button><button data-k="full">With the factory</button><button data-k="partner">Factory + faster partner turnaround</button></div>
+    <p class="small" style="margin:4px 0 10px">Bars are every simulated request; the curve is the fitted normal distribution of log lead time (a log-normal fit). The dashed lines mark the median and the slowest 10%. Hover the chart for the share of requests at each length.</p>
+    <div class="seg" id="hSeg"><button data-k="base" class="on">Today</button><button data-k="full">With the factory</button><button data-k="partner">Factory + faster partner turnaround</button><button data-k="cmp">Compare all three</button></div>
     <div id="hist" style="margin-top:10px"></div>
     <div class="grid g3 hstat" id="hStat"></div>
     <span class="src">About 37,000 simulated integration requests per setting (100 runs). <span class="est">model</span></span>
   </div>
   <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>How much a result moves from run to run</h3><p class="small" style="margin:4px 0 10px">Each curve is the normal approximation of the typical (median) integration lead time over 100 simulated half-years; the ticks under it are the 100 actual results. Curves that don't overlap are clearly different.</p><div id="norms"></div><div class="legend" id="nLeg" style="margin-top:8px"></div>
+    <div class="card"><h3>How much a result moves from run to run</h3><p class="small" style="margin:4px 0 10px">Each curve is the normal approximation of the typical (median) integration lead time over 100 simulated half-years; the ticks under it are the 100 actual results. Curves that don't overlap are clearly different. Pick a team, hover a curve for its numbers, and click a legend item to hide it.</p><div class="seg" id="nSeg" style="margin-bottom:8px"></div><div id="norms"></div><div class="legend" id="nLeg" style="margin-top:8px"></div>
       <span class="src">Normal curve with each setting's mean and standard deviation. The real results lean slightly right (Shapiro–Wilk p &lt; 0.05), so the ticks are shown too. <span class="est">model</span></span></div>
-    <div class="card"><h3>More automation, diminishing returns</h3><p class="small" style="margin:4px 0 10px">Every lever scaled together from none to the full factory. The shaded band is the 95% confidence interval.</p><div id="dose"></div>
+    <div class="card"><h3>More automation, diminishing returns</h3><p class="small" style="margin:4px 0 10px">Every lever scaled together from none to the full factory. The shaded band is the 95% confidence interval. Drag the slider or click a point.</p><div id="dose"></div><div class="dsl"><input type="range" id="dSl" min="0" max="5" step="1" value="5" aria-label="Automation level"><p class="small" id="dRead" style="margin:6px 0 0"></p></div>
       <span class="src">50 runs per level. <span class="est">model</span></span></div>
   </div>
   <div class="card" style="margin-top:16px"><h3>Every team, today and with the factory</h3><div class="tw"><table class="rt st" id="tmTab"></table></div>
@@ -755,44 +756,74 @@ function drawLv(){
   /* forest */
   const fk=ks.filter(k=>k!=="base"),W=520,rh=30,H=fk.length*rh+30,x0=170,x1=W-40,mxd=Math.max(...fk.map(k=>L[k][team].dci[1]))*1.05,mnd=Math.min(0,...fk.map(k=>L[k][team].dci[0])),sx=v=>x0+(v-mnd)/(mxd-mnd)*(x1-x0);
   let g=`<line x1="${sx(0)}" x2="${sx(0)}" y1="0" y2="${H-22}" stroke="var(--line)"/>`;
-  fk.forEach((k,i)=>{const o=L[k][team],y=i*rh+14;g+=T(0,y+4,LN[k])+`<line x1="${sx(o.dci[0])}" x2="${sx(o.dci[1])}" y1="${y}" y2="${y}" stroke="${LC[k]}" stroke-width="2"/><rect x="${sx(Math.min(0,o.diff))}" y="${y-7}" width="${Math.abs(sx(o.diff)-sx(0))}" height="14" rx="3" fill="${LC[k]}" opacity=".35"/><circle cx="${sx(o.diff)}" cy="${y}" r="4.5" fill="${LC[k]}"/>`+T(Math.min(sx(o.dci[1])+6,W-4),y+4,o.diff.toFixed(1),sx(o.dci[1])+6>W-30?"end":null)});
+  fk.forEach((k,i)=>{const o=L[k][team],y=i*rh+14;g+=`<rect data-t="<b>${LN[k]}</b> · ${TN[team]}<br>Saves ${o.diff.toFixed(2)} d per typical request<br>95% CI ${o.dci[0].toFixed(2)} to ${o.dci[1].toFixed(2)} d<br>p ${pv(o.p)} · effect size d = ${o.d.toFixed(1)}" x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>`+T(0,y+4,LN[k])+`<line x1="${sx(o.dci[0])}" x2="${sx(o.dci[1])}" y1="${y}" y2="${y}" stroke="${LC[k]}" stroke-width="2"/><rect x="${sx(Math.min(0,o.diff))}" y="${y-7}" width="${Math.abs(sx(o.diff)-sx(0))}" height="14" rx="3" fill="${LC[k]}" opacity=".35"/><circle cx="${sx(o.diff)}" cy="${y}" r="4.5" fill="${LC[k]}"/>`+T(Math.min(sx(o.dci[1])+6,W-4),y+4,o.diff.toFixed(1),sx(o.dci[1])+6>W-30?"end":null)});
   const tk=[0,Math.round(mxd/2*10)/10,Math.floor(mxd*10)/10];tk.forEach(v=>g+=T(sx(v),H-6,v+" d","middle"));
-  $("forest").innerHTML=SVG(W,H,g);
+  $("forest").innerHTML=SVG(W,H,g);$("forest").querySelectorAll("rect[data-t]").forEach(r=>{r.onmousemove=e=>showTipX(e,r.dataset.t);r.onmouseleave=()=>tipX.hidden=true;r.onmouseenter=()=>r.setAttribute("fill","var(--hair)");r.addEventListener("mouseleave",()=>r.setAttribute("fill","transparent"))});
   $("lvTab").innerHTML=`<tr><th>Lever</th><th>Median</th><th>Change</th><th>p</th><th>d</th></tr>`+fk.map(k=>{const o=L[k][team];return `<tr><td>${LN[k]}</td><td>${o.m.toFixed(2)} d</td><td>${o.pct>0?"−":"+"}${Math.abs(Math.round(o.pct*100))}%</td><td>${pv(o.p)}</td><td>${o.d.toFixed(1)}</td></tr>`}).join("")+`<tr><td>Today</td><td>${L.base[team].m.toFixed(2)} d</td><td colspan="3">±${L.base[team].sd.toFixed(2)} days run to run</td></tr>`}
 const tipX=$("tip");function showTipX(e,h){tipX.innerHTML=h;tipX.hidden=false;const w=tipX.offsetWidth,hh=tipX.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tipX.style.left=x+"px";tipX.style.top=y+"px"}
 drawLv();
 
-/* histogram with lognormal fit */
+/* histogram with lognormal fit (interactive) */
 const BN=P.bins,lo=BN[0],hi=BN[BN.length-1];
+const vx=(svg,e,W)=>{const r=svg.getBoundingClientRect();return r.width?(e.clientX-r.left)*W/r.width:e.clientX};
+const dfmt=v=>v<0.95?(v*24).toFixed(0)+" h":f1(v)+" d";
 function drawHist(k){
-  const h=P.hist[k][I],n=h.reduce((a,c)=>a+c,0),ln=P.logn[k][I],W=760,H=230,x0=30,x1=W-10,y1=H-28,sx=v=>x0+(v-lo)/(hi-lo)*(x1-x0),bw=(hi-lo)/h.length;
-  const dens=h.map(c=>c/n/bw),mu=ln.mu/Math.LN10,sg=ln.sigma/Math.LN10,pdf=x=>Math.exp(-((x-mu)**2)/(2*sg*sg))/(sg*Math.sqrt(2*Math.PI));
-  const my=Math.max(...dens,pdf(mu))*1.1,sy=v=>y1-v/my*(y1-10);
-  let g="";h.forEach((c,i)=>{const x=sx(BN[i]);g+=`<rect x="${x+.5}" y="${sy(dens[i])}" width="${Math.max(0,sx(BN[i+1])-x-1)}" height="${y1-sy(dens[i])}" fill="${LC[k]}" opacity=".45"/>`});
-  let d="";for(let i=0;i<=200;i++){const x=lo+(hi-lo)*i/200;d+=(i?"L":"M")+sx(x).toFixed(1)+","+sy(pdf(x)).toFixed(1)}g+=`<path d="${d}" fill="none" stroke="var(--text)" stroke-width="1.6"/>`;
-  [[L[k][I].m,"median"],[L[k][I].p90,"slowest 10%"]].forEach(([v,t])=>{const x=sx(Math.log10(v));g+=`<line x1="${x}" x2="${x}" y1="12" y2="${y1}" stroke="var(--text)" stroke-dasharray="4 3"/>`+T(x+4,22,t+": "+f1(v)+" d")});
+  const keys=k==="cmp"?["base","full","partner"]:[k],W=760,H=230,x0=30,x1=W-10,y1=H-28,sx=v=>x0+(v-lo)/(hi-lo)*(x1-x0),ix=x=>lo+(x-x0)/(x1-x0)*(hi-lo),bw=(hi-lo)/P.hist.base[I].length;
+  const S=keys.map(kk=>{const h=P.hist[kk][I],n=h.reduce((a,c)=>a+c,0),ln=P.logn[kk][I],mu=ln.mu/Math.LN10,sg=ln.sigma/Math.LN10;return {kk,h,n,ln,dens:h.map(c=>c/n/bw),pdf:x=>Math.exp(-((x-mu)**2)/(2*sg*sg))/(sg*Math.sqrt(2*Math.PI)),mu}});
+  const my=Math.max(...S.map(o=>Math.max(...o.dens,o.pdf(o.mu))))*1.1,sy=v=>y1-v/my*(y1-10);
+  let g="";
+  S.forEach(o=>{if(keys.length===1)o.h.forEach((c,i)=>{const x=sx(BN[i]);g+=`<rect x="${x+.5}" y="${sy(o.dens[i])}" width="${Math.max(0,sx(BN[i+1])-x-1)}" height="${y1-sy(o.dens[i])}" fill="${LC[o.kk]}" opacity=".45"/>`});
+    let d="";for(let i=0;i<=200;i++){const x=lo+(hi-lo)*i/200;d+=(i?"L":"M")+sx(x).toFixed(1)+","+sy(o.pdf(x)).toFixed(1)}
+    g+=`<path d="${d}" fill="${keys.length>1?LC[o.kk]:"none"}" fill-opacity=".12" stroke="${keys.length>1?LC[o.kk]:"var(--text)"}" stroke-width="1.8"/>`});
+  if(keys.length===1)[[L[k][I].m,"median"],[L[k][I].p90,"slowest 10%"]].forEach(([v,t])=>{const x=sx(Math.log10(v));g+=`<line x1="${x}" x2="${x}" y1="12" y2="${y1}" stroke="var(--text)" stroke-dasharray="4 3"/>`+T(x+4,22,t+": "+f1(v)+" d")});
+  else S.forEach((o,j)=>{const x=sx(Math.log10(L[o.kk][I].m));g+=`<line x1="${x}" x2="${x}" y1="${12+j*14}" y2="${y1}" stroke="${LC[o.kk]}" stroke-dasharray="4 3"/>`+T(x+4,22+j*14,LN[o.kk]+": "+f1(L[o.kk][I].m)+" d")});
   [0.1,0.3,1,3,10,30,100].forEach(v=>{const x=sx(Math.log10(v));g+=`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y1+4}" stroke="var(--line)"/>`+T(x,H-8,v>=1?v+" d":v+"","middle")});
-  g+=`<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="var(--line)"/>`;
+  g+=`<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="var(--line)"/><line id="hX" x1="0" x2="0" y1="8" y2="${y1}" stroke="var(--sub)" stroke-width="1" visibility="hidden"/><rect id="hHit" x="${x0}" y="0" width="${x1-x0}" height="${y1}" fill="transparent" style="cursor:crosshair"/>`;
   $("hist").innerHTML=SVG(W,H,g);
-  const o=L[k][I];$("hStat").innerHTML=[["Median",f1(o.m)+" days"],["Mean",f1(o.mean)+" days"],["Slowest 10%",f1(o.p90)+" days"],["Log-normal fit","μ = "+ln.mu.toFixed(2)+", σ = "+ln.sigma.toFixed(2)],["Requests simulated",ln.n.toLocaleString("en-US")],["Loop back after review or QA",pc(o.rw)]].map(([a,v])=>`<div><span class="small">${a}</span><b>${v}</b></div>`).join("")}
+  const svg=$("hist").querySelector("svg"),hx=svg.querySelector("#hX");
+  svg.querySelector("#hHit").onmousemove=e=>{const x=vx(svg,e,W),lv=ix(x),i=Math.max(0,Math.min(S[0].h.length-1,Math.floor((lv-lo)/bw))),a=10**BN[i],z=10**BN[i+1],day=10**lv;
+    hx.setAttribute("x1",x);hx.setAttribute("x2",x);hx.setAttribute("visibility","visible");
+    showTipX(e,`<b>Around ${dfmt(day)}</b><br>`+S.map(o=>{const cum=o.h.slice(0,i+1).reduce((p,c)=>p+c,0)/o.n;return `<span style="color:${LC[o.kk]}">●</span> ${LN[o.kk]}: ${(o.h[i]/o.n*100).toFixed(1)}% of requests take ${dfmt(a)} to ${dfmt(z)}; ${Math.round(cum*100)}% are done by ${dfmt(z)}`}).join("<br>"))};
+  svg.querySelector("#hHit").onmouseleave=()=>{tipX.hidden=true;hx.setAttribute("visibility","hidden")};
+  const o=L[keys[0]][I],ln=S[0].ln;
+  $("hStat").innerHTML=keys.length>1?S.map(s=>{const q=L[s.kk][I];return `<div><span class="small" style="color:${LC[s.kk]}">${LN[s.kk]}</span><b>${f1(q.m)} d median</b><span class="small">slowest 10%: ${f1(q.p90)} d</span></div>`}).join("")
+   :[["Median",f1(o.m)+" days"],["Mean",f1(o.mean)+" days"],["Slowest 10%",f1(o.p90)+" days"],["Log-normal fit","μ = "+ln.mu.toFixed(2)+", σ = "+ln.sigma.toFixed(2)],["Requests simulated",ln.n.toLocaleString("en-US")],["Loop back after review or QA",pc(o.rw)]].map(([a,v])=>`<div><span class="small">${a}</span><b>${v}</b></div>`).join("")}
 $("hSeg").querySelectorAll("button").forEach(bt=>bt.onclick=()=>{$("hSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===bt));drawHist(bt.dataset.k)});
 drawHist("base");
 
-/* normal curves of run medians */
-(function(){const ks=["base","review","qa","coord","build","full"],W=520,H=270,x0=10,x1=W-10,y1=H-66,mx=Math.max(...ks.map(k=>L[k][I].m+3.2*L[k][I].sd)),sx=v=>x0+v/mx*(x1-x0);
-  const pdf=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI)),my=Math.max(...ks.map(k=>pdf(L[k][I].m,L[k][I].m,L[k][I].sd))),sy=v=>y1-v/my*(y1-8);
-  let g="";ks.forEach((k,j)=>{const o=L[k][I];let d="";for(let i=0;i<=160;i++){const x=Math.max(0,o.m-3.5*o.sd)+7*o.sd*i/160;d+=(i?"L":"M")+sx(x).toFixed(1)+","+sy(pdf(x,o.m,o.sd)).toFixed(1)}
-    g+=`<path d="${d}" fill="${LC[k]}" fill-opacity=".12" stroke="${LC[k]}" stroke-width="1.8"/>`;const ry=y1+8+j*5;(o.meds||[]).forEach(v=>g+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${ry}" y2="${ry+4}" stroke="${LC[k]}" stroke-opacity=".7"/>`)});
-  g+=`<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="var(--line)"/>`;for(let v=0;v<=mx;v+=2)g+=T(sx(v),H-4,v+" d","middle");
-  $("norms").innerHTML=SVG(W,H,g);$("nLeg").innerHTML=ks.map(k=>`<span style="--c:${LC[k]}">${LN[k]}: ${L[k][I].m.toFixed(1)} ± ${L[k][I].sd.toFixed(1)} d</span>`).join("")})();
+/* normal curves of run medians (interactive: team, show/hide, hover) */
+(function(){const ks=["base","review","qa","coord","build","full"],off=new Set();let tm=I,hot=null;
+  $("nSeg").innerHTML=TEAMS.map(s=>`<button data-s="${s}"${s===tm?' class="on"':""}>${TN[s]}</button>`).join("");
+  $("nSeg").querySelectorAll("button").forEach(bt=>bt.onclick=()=>{tm=bt.dataset.s;$("nSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===bt));draw()});
+  const pdf=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));
+  function draw(){const vis=ks.filter(k=>!off.has(k)),W=520,H=270,x0=10,x1=W-10,y1=H-66,all=vis.length?vis:ks;
+    const mx=Math.max(...all.map(k=>L[k][tm].m+3.2*L[k][tm].sd)),sx=v=>x0+v/mx*(x1-x0),my=Math.max(...all.map(k=>pdf(L[k][tm].m,L[k][tm].m,L[k][tm].sd))),sy=v=>y1-v/my*(y1-8);
+    let g="";vis.forEach(k=>{const o=L[k][tm],j=ks.indexOf(k),dim=hot&&hot!==k;let d="";for(let i=0;i<=160;i++){const x=Math.max(0,o.m-3.5*o.sd)+7*o.sd*i/160;d+=(i?"L":"M")+sx(x).toFixed(1)+","+sy(pdf(x,o.m,o.sd)).toFixed(1)}
+      g+=`<path d="${d}" fill="${LC[k]}" fill-opacity="${dim?.04:.14}" stroke="${LC[k]}" stroke-opacity="${dim?.3:1}" stroke-width="${hot===k?3:1.8}"/>`;const ry=y1+8+j*5;(o.meds||[]).forEach(v=>g+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${ry}" y2="${ry+4}" stroke="${LC[k]}" stroke-opacity="${dim?.2:.7}"/>`)});
+    g+=`<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="var(--line)"/>`;const stp=mx>12?4:mx>5?2:mx>2?.5:.25;for(let v=0;v<=mx;v+=stp)g+=T(sx(v),H-4,(+v.toFixed(2))+" d","middle");
+    g+=`<rect id="nHit" x="${x0}" y="0" width="${x1-x0}" height="${H-20}" fill="transparent" style="cursor:crosshair"/>`;
+    $("norms").innerHTML=SVG(W,H,g);
+    $("nLeg").innerHTML=ks.map(k=>{const o=L[k][tm];return `<span data-k="${k}" class="${off.has(k)?"off":""}" style="--c:${LC[k]};cursor:pointer" title="Click to show or hide">${LN[k]}: ${o.m.toFixed(1)} ± ${o.sd.toFixed(1)} d</span>`}).join("");
+    $("nLeg").querySelectorAll("span").forEach(sp=>{sp.onclick=()=>{const k=sp.dataset.k;off.has(k)?off.delete(k):off.add(k);hot=null;draw()};sp.onmouseenter=()=>{if(!off.has(sp.dataset.k)){hot=sp.dataset.k;draw()}};sp.onmouseleave=()=>{hot=null;draw()}});
+    const svg=$("norms").querySelector("svg");
+    svg.querySelector("#nHit").onmousemove=e=>{const v=(vx(svg,e,W)-x0)/(x1-x0)*mx;let best=null,bd=0;vis.forEach(k=>{const o=L[k][tm],p=pdf(v,o.m,o.sd);if(p>bd){bd=p;best=k}});
+      if(!best||bd<my*.02){tipX.hidden=true;return}const o=L[best][tm],ms=[...(o.meds||[])].sort((a,b)=>a-b);
+      showTipX(e,`<b style="color:${LC[best]}">${LN[best]}</b> · ${TN[tm]}<br>Typical lead time: ${o.m.toFixed(2)} d, ± ${o.sd.toFixed(2)} d run to run<br>95% confidence interval: ${o.ci[0].toFixed(2)} to ${o.ci[1].toFixed(2)} d`+(ms.length?`<br>Range over ${ms.length} runs: ${ms[0].toFixed(1)} to ${ms[ms.length-1].toFixed(1)} d`:"")+(best!=="base"&&o.pct!=null?`<br>${o.pct>0?"Faster":"Slower"} than today by ${Math.abs(Math.round(o.pct*100))}% (p ${pv(o.p).replace("&lt;","<")})`:""))};
+    svg.querySelector("#nHit").onmouseleave=()=>{tipX.hidden=true}}
+  draw()})();
 
-/* dose response */
+/* dose response (interactive: slider + hover) */
 (function(){const D=P.dose,W=520,H=240,x0=44,x1=W-14,y1=H-30,my=Math.ceil(D[0].hi+.5),sx=v=>x0+v*(x1-x0),sy=v=>y1-v/my*(y1-10);
-  let band="M"+D.map(o=>sx(o.d)+","+sy(o.hi)).join("L")+"L"+D.slice().reverse().map(o=>sx(o.d)+","+sy(o.lo)).join("L")+"Z";
-  let g=`<path d="${band}" fill="var(--blue)" opacity=".18"/><path d="M${D.map(o=>sx(o.d)+","+sy(o.m)).join("L")}" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
-  D.forEach(o=>g+=`<circle cx="${sx(o.d)}" cy="${sy(o.m)}" r="4" fill="var(--blue)"/>`+T(sx(o.d)+(o.d<1?7:-7),sy(o.m)-9,o.m.toFixed(1),o.d<1?"start":"end")+T(sx(o.d),H-8,Math.round(o.d*100)+"%","middle"));
-  for(let v=0;v<=my;v+=2)g+=`<line x1="${x0}" x2="${x1}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--hair)"/>`+T(x0-6,sy(v)+4,v+" d","end");
-  $("dose").innerHTML=SVG(W,H,g)})();
+  function draw(sel){let band="M"+D.map(o=>sx(o.d)+","+sy(o.hi)).join("L")+"L"+D.slice().reverse().map(o=>sx(o.d)+","+sy(o.lo)).join("L")+"Z";
+    let g=`<path d="${band}" fill="var(--blue)" opacity=".18"/><path d="M${D.map(o=>sx(o.d)+","+sy(o.m)).join("L")}" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
+    for(let v=0;v<=my;v+=2)g+=`<line x1="${x0}" x2="${x1}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--hair)"/>`+T(x0-6,sy(v)+4,v+" d","end");
+    const s=D[sel];g+=`<line x1="${sx(s.d)}" x2="${sx(s.d)}" y1="10" y2="${y1}" stroke="var(--blue)" stroke-dasharray="4 3"/>`;
+    D.forEach((o,i)=>g+=`<circle data-i="${i}" cx="${sx(o.d)}" cy="${sy(o.m)}" r="${i===sel?7:4}" fill="var(--blue)" stroke="var(--bg,#fff)" stroke-width="${i===sel?2:0}" style="cursor:pointer"/>`+T(sx(o.d)+(o.d<1?8:-8),sy(o.m)-10,o.m.toFixed(1),o.d<1?"start":"end")+T(sx(o.d),H-8,Math.round(o.d*100)+"%","middle"));
+    $("dose").innerHTML=SVG(W,H,g);
+    $("dose").querySelectorAll("circle").forEach(c=>{const o=D[+c.dataset.i];c.onmousemove=e=>showTipX(e,`<b>${Math.round(o.d*100)}% of the full factory</b><br>Typical lead time ${o.m.toFixed(2)} d<br>95% CI ${o.lo.toFixed(2)} to ${o.hi.toFixed(2)} d`);c.onmouseleave=()=>tipX.hidden=true;c.onclick=()=>{$("dSl").value=c.dataset.i;draw(+c.dataset.i)}});
+    const pr=s.d>0?D[sel-1]:null,cut=1-s.m/D[0].m;
+    $("dRead").innerHTML=`<b>${Math.round(s.d*100)}% of the full factory:</b> typical integration request ${s.m.toFixed(1)} days (95% CI ${s.lo.toFixed(1)} to ${s.hi.toFixed(1)}), ${s.d?Math.round(cut*100)+"% faster than today":"no automation"}.`+(pr?` The step from ${Math.round(pr.d*100)}% saves ${(pr.m-s.m).toFixed(1)} days.`:"")}
+  $("dSl").oninput=e=>draw(+e.target.value);draw(+$("dSl").value)})();
 
 /* team table */
 $("tmTab").innerHTML=`<tr><th>Team</th><th>Median today</th><th>Median with factory</th><th>Change (95% CI)</th><th>p90 today</th><th>p90 with factory</th><th>p</th></tr>`+TEAMS.map(s=>{const a=L.base[s],c=L.full[s];return `<tr><td>${TN[s]}</td><td>${a.m.toFixed(2)} d</td><td>${c.m.toFixed(2)} d</td><td>−${c.diff.toFixed(1)} d (${c.dci[0].toFixed(1)} to ${c.dci[1].toFixed(1)})</td><td>${f1(a.p90)} d</td><td>${f1(c.p90)} d</td><td>${pv(c.p)}</td></tr>`}).join("");
