@@ -854,13 +854,13 @@ $("alTab").innerHTML=`<tr><th>Step</th><th>Automated</th></tr>`+AL.map(([a,v])=>
  /* tell embedded pages whether they are on screen, so off-screen ones stop animating */
  const vis=(el,frame)=>{let on=false;const send=()=>{const w=frame();if(w)w.postMessage({gtVis:on},"*")};new IntersectionObserver(es=>es.forEach(e=>{on=e.isIntersecting;send()}),{rootMargin:"100px"}).observe(el);el.addEventListener("load",()=>{send();setTimeout(send,500)})};
  vis(f,()=>f.contentWindow);const pf=document.getElementById("pipeFrame");if(pf)vis(pf,()=>pf.contentWindow);
- f.addEventListener("load",()=>{document.getElementById("thPoster").hidden=true});
+ f.addEventListener("load",()=>{if(f.getAttribute("src"))document.getElementById("thPoster").hidden=true});
  const fl=document.getElementById("floor");if(fl)new IntersectionObserver(es=>es.forEach(e=>{window.__FLV=e.isIntersecting})).observe(fl);
  document.addEventListener("click",e=>{const a=e.target.closest("a[data-film]");if(!a)return;e.preventDefault();load(a.dataset.film);const go=()=>scrollTo({top:sec.querySelector(".thwrap").getBoundingClientRect().top+scrollY-53,behavior:"auto"});go();setTimeout(go,400);setTimeout(go,1200);f.addEventListener("load",()=>setTimeout(go,50),{once:true})});
  const wrap=document.querySelector(".thwrap"),fs=document.getElementById("thFs");
  const setMax=on=>{wrap.classList.toggle("max",on);fs.textContent=on?"Close full window":"Expand to full window";document.body.style.overflow=on?"hidden":""};
- fs.onclick=()=>setMax(!wrap.classList.contains("max"));addEventListener("keydown",e=>{if(e.key==="Escape"&&wrap.classList.contains("max"))setMax(false)});
- f.addEventListener("load",()=>{try{f.contentWindow.postMessage({gtTheme:document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")},"*")}catch(e){}});
+ fs.onclick=()=>{if(!f.getAttribute("src"))load("");setMax(!wrap.classList.contains("max"))};addEventListener("keydown",e=>{if(e.key==="Escape"&&wrap.classList.contains("max"))setMax(false)});
+ f.addEventListener("load",()=>{if(!f.getAttribute("src"))return;try{f.contentWindow.postMessage({gtTheme:document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")},"*")}catch(e){}});
  addEventListener("message",e=>{if(e.data&&e.data.gtGo){const t=document.getElementById(e.data.gtGo)||document.getElementById("overview");t.scrollIntoView({behavior:"smooth"})}});
 })();
 </script>
