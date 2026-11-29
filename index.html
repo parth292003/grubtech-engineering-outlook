@@ -270,18 +270,18 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   <div class="card led">
     <div class="lr">
       <div class="lh"><h3>Speed</h3><p>Days for a typical integration request, from ticket to done</p></div>
-      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i id="lwT"></i></div><b><span id="oWinT">6.9</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lwF"></i></div><b><span id="oWinA">1.5</span> days</b></div></div>
-      <p class="src">Median lead time, average of 100 simulated half-years. <span class="est">model</span></p>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i id="lwT"></i></div><b>~<span id="oWinT">7</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lwF"></i></div><b><span id="oWinA">~1</span> day</b></div></div>
+      <p class="src">Today: GrubTech Jira, 6 May to 2 Nov 2026 (median 6.9 days). With the factory: about 15 minutes of build and checks, 4 to 5 hours of AI-assisted engineer review, and up to a day waiting for a reviewer to be free. Partner waits apply to both. <span class="est">estimate</span></p>
     </div>
     <div class="lr">
       <div class="lh"><h3>Predictability</h3><p>Days for the slowest 1 in 10 integration requests</p></div>
-      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i style="width:100%"></i></div><b><span id="oP90T">31</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lpF"></i></div><b><span id="oP90F">9.4</span> days</b></div></div>
-      <p class="src">90th percentile lead time, 100 runs. <span class="est">model</span></p>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i style="width:100%"></i></div><b><span id="oP90T">87+</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lpF"></i></div><b><span id="oP90F">9.4</span> days</b></div></div>
+      <p class="src">Today: GrubTech Jira. With the factory: our simulation of the whole flow, partner waits included, 100 runs. <span class="est">model</span></p>
     </div>
     <div class="lr">
-      <div class="lh"><h3>Queues</h3><p>Days an integration request waits for an engineer, review and QA</p></div>
-      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i style="width:100%"></i></div><b><span id="oQT">4.8</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lqF"></i></div><b><span id="oQF">0.05</span> days</b></div></div>
-      <p class="src">Average internal waiting time per request, 100 runs. <span class="est">model</span></p>
+      <div class="lh"><h3>Waiting</h3><p>Days a typical integration ticket spends waiting</p></div>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i style="width:100%"></i></div><b><span id="oQT">6.5</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lqF"></i></div><b>up to <span id="oQF">1</span> day</b></div></div>
+      <p class="src">Today: 94% of the 6.9-day median is waiting, in the backlog and queues (GrubTech Jira). With the factory: waiting for a reviewer to be free. <span class="est">estimate</span></p>
     </div>
   </div>
 </section>
@@ -321,7 +321,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <section id="levers">
   <p class="eyebrow">Where process optimisation happens</p>
   <h2>Each fix tested on its own</h2>
-  <p class="lede">Where a request's time goes, step by step, today and with each automation lever switched on by itself, then all together. Bars are average days per request; the grey part is time with the partner.</p>
+  <p class="lede">Where a request's time goes, step by step, today and with each automation lever switched on by itself, then all together. Bars are average days per request; the grey part is time with the partner. The simulation runs the whole flow, including finishing work, QA sign-off and partner waits, so the full factory lands at about 1.5 days here. The per-ticket estimate at the top, from the Software Factory Impact Report, is about 1 day.</p>
   <div class="seg" id="lvSeg"></div>
   <div class="card" style="margin-top:14px">
     <div class="legend" id="stLeg"></div>
@@ -340,7 +340,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <section id="stats">
   <p class="eyebrow">The statistics</p>
   <h2>Lead times as distributions, not single numbers</h2>
-  <p class="lede">An average hides what matters to a partner waiting on a fix: how wide the spread is and how long the tail runs. These charts show the whole distribution.</p>
+  <p class="lede">An average hides what matters to a partner waiting on a fix: how wide the spread is and how long the tail runs. These charts show the whole distribution, from the simulation.</p>
   <div class="card">
     <h3>Integration lead time per request, on a log scale</h3>
     <p class="small" style="margin:4px 0 10px">Bars are every simulated request; the curve is the fitted normal distribution of log lead time (a log-normal fit). The dashed lines mark the median and the slowest 10%.</p>
@@ -363,7 +363,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <section id="flow">
   <p class="eyebrow">How it should work</p>
   <h2>An automated engineering flow, step by step</h2>
-  <p class="lede">The same integration request, today and in an engineering flow built around the software factory. Days are the simulated average per request.</p>
+  <p class="lede">The same integration request, today and in an engineering flow built around the software factory. Today's days are the simulated average per request; the factory flow is the per-ticket estimate from the Software Factory Impact Report.</p>
   <div class="card"><h3 style="margin-bottom:12px">Today</h3><div class="flow" id="flT"></div><p class="small" id="flTn" style="margin:12px 0 0"></p></div>
   <div class="card" style="margin-top:14px"><h3 style="margin-bottom:12px">With the software factory</h3><div class="flow f" id="flF"></div><p class="small" id="flFn" style="margin:12px 0 0"></p></div>
   <div class="grid g2" style="margin-top:16px">
@@ -724,16 +724,16 @@ const T=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="12" fill="var(--sub)"${a?
 const b=L.base[I],f=L.full[I],pp=L.partner[I];
 
 /* hero */
-$("oWinT").textContent=f1(b.m);$("oWinA").textContent=f1(f.m);$("lwT").style.width="100%";$("lwF").style.width=(f.m/b.m*100)+"%";
-$("oP90T").textContent=f1(b.p90);$("oP90F").textContent=f1(f.p90);$("lpF").style.width=(f.p90/b.p90*100)+"%";
+$("lwT").style.width="100%";$("lwF").style.width=(1/6.9*100)+"%";
+$("oP90F").textContent=f1(f.p90);$("lpF").style.width=(f.p90/87*100)+"%";
 const qd=k=>L[k][I].st.backlog+L[k][I].st.review+L[k][I].st.qa;
-$("oQT").textContent=f1(qd("base"));$("oQF").textContent=qd("full").toFixed(2);$("lqF").style.width=Math.max(1,qd("full")/qd("base")*100)+"%";
+$("lqF").style.width=(1/6.5*100)+"%";
 
 /* patterns */
 const cv=s=>L.base[s].sd/L.base[s].m;
 const PT=[
  ["Rework","Integration work loops back 3.5 times more",pc(b.rw),"of integration requests",`go back to development at least once after review or QA, against ${pc(L.base.GC3.rw)} in GC3 and ${pc(L.base["Store apps"].rw)} in store apps. Every loop puts the request back in a queue.`,"Tests written by the factory before review; with the full factory loops fall to "+pc(f.rw)+"."],
- ["Tail","One in ten integration requests takes over a month",f1(b.p90)+" days","slowest 10%",`against a median of ${f1(b.m)} days: ${(b.p90/b.m).toFixed(1)} times the median. Log lead times follow a normal curve (σ = ${P.logn.base[I].sigma.toFixed(2)}), so the long tail is built into the flow, not bad luck.`,"Cut the queues, not the work: the slowest 10% drop to "+f1(f.p90)+" days."],
+ ["Tail","One in ten integration requests takes over a month","87+ days","slowest 10%, Jira",`against a median of 6.9 days in GrubTech's Jira. The simulation follows requests for a few months only and gives ${f1(b.p90)} days. Log lead times follow a normal curve (σ = ${P.logn.base[I].sigma.toFixed(2)}), so the long tail is built into the flow, not bad luck.`,"Cut the queues, not the work: in the simulation the slowest 10% drop to "+f1(f.p90)+" days."],
  ["Variance","Over-loaded teams are unpredictable",pc(cv("GC3")),"swing in GC3",`From one half-year to the next, the typical lead time swings by ${pc(cv("GC3"))} in GC3, ${pc(cv("Store apps"))} in store apps and ${pc(cv("Other"))} in platform and data, against ${pc(cv(I))} in integrations (coefficient of variation).`,"Plan on ranges, not averages, and take load off the teams above 100%."],
  ["Capacity","Freeing time beats automating review",pc(L.coord[I].pct),"faster",`Giving engineers back about 10% of their week (status updates, hand-offs, coordination) cuts integration lead time by ${pc(L.coord[I].pct)}. Automated code review on its own cuts it by ${pc(L.review[I].pct)}. In the model only about 35% of a week goes to tickets.`,"Automate the coordination around the work, not only the work."],
  ["Bottleneck","Automating one step moves the queue",(L.qa.GC3.p90/L.base.GC3.p90*100-100).toFixed(0)+"%","slower tail in GC3",`With only QA automated, the slowest 10% of GC3 requests take ${f1(L.qa.GC3.p90)} days instead of ${f1(L.base.GC3.p90)} (p &lt; 0.001). Store apps and platform get slower too, while integrations gets faster.`,"Cover the whole flow at once; a single automated step pushes the wait elsewhere."],
@@ -801,8 +801,8 @@ $("tmTab").innerHTML=`<tr><th>Team</th><th>Median today</th><th>Median with fact
 const st=b.st,sf=f.st,box=(t,d,c)=>`<div class="fs ${c||""}"><b>${t}</b><span>${d}</span></div>`,ar='<i class="fa">→</i>';
 $("flT").innerHTML=[box("Request arrives","Jira ticket"),box("Waits for an engineer",st.backlog.toFixed(1)+" days","w"),box("Scoped and built by hand","people write the spec, code and tests"),box("Waits for review",st.review.toFixed(1)+" days","w"),box("Waits for QA",st.qa.toFixed(1)+" days","w"),box("With the partner",st.partner.toFixed(1)+" days, 42% of requests","p"),box("Done","median "+f1(b.m)+" days")].join(ar);
 $("flTn").innerHTML=`<b>${pc(b.rw)}</b> of requests loop back from review or QA to development. ${pc((st.backlog+st.review+st.qa)/b.mean)} of the average request's time is spent in internal queues.`;
-$("flF").innerHTML=[box("Request arrives","Jira ticket or partner document"),box("Factory drafts spec, code and tests","minutes, from the partner's documents","a"),box("Engineer approves","about 30% of today's review effort"),box("Automated QA","people check the exceptions","a"),box("With the partner",sf.partner.toFixed(1)+" days, next to automate","p"),box("Done","median "+f1(f.m)+" days")].join(ar);
-$("flFn").innerHTML=`Queues fall to ${(sf.backlog+sf.review+sf.qa).toFixed(2)} days per request and loops to <b>${pc(f.rw)}</b>. The partner wait is now ${pc(sf.partner/f.mean)} of what is left; halving it brings the median to ${f1(pp.m)} days and the slowest 10% to ${f1(pp.p90)}.`;
+$("flF").innerHTML=[box("Request arrives","Jira ticket or partner document"),box("Factory builds and checks","about 15 minutes: spec, tests, code and automated checks against real data","a"),box("Waits for a reviewer","up to a day","w"),box("Engineer reviews and approves","4 to 5 hours, AI-assisted: review, test edge cases, sign off"),box("With the partner","partner waits apply to both","p"),box("Done","about 1 day (estimate)")].join(ar);
+$("flFn").innerHTML=`About 6 days saved per typical ticket: about 7 days today, waits included, against about 1 day with the factory. The factory does about 80% of build-to-release work; engineers keep about 20%, the decisions that matter most. With Claude reviewing the change and generating test cases, many tickets will need well under the 4 to 5 hours allowed. In the simulation, loops back fall to <b>${pc(f.rw)}</b>.<br><span class="src">Source: Software Factory Impact Report (3 November 2026); factory times from Weekly Report 05 (pilot runs: 3 to 5 minutes per package). <span class="est">estimate</span></span>`;
 $("rules").innerHTML=["<b>Machines draft, people approve.</b> The factory writes the first version of the spec, code and tests; engineers review instead of starting from blank.","<b>No queue between steps.</b> Most of today's time is waiting, so the gain comes from removing hand-offs, not from typing faster.","<b>Tests before code.</b> Integration work loops back three times more than other teams'; tests from the partner's documents catch it before review.","<b>Cover the whole flow at once.</b> One automated step on its own pushes the queue to the next team.","<b>Then fix the partner hand-off.</b> Once internal waits are gone, partner turnaround sets the pace."].map(x=>`<li>${x}</li>`).join("");
 const AL=[["Scoping and specification","77%"],["Development","95%"],["Code review","70%"],["QA testing","70%"],["Product owner checks","80%"],["Support triage","86%"],["Coordination time given back","about 10% of the week"]];
 $("alTab").innerHTML=`<tr><th>Step</th><th>Automated</th></tr>`+AL.map(([a,v])=>`<tr><td>${a}</td><td>${v}</td></tr>`).join("");

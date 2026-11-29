@@ -683,8 +683,8 @@ function renderFinale(){const m=RES.sc["market_"+MKT],sp=SCN.find(s=>s.id==="mar
   $("fBody").innerHTML=`<div class="fbig3">
    <div><span>New market</span><b>${Math.round(m.auto.market.open)} days</b><em>to open in ${sp.name.replace("the ","")} with the factory, against ${Math.round(m.today.market.open)} today. By day 90, ${m.auto.market.l90} of ${sp.locs} locations live, against ${m.today.market.l90}.</em></div>
    <div><span>Operations: capacity</span><b>76%</b><em>of engineering work that the factory can take on once mature. Year one: about 32%.</em></div>
-   <div><span>Operations: speed</span><b>${b.toFixed(1)} → ${a.toFixed(1)} days</b><em>for a typical integration request. Outage fixes: ${o.today.proj.days.toFixed(0)} → ${o.auto.proj.days.toFixed(0)} days to 90% fixed.</em></div></div>
-  <p class="src">Speed: medians of 12 runs of our simulation of GrubTech's 66 engineers, fitted to six months of Jira. Capacity: GrubTech's end-to-end workflow pipeline, step by step.</p>
+   <div><span>Operations: speed</span><b>~7 → ~1 day</b><em>for a typical integration ticket, waits included (estimate from the Software Factory Impact Report). Outage fixes: ${o.today.proj.days.toFixed(0)} → ${o.auto.proj.days.toFixed(0)} days to 90% fixed.</em></div></div>
+  <p class="src">Market and outage figures: medians of 12 runs of our simulation of GrubTech's 66 engineers, fitted to six months of Jira. Capacity: GrubTech's end-to-end workflow pipeline, step by step.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="${PIPE}" target="_blank" rel="noopener" style="text-decoration:none">See the workflow step by step ↗</a><a class="btn" href="${DASH}" target="_blank" rel="noopener" style="text-decoration:none">Open the dashboard ↗</a></div>`}
 /* result card */
 function showResult(){const S=P.S,sc=S.sc,r=RES.sc[sc.id],z=S.area,vz=VIEW[sc.id]?ZN.indexOf(VIEW[sc.id]):z,hire=sc.id==="hire",id=sc.id,g=GROUP[id].g;
