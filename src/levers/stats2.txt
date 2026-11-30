@@ -1,0 +1,47 @@
+PLAN saved request-days (all teams, requests created wk14-34) | Int m1 m2 | worst team 90d ratio | eng hrs/wk
+today                saved        0 [0,0]  Int 8.14/8.69  GC3 6.86 SA 11.31 Oth 10.28  worst 1.00 Support  hrs 925 revW 3.29
+bigbang              saved    60091 [58062,62119]  Int 1.57/1.61  GC3 0.77 SA 1.28 Oth 1.02  worst 0.25 Support  hrs 412 revW 0.01
+overloaded_first     saved    58721 [56727,60714]  Int 2.70/1.58  GC3 1.81 SA 1.34 Oth 1.02  worst 0.51 Support  hrs 557 revW 0.03
+drafting_first       saved    57743 [55767,59720]  Int 2.80/1.56  GC3 1.29 SA 2.45 Oth 1.90  worst 0.66 Support  hrs 522 revW 0.05
+flow_by_team         saved    57499 [55544,59454]  Int 1.57/1.57  GC3 1.90 SA 2.40 Oth 1.71  worst 0.54 Support  hrs 635 revW 0.02
+integrations_first   saved    56719 [54762,58676]  Int 1.57/1.56  GC3 1.26 SA 3.64 Oth 3.19  worst 0.54 Support  hrs 729 revW 0.02
+pilot_then_all       saved    55910 [53969,57851]  Int 2.48/1.54  GC3 1.67 SA 3.08 Oth 2.10  worst 0.37 Support  hrs 596 revW 0.08
+time_first           saved    54959 [53049,56869]  Int 3.74/1.57  GC3 1.89 SA 3.66 Oth 2.98  worst 0.46 Integrations  hrs 770 revW 0.16
+tests_first          saved    51048 [49278,52819]  Int 4.33/1.58  GC3 2.69 SA 5.23 Oth 4.17  worst 0.80 Support  hrs 695 revW 0.32
+
+EXP  median days per team (Int, GC3, SA, Sup, Oth) | Int p90 | Int wait shares
+base             6.83   5.54   9.87   0.93   8.00 | p90   30.6 | {'dev': 0.16, 'review': 0.13, 'qa': 0.12, 'partner': 0.22} p/full 2.4e-84
+full             1.58   0.77   1.27   0.24   1.00 | p90    9.5 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.69} p/full 0
+grow125_today   12.02  17.70  21.08   0.94  20.77 | p90   29.7 | {'dev': 0.16, 'review': 0.17, 'qa': 0.16, 'partner': 0.18} p/full 4.1e-37
+grow15_today    20.33  20.86  22.13   0.97  22.02 | p90   48.7 | {'dev': 0.2, 'review': 0.25, 'qa': 0.26, 'partner': 0.11} p/full 2.9e-51
+grow15           1.56   0.77   1.27   0.24   1.01 | p90    9.2 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.69} p/full 0.32
+grow2            1.57   0.77   1.29   0.24   1.01 | p90    9.4 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.69} p/full 0.68
+grow25           1.58   0.77   1.32   0.24   1.03 | p90    9.6 | {'dev': 0.02, 'review': 0.01, 'qa': 0.0, 'partner': 0.69} p/full 0.93
+grow3            1.59   0.78   1.34   0.24   1.03 | p90    9.7 | {'dev': 0.02, 'review': 0.01, 'qa': 0.01, 'partner': 0.69} p/full 0.68
+grow4            1.59   0.83   1.53   0.26   1.10 | p90   10.1 | {'dev': 0.05, 'review': 0.02, 'qa': 0.02, 'partner': 0.68} p/full 0.77
+rev1             2.05   1.11   1.69   0.24   1.47 | p90   10.2 | {'dev': 0.01, 'review': 0.11, 'qa': 0.0, 'partner': 0.63} p/full 3.8e-19
+rev2             1.66   0.80   1.34   0.24   1.06 | p90    9.6 | {'dev': 0.01, 'review': 0.02, 'qa': 0.0, 'partner': 0.68} p/full 0.0014
+rev3             1.61   0.78   1.30   0.24   1.04 | p90    9.3 | {'dev': 0.01, 'review': 0.01, 'qa': 0.0, 'partner': 0.68} p/full 0.27
+revAll           1.56   0.77   1.26   0.24   1.01 | p90    9.2 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.69} p/full 0.3
+rev2_grow2       1.87   0.94   1.57   0.24   1.43 | p90    9.9 | {'dev': 0.01, 'review': 0.09, 'qa': 0.0, 'partner': 0.64} p/full 4.3e-23
+revAll_grow2     1.59   0.77   1.29   0.24   1.01 | p90    9.5 | {'dev': 0.01, 'review': 0.01, 'qa': 0.0, 'partner': 0.69} p/full 0.62
+partner05        1.42   0.77   1.20   0.24   1.01 | p90    5.6 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.53} p/full 6.3e-14
+partner15        1.64   0.77   1.28   0.24   1.01 | p90   12.9 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.76} p/full 0.035
+partner2         1.63   0.77   1.29   0.24   1.01 | p90   16.4 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.81} p/full 0.074
+halfStrength     3.29   1.55   2.89   0.43   2.47 | p90   12.8 | {'dev': 0.02, 'review': 0.01, 'qa': 0.0, 'partner': 0.48} p/full 9.8e-113
+trust            1.67   0.80   1.36   0.24   1.07 | p90    9.5 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.68} p/full 9.5e-05
+rework15         1.64   0.78   1.27   0.24   1.03 | p90    9.7 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.69} p/full 0.013
+rework2          1.75   0.79   1.29   0.24   1.04 | p90    9.5 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.67} p/full 1.5e-11
+rework3          1.91   0.82   1.34   0.24   1.07 | p90    9.8 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.65} p/full 9.1e-32
+outage           1.92   0.86   1.51   0.25   1.14 | p90   10.7 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.62} p/full 2.1e-27
+surge_today      7.01   6.13  10.31   1.18   8.55 | p90   31.3 | {'dev': 0.15, 'review': 0.14, 'qa': 0.12, 'partner': 0.22} p/full 1e-79
+surge            1.55   0.77   1.28   0.23   1.01 | p90    9.4 | {'dev': 0.01, 'review': 0.0, 'qa': 0.0, 'partner': 0.69} p/full 0.13
+pessimistic      4.09   1.78   3.44   0.45   2.76 | p90   17.8 | {'dev': 0.03, 'review': 0.01, 'qa': 0.01, 'partner': 0.52} p/full 4e-96
+finish_today     7.88   6.47   9.59   0.96   8.06 | p90   31.6 | {'dev': 0.4, 'review': 0.01, 'qa': 0.01, 'partner': 0.21} p/full 1.2e-68
+finish           1.57   0.78   1.29   0.24   1.02 | p90    9.5 | {'dev': 0.02, 'review': 0.0, 'qa': 0.0, 'partner': 0.69} p/full 0.74
+finish_rev2      1.66   0.81   1.33   0.24   1.08 | p90    9.5 | {'dev': 0.02, 'review': 0.02, 'qa': 0.0, 'partner': 0.67} p/full 0.0027
+finish_partner   1.44   0.77   1.21   0.24   1.01 | p90    5.6 | {'dev': 0.03, 'review': 0.0, 'qa': 0.0, 'partner': 0.53} p/full 2.6e-12
+pools {'rev1': 4, 'rev2': 8, 'rev3': 12, 'revAll': 41}
+full {'12': 7.56, '13': 6.41, '14': 2.05, '15': 1.72, '16': 1.88, '17': 1.8, '18': 1.64, '19': 1.77, '20': 1.66, '21': 1.64, '22': 1.74, '23': 1.82, '24': 1.7, '25': 1.63, '26': 1.78, '27': 1.58, '28': 1.78, '29': 1.66}
+outage {'12': 7.56, '13': 6.41, '14': 2.05, '15': 1.72, '16': 1.88, '17': 1.82, '18': 5.01, '19': 4.77, '20': 1.78, '21': 1.7, '22': 1.73, '23': 1.79, '24': 1.63, '25': 1.79, '26': 1.75, '27': 1.87, '28': 1.7, '29': 1.65}
+trust {'12': 7.58, '13': 6.5, '14': 2.46, '15': 1.94, '16': 1.91, '17': 1.88, '18': 1.86, '19': 1.82, '20': 1.85, '21': 1.87, '22': 1.83, '23': 1.9, '24': 1.69, '25': 1.65, '26': 1.7, '27': 1.67, '28': 1.74, '29': 1.62}
