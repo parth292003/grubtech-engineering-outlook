@@ -3,3 +3,5 @@ src/levers/model.json
 src/levers/staff.json
 src/levers/results*.json
 src/levers/stats*.json
+src/levers/*_runs.json
+src/levers/*.log

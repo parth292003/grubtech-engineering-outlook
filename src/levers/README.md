@@ -10,3 +10,6 @@ Roll-out experiments (section "Roll-out"):
 5. `python3 stats2.py` prints the tests; `python3 pack2.py` writes `pack2.json`, embedded in `index.html` as `window.__RO`.
 
 The simulator gained, all optional and off by default: `sched` (automation levels by team and week), `facDown` (factory outage), `trust` (extra review effort at go-live), `fq` (factory rework multiplier), `rev` (only these people may approve factory work), `finishFirst` (review and QA ahead of new work) and `keepAll` (return every ticket, open or done).
+
+Stuck roll-out (table "If the roll-out gets stuck"): `node stuck.js 100` then `python3 stuck.py` writes `stuck.json`, embedded as `window.__STK`. New simulator options: `leave` (named people leave at a week), `revUntil` (approver limit ends at a week), `partnerX/partnerFrom/partnerTo` (partner slow-down window).
+Factory-risk films: scenes `fac_*` in `scenedefs.js`; `src/addrisk.js` adds their 12-run results and seeds to the theatre build.

@@ -28,6 +28,7 @@ function run(cfg){
   const leaveAt={},hireAt={},pullW={},hcT=new Set();const leave=new Set(),pulled=new Set();
   HC.forEach(h=>{const t=h.week*WEEK;hcT.add(t);if(h.d<0){ppl.filter(p=>p.z===h.s&&!p.hire&&leaveAt[p.i]==null).slice(h.d).forEach(p=>{leaveAt[p.i]=t;leave.add(p.i)})}
     else for(let k=0;k<h.d;k++){const tmpl=ppl.find(p=>p.z===h.s)||ppl[0];const np={i:ppl.length,z:h.s,w:Object.assign({},tmpl.w),last:h.s,busyUntil:0,on:false,hire:true,hrs:new Array(cfg.weeks).fill(0).map(()=>({}))};ppl.push(np);hireAt[np.i]=t}});
+  (cfg.leave||[]).forEach(l=>{const t=l.week*WEEK;hcT.add(t);leaveAt[l.i]=t;leave.add(l.i)});
   PU.forEach(u=>{ppl.filter(p=>p.z==="Integrations"&&leaveAt[p.i]==null&&!pullW[p.i]&&!p.hire).slice(0,u.n).forEach(p=>{pullW[p.i]=[u.week*WEEK,(u.week+(u.dur||6))*WEEK];pulled.add(p.i)})});
   const isLeft=(i,t)=>leaveAt[i]!=null&&t>=leaveAt[i];
   const q={};ST.forEach(s=>q[s]=[]);const H=Heap();let seq=0;const done=[];const idle=new Set(ppl.filter(p=>p.on).map(p=>p.i));
@@ -47,7 +48,7 @@ function run(cfg){
     if(st==="qa")return .25*w*(1-(a.qa||0))+.05*w*(1-(a.po||0));return 0}
   function advance(tk,t){if(!tk.steps.length){tk.t1=t;done.push(tk);if(TR)TR.push([t,5,tk.id]);return}
     const st=tk.steps.shift();
-    if(st==="partner"){const d=Math.exp(Math.log(P.partnerMed)+gauss(R));tk.wait.partner=(tk.wait.partner||0)+d;tk.inPartner=true;if(TR)TR.push([t,3,tk.id,d]);push(t+d,"resume",tk)}
+    if(st==="partner"){const d=Math.exp(Math.log(P.partnerMed)+gauss(R))*(cfg.partnerX&&t>=(cfg.partnerFrom!=null?cfg.partnerFrom:0)*WEEK&&(cfg.partnerTo==null||t<cfg.partnerTo*WEEK)?cfg.partnerX:1);tk.wait.partner=(tk.wait.partner||0)+d;tk.inPartner=true;if(TR)TR.push([t,3,tk.id,d]);push(t+d,"resume",tk)}
     else if(st==="factory"){tk.work.factory=.25;if(TR)TR.push([t,4,tk.id]);push(t+.25,"resume",tk)}
     else{tk.enq=t;tk.cur=st;const Q=q[tk.s];Q.push([FF?(st==="dev"&&!tk.rounds?20:st==="dev"?10:0)+tk.pr:tk.pr,++seq,tk,st]);Q.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);if(TR)TR.push([t,1,tk.id,st==="dev"?(tk.rounds?1:0):st==="review"?2:3]);dispatch(t)}}
   function finish(tk,st,t){const p=P.streams[tk.s],a=tk.a||{};const fq=(a.dev||0)>0?FQ:1;const rb=Math.min(.9,p.rb*(1-.6*(a.review||0))*fq),qb=Math.min(.9,p.qb*(1-.6*(a.qa||0))*fq);
@@ -56,7 +57,7 @@ function run(cfg){
     if(st==="qa"&&R()<qb){tk.rounds++;tk.steps.unshift("dev","review","qa");if(TR)TR.push([t,6,tk.id,3])}
     advance(tk,t)}
   function dispatch(t){let ids=Array.from(idle);const fr=FREE&&t>=FA+2*WEEK;if(fr)ids=ids.filter(i=>!FREE.has(i)).concat(ids.filter(i=>FREE.has(i)));for(const i of ids){const e=ppl[i];
-      const ok=x=>!(REV&&x[3]==="review"&&x[2].a&&(x[2].a.dev||0)>0&&!REV.has(i));let av=ST.filter(s=>q[s].length&&(!REV||q[s].some(ok)));if(fr&&FREE.has(i))av=av.filter(s=>q[s].length>=3);const pw=pullW[i];if(pw&&t>=pw[0]&&t<pw[1])av=av.filter(s=>s==="GC3");if(!av.length)continue;
+      const ok=x=>!(REV&&(!cfg.revUntil||t<cfg.revUntil*WEEK)&&x[3]==="review"&&x[2].a&&(x[2].a.dev||0)>0&&!REV.has(i));let av=ST.filter(s=>q[s].length&&(!REV||q[s].some(ok)));if(fr&&FREE.has(i))av=av.filter(s=>q[s].length>=3);const pw=pullW[i];if(pw&&t>=pw[0]&&t<pw[1])av=av.filter(s=>s==="GC3");if(!av.length)continue;
       let s;if(av.includes("Support")&&(e.w.Support||0)>0&&R()<.8)s="Support";
       else{const ws=av.map(x=>(e.w[x]||0)+P.cross);let r=R()*ws.reduce((a,b)=>a+b,0);s=av[av.length-1];for(let k=0;k<av.length;k++){r-=ws[k];if(r<=0){s=av[k];break}}}
       const qi=REV?q[s].findIndex(ok):0;const [pr,_,tk,st]=q[s].splice(qi,1)[0];const d=effort(tk,st)+(e.last!==s?P.switchH:0);e.last=s;

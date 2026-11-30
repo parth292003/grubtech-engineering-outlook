@@ -35,6 +35,25 @@ const SC=[
   today:{delta:{"Integrations":2}},autoOnly:true}
 ];
 
+/* factory risks: today runs as normal; the factory side gets the problem (the partner slow-down hits both sides) */
+SC.push(
+ {id:"fac_down",title:"The factory goes down for two weeks",kind:"factory",area:"Integrations",what:"Three weeks after go-live the factory stops for two weeks, and every request is built by hand again.",
+  src:"The outage is our scenario; everything else is the same simulation of your 66 people.",today:{},auto:{facDown:[EV+3,EV+5]},
+  risk:{w:EV+3,title:"The factory stops",text:"The factory is down. Every request is now scoped, built and tested by hand, as today. Watch the queues on the right.",
+   fix:"Keep a manual path ready and the factory's work in version control, so a stop costs speed for two weeks, not a backlog."}},
+ {id:"fac_approvers",title:"Only one approver a team",kind:"factory",area:"Integrations",what:"Only the most senior engineer in each team may approve the factory's work: four approvers for the whole floor.",
+  src:"Approvers are the most senior title in each team map. The limit is our scenario.",today:{},auto:{rev:[25,6,0,26]},
+  risk:{w:EV+1,title:"Four people sign off everything",text:"Every piece of factory work now waits for one of four senior people to approve it. Watch the review whiteboards on the right.",
+   fix:"Name at least three approvers in each team before go-live; in the simulation that runs as fast as no limit at all."}},
+ {id:"fac_partner",title:"Partners take twice as long",kind:"factory",area:"Integrations",what:"From the event week, delivery-app and POS partners take twice as long to answer, test and certify. It hits both sides.",
+  src:"Partner turnaround in the model is fitted to Jira; the doubling is our scenario.",today:{partnerX:2,partnerFrom:EV},
+  risk:{w:EV+2,title:"The partner sets the pace",text:"Partners now take twice as long. Today that is lost in the queues. With the factory, the internal queues are gone, so the partner is most of what is left.",
+   fix:"Give partners sandboxes and automatic contract tests; halving their turnaround cuts the slowest 1 in 10 integration requests from 9.5 to 5.6 days."}},
+ {id:"fac_trust",title:"Engineers don't trust the factory yet",kind:"factory",area:"Integrations",what:"At go-live, approvers re-check everything the factory makes and take three times as long, easing back to normal over twelve weeks.",
+  src:"The size and length of the slow start are our scenario.",today:{},auto:{trust:{m:3,weeks:12,from:EV}},
+  risk:{w:EV,title:"Checking everything three times",text:"Approvers re-check every piece of factory work, so reviews take three times as long at first. Watch how fast it settles.",
+   fix:"Start in the overloaded teams and approve against test results, not by redoing the work; trust builds within a quarter."}});
+
 const MK={spain:["Spain",["Glovo","Uber Eats","Just Eat"],250],portugal:["Portugal",["Glovo","Uber Eats","Bolt Food"],120],uk:["the United Kingdom",["Deliveroo","Uber Eats","Just Eat"],300],germany:["Germany",["Lieferando","Uber Eats","Wolt"],200]};
 for(const k in MK){const [nm,apps,locs]=MK[k],nb=Math.round(locs/10),bt=[];
   for(let b=0;b<nb;b++){const wk=EV+1+b*14/nb;bt.push({s:"Store apps",n:1,week:wk,spread:0,hours:15,tag:"b"+b},{s:"Integrations",n:1,week:wk,spread:0,hours:7,tag:"b"+b})}

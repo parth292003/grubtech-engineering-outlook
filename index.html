@@ -225,13 +225,13 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 .gtm div.m{box-shadow:inset 0 4px 0 var(--ps)}.gkey{display:inline-block;width:22px;height:4px;background:var(--ps);vertical-align:3px;margin-right:8px}
 @media(max-width:900px){.gtm{grid-template-columns:1fr 1fr}.gtm div{border-bottom:1px solid var(--hair)}}
 .films{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-#filmsRev{grid-template-columns:1fr}#filmsRev .fcol{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#films{grid-template-columns:repeat(3,1fr)}
-@media(max-width:860px){.films,#films,#filmsRev .fcol{grid-template-columns:1fr}}
-.fcol h3{font-size:17px;margin:0 0 8px}.fcol.grow h3{color:var(--pg)}.fcol.save h3{color:var(--ps)}.fcol.win h3{color:var(--pw)}
+#filmsRev{grid-template-columns:1fr}#filmsRev .fcol{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#films{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){#films{grid-template-columns:1fr 1fr}}@media(max-width:860px){.films,#films,#filmsRev .fcol{grid-template-columns:1fr}}
+.fcol h3{font-size:17px;margin:0 0 8px}.fcol.grow h3{color:var(--pg)}.fcol.save h3{color:var(--ps)}.fcol.win h3{color:var(--pw)}.fcol.fac h3{color:var(--red)}
 .film{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;text-decoration:none;color:var(--text);cursor:pointer}
 .film:hover,.film:focus-visible{border-color:var(--text)}
 .film .pl{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--fc);color:#fff;font-size:14px}
-.fcol.grow .film{--fc:var(--pg)}.fcol.save .film{--fc:var(--ps)}.fcol.win .film{--fc:var(--pw)}
+.fcol.grow .film{--fc:var(--pg)}.fcol.save .film{--fc:var(--ps)}.fcol.win .film{--fc:var(--pw)}.fcol.fac .film{--fc:var(--red)}
 .film b{display:block;font-size:15px}.film span{display:block;font-size:13px;color:var(--sub)}.film em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--fc);margin-top:2px}
 
 /* process optimisation sections */
@@ -258,6 +258,29 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 .rpb.hl .rbar i{background:var(--green)}.rpb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.rpb .ds{grid-column:1/-1;color:var(--faint);font-size:12px;margin-top:-3px}
 .rgt text{font-size:11px;fill:var(--sub)}
 @media(max-width:760px){.rpb{grid-template-columns:1fr 1.4fr 40px}}
+.rk-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hair);border-radius:12px;overflow:hidden;margin:16px 0}
+.rk-sum div{background:var(--card);padding:14px 16px}.rk-sum span{display:block;font-size:13px;color:var(--sub)}.rk-sum b{font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rkg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rkc{border:1px solid var(--hair);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.rkc h4{margin:0;font-size:16px;line-height:1.3}.rkc .p{font-size:13.5px;color:var(--sub);margin:0}
+.rkm{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12.5px;font-variant-numeric:tabular-nums}
+.rkm .rb{height:8px;background:var(--hair);border-radius:4px;overflow:hidden}.rkm .rb i{display:block;height:100%;border-radius:4px}
+.rkm span{color:var(--sub)}.rkm b{text-align:right}
+.rkf{border-top:1px solid var(--hair);padding-top:10px;font-size:13.5px}.rkf b{display:block;font-size:12px;color:var(--green);margin-bottom:2px}
+.rkf em{display:block;font-style:normal;font-weight:600;margin-top:4px;color:var(--text)}
+.rkc a.w{font-size:13px;color:var(--blue);text-decoration:none;font-weight:600;margin-top:auto}.rkc a.w:hover{text-decoration:underline}
+@media(max-width:980px){.rkg{grid-template-columns:1fr 1fr}}@media(max-width:640px){.rkg,.rk-sum{grid-template-columns:1fr}}
+.lib-t td:nth-child(2){text-align:left;color:var(--sub);font-size:14px}.lib-t td:nth-child(3){text-align:left}.lib-t th:nth-child(2),.lib-t th:nth-child(3){text-align:left}
+.lib-t td a{color:var(--blue);text-decoration:none;font-size:14px}.lib-t tr.grp td{font-weight:700;font-size:13px;color:var(--sub);padding-top:18px;border-bottom:1px solid var(--line)}
+.lib-k{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.lib-k .card b{display:block;font-size:34px;letter-spacing:-.02em}.lib-k .card span{font-size:13px;color:var(--sub)}
+@media(max-width:760px){.lib-k{grid-template-columns:1fr 1fr}}
+.part{display:flex;gap:18px;align-items:flex-start;margin:88px 0 -8px;padding-top:28px;border-top:2px solid var(--text)}
+.part .pn{font-size:15px;font-weight:700;width:34px;height:34px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;flex:none;margin-top:4px}
+.part h2{margin:0;font-size:clamp(28px,3.6vw,40px)}.part p{margin:6px 0 0;color:var(--sub);font-size:17px;max-width:720px}
+.howto{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:18px;font-size:13px;color:var(--sub)}.howto b{color:var(--text)}
+.howto span{display:inline-flex;align-items:center;gap:6px}.howto i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.stk td:nth-child(1){text-align:left;font-weight:600}.stk td:nth-child(2),.stk td:nth-child(6){text-align:left;font-weight:400;color:var(--sub)}.stk th:nth-child(2),.stk th:nth-child(6){text-align:left}
+.stk td:nth-child(6){min-width:240px}.stk tr.ref td{color:var(--sub);font-weight:400;border-top:2px solid var(--line)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -265,14 +288,12 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <body>
 <nav><div class="wrap" id="nav">
   <b>Engineering Outlook</b>
-  <a href="#overview">Overview</a><a href="#findings">Findings</a><a href="#patterns">Patterns</a><a href="#levers">Where to optimise</a><a href="#stats">Statistics</a><a href="#flow">Optimal flow</a><a href="#rollout">Roll-out</a><a href="#pipeline">Workflow</a><a href="#whatif">Simulations</a><a href="#theatre">Theatre</a><a href="#method">Method</a>
+  <a href="#overview">The answer</a><a href="#p1">What's wrong</a><a href="#p2">What changes</a><a href="#p3">Roll-out</a><a href="#p4">Risks</a><a href="#p5">Theatre</a><a href="#ev">Evidence</a>
   <a href="review.html" target="_blank" rel="noopener">Review pack ↗</a>
   <button id="themeBtn" class="thm" type="button" aria-label="Switch theme"></button>
 </div></nav>
 
 <main class="wrap">
-
-<!-- 1 OVERVIEW -->
 <section id="overview" class="hero">
   <p class="eyebrow">GrubTech engineering: a process analysis</p>
   <h1>Where your engineering<br>process loses time</h1>
@@ -294,9 +315,16 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
       <p class="src">Today: 94% of the 6.9-day median is waiting, in the backlog and queues (GrubTech Jira). With the factory: waiting for a reviewer to be free. <span class="est">estimate</span></p>
     </div>
   </div>
+<div class="howto"><b>How to read this page</b><span><i style="background:var(--grey)"></i>Grey or orange: today</span><span><i style="background:var(--green)"></i>Green: with the software factory</span><span><em class="est">model</em> simulated, 100 runs unless stated</span><span><em class="est">estimate</em> our assumption</span><span>▶ plays it in the theatre</span></div>
 </section>
 
-<!-- 2 MONEY -->
+<div class="part" id="p1"><span class="pn">1</span><div><h2>What's wrong today</h2><p>Six facts from your own Jira, and where the money goes.</p></div></div>
+<section id="findings">
+  <p class="eyebrow">Findings from your Jira</p>
+  <h2>Six patterns in the data</h2>
+  <p class="lede">What each one costs your engineering teams, and the fix.</p>
+  <div class="grid g3" id="finds"></div>
+</section>
 <section id="money">
   <p class="eyebrow">Where engineering time goes</p>
   <h2>$140k a month of engineering, by team</h2>
@@ -311,23 +339,18 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   </div>
 </section>
 
-<!-- 3 FINDINGS -->
-<section id="findings">
-  <p class="eyebrow">Findings from your Jira</p>
-  <h2>Six patterns in the data</h2>
-  <p class="lede">What each one costs your engineering teams, and the fix.</p>
-  <div class="grid g3" id="finds"></div>
+<div class="part" id="p2"><span class="pn">2</span><div><h2>What the factory changes</h2><p>The flow today and with the factory, which fix matters most, and the time it frees.</p></div></div>
+<section id="flow">
+  <p class="eyebrow">How it should work</p>
+  <h2>An automated engineering flow, step by step</h2>
+  <p class="lede">The same integration request, today and in an engineering flow built around the software factory. Today's days are the simulated average per request; the factory flow is the per-ticket estimate from the Software Factory Impact Report.</p>
+  <div class="card"><h3 style="margin-bottom:12px">Today</h3><div class="flow" id="flT"></div><p class="small" id="flTn" style="margin:12px 0 0"></p></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-bottom:12px">With the software factory</h3><div class="flow f" id="flF"></div><p class="small" id="flFn" style="margin:12px 0 0"></p></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Five rules the data points to</h3><ol class="small rules" id="rules"></ol></div>
+    <div class="card"><h3>Automation levels in the model</h3><p class="small" style="margin:4px 0 10px">Share of each step's effort the factory takes on. These are our estimates; the lever tests above show which ones matter most.</p><div class="tw"><table class="rt st" id="alTab"></table></div></div>
+  </div>
 </section>
-
-<!-- PATTERNS (simulation) -->
-<section id="patterns">
-  <p class="eyebrow">Patterns the simulation found</p>
-  <h2>Eight things the averages hide</h2>
-  <p class="lede">We ran your 66 engineers through <b>100 simulated half-years</b> for every setting below, with the same random seeds on each side, and compared the results statistically. These patterns don't show in a Jira report, because they come from how the queues interact.</p>
-  <div class="grid g2" id="pats"></div>
-</section>
-
-<!-- LEVERS -->
 <section id="levers">
   <p class="eyebrow">Where process optimisation happens</p>
   <h2>Each fix tested on its own</h2>
@@ -345,98 +368,6 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
       <span class="src">p: chance of a difference this large if the lever did nothing. d: Cohen's effect size (0.2 small, 0.5 medium, 0.8 large). <span class="est">model</span></span></div>
   </div>
 </section>
-
-<!-- STATISTICS -->
-<section id="stats">
-  <p class="eyebrow">The statistics</p>
-  <h2>Lead times as distributions, not single numbers</h2>
-  <p class="lede">An average hides what matters to a partner waiting on a fix: how wide the spread is and how long the tail runs. These charts show the whole distribution, from the simulation.</p>
-  <div class="card">
-    <h3>Integration lead time per request, on a log scale</h3>
-    <p class="small" style="margin:4px 0 10px">Bars are every simulated request; the curve is the fitted normal distribution of log lead time (a log-normal fit). The dashed lines mark the median and the slowest 10%. Hover the chart for the share of requests at each length.</p>
-    <div class="seg" id="hSeg"><button data-k="base" class="on">Today</button><button data-k="full">With the factory</button><button data-k="partner">Factory + faster partner turnaround</button><button data-k="cmp">Compare all three</button></div>
-    <div id="hist" style="margin-top:10px"></div>
-    <div class="grid g3 hstat" id="hStat"></div>
-    <span class="src">About 37,000 simulated integration requests per setting (100 runs). <span class="est">model</span></span>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>How much a result moves from run to run</h3><p class="small" style="margin:4px 0 10px">Each curve is the normal approximation of the typical (median) integration lead time over 100 simulated half-years; the ticks under it are the 100 actual results. Curves that don't overlap are clearly different. Pick a team, hover a curve for its numbers, and click a legend item to hide it.</p><div class="seg" id="nSeg" style="margin-bottom:8px"></div><div id="norms"></div><div class="legend" id="nLeg" style="margin-top:8px"></div>
-      <span class="src">Normal curve with each setting's mean and standard deviation. The real results lean slightly right (Shapiro–Wilk p &lt; 0.05), so the ticks are shown too. <span class="est">model</span></span></div>
-    <div class="card"><h3>More automation, diminishing returns</h3><p class="small" style="margin:4px 0 10px">Every lever scaled together from none to the full factory. The shaded band is the 95% confidence interval. Drag the slider or click a point.</p><div id="dose"></div><div class="dsl"><input type="range" id="dSl" min="0" max="5" step="1" value="5" aria-label="Automation level"><p class="small" id="dRead" style="margin:6px 0 0"></p></div>
-      <span class="src">50 runs per level. <span class="est">model</span></span></div>
-  </div>
-  <div class="card" style="margin-top:16px"><h3>Every team, today and with the factory</h3><div class="tw"><table class="rt st" id="tmTab"></table></div>
-    <span class="src">Median and p90 lead time in calendar days, averaged over 100 runs each. Change is the median, with its 95% confidence interval. <span class="est">model</span></span></div>
-</section>
-
-<!-- OPTIMAL FLOW -->
-<section id="flow">
-  <p class="eyebrow">How it should work</p>
-  <h2>An automated engineering flow, step by step</h2>
-  <p class="lede">The same integration request, today and in an engineering flow built around the software factory. Today's days are the simulated average per request; the factory flow is the per-ticket estimate from the Software Factory Impact Report.</p>
-  <div class="card"><h3 style="margin-bottom:12px">Today</h3><div class="flow" id="flT"></div><p class="small" id="flTn" style="margin:12px 0 0"></p></div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-bottom:12px">With the software factory</h3><div class="flow f" id="flF"></div><p class="small" id="flFn" style="margin:12px 0 0"></p></div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>Five rules the data points to</h3><ol class="small rules" id="rules"></ol></div>
-    <div class="card"><h3>Automation levels in the model</h3><p class="small" style="margin:4px 0 10px">Share of each step's effort the factory takes on. These are our estimates; the lever tests above show which ones matter most.</p><div class="tw"><table class="rt st" id="alTab"></table></div></div>
-  </div>
-</section>
-
-<!-- ROLL-OUT: four CEO questions, each answered by simulation -->
-<section id="rollout">
-  <p class="eyebrow">Rolling it out</p>
-  <h2>Four questions before switching it on</h2>
-  <p class="lede">Each answer comes from the same simulation of your 66 people: 100 simulated half-years per setting, with the same random seeds on every side. The plans differ only in what goes live, in which team, and when.</p>
-  <div class="grid g2 roq" id="roSum"></div>
-
-  <div class="card ro" id="ro1">
-    <p class="roq-n">1 · Where do we start, and in what order?</p>
-    <h3 class="roh">Start with the overloaded teams, and switch on the whole flow there, not one tool at a time</h3>
-    <div class="grid g2" style="margin-top:14px">
-      <div><p class="small" style="margin:0 0 10px">Share of the full benefit each plan captures in its first 90 days. Stages go live every six weeks.</p><div id="roPlans"></div></div>
-      <div><p class="small" style="margin:0 0 6px">Typical request across all engineering teams, by the week it was created. Week 0 is go-live.</p><div class="seg" id="roPSeg"></div><div id="roCurve" style="margin-top:8px"></div></div>
-    </div>
-    <ul class="small roi" id="roI1"></ul>
-    <span class="src">Plans run 100 times each over 26 weeks after go-live, all teams' requests counted, including any still open at the end. "Full benefit" is everything switched on at once in week 0; the model does not include the learning a team needs, so a staged plan carries less risk for a few points less. <span class="est">model</span></span>
-  </div>
-
-  <div class="card ro" id="ro2">
-    <p class="roq-n">2 · What breaks next?</p>
-    <h3 class="roh">Not the engineers. The partner, and then the people who approve the factory's work</h3>
-    <div class="grid g2" style="margin-top:14px">
-      <div><p class="small" style="margin:0 0 10px">Where a typical integration request's time goes.</p><div id="roWait"></div></div>
-      <div><p class="small" style="margin:0 0 10px">Typical request across the four engineering teams as the workload grows, same 66 people. Today's line stops at 1.5×: past that the backlog never clears.</p><div id="roGrow"></div></div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div><p class="small" style="margin:0 0 10px">If only senior engineers may approve factory work: typical integration request by size of the approver bench.</p><div id="roRev"></div></div>
-      <div><p class="small" style="margin:0 0 10px">If partners get slower: slowest 1 in 10 integration requests, with the factory.</p><div id="roPart"></div></div>
-    </div>
-    <ul class="small roi" id="roI2"></ul>
-    <span class="src">Factory on from week 14 of each run; requests created in weeks 14 to 30; 100 runs per setting. Workload grows evenly across teams. Approvers are the most senior engineering, QA and architect titles in each team map; support has none and is unaffected. <span class="est">model</span></span>
-  </div>
-
-  <div class="card ro" id="ro3">
-    <p class="roq-n">3 · How do operations get better from there?</p>
-    <h3 class="roh">Speed up the partner hand-off and keep a bench of approvers; process rules alone change little</h3>
-    <div class="tw" style="margin-top:14px"><table class="rt st" id="roOps"></table></div>
-    <ul class="small roi" id="roI3"></ul>
-    <span class="src">"Finish before you start": review and QA work always goes ahead of new work in the queue. Faster partner: partner turnaround halved (sandboxes and contract tests, our assumption). 100 runs per setting; p from Welch's t-test against the row it changes. <span class="est">model</span></span>
-  </div>
-
-  <div class="card ro" id="ro4">
-    <p class="roq-n">4 · What can go wrong?</p>
-    <h3 class="roh">Even with everything going wrong at once, the flow stays faster than today</h3>
-    <div class="grid g2" style="margin-top:14px">
-      <div class="tw"><table class="rt st" id="roRisk"></table></div>
-      <div><p class="small" style="margin:0 0 6px">Typical integration request by the week it was created, around go-live.</p><div class="legend" id="roOLeg"></div><div id="roOut"></div></div>
-    </div>
-    <ul class="small roi" id="roI4"></ul>
-    <span class="src">Each risk is our assumption, applied on top of the full factory; 100 runs each. Half strength: every automation level halved. Triple checks: approvers spend three times as long on factory work at go-live, back to normal over 12 weeks. Factory down: weeks 4 and 5 after go-live run fully by hand. Support surge: three times the incidents for four weeks. <span class="est">model</span></span>
-  </div>
-</section>
-
-
-<!-- SAVE: savings ramp from the pipeline -->
 <section id="savings">
   <p class="eyebrow">Capacity</p>
   <h2>How much engineering time automation frees</h2>
@@ -448,15 +379,6 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   <p class="small" style="margin-top:14px">Freed time is capacity, not a headcount cut: it is what lets the same team open new markets in weeks.</p>
   <span class="src">Figures after the factory's running cost (4.3% of pay). Steps and time shares: GrubTech workflow map (BPMN part 2); automation levels: our estimates. <span class="est">estimate</span></span>
 </section>
-
-<section id="pipeline">
-  <p class="eyebrow">Your workflow, step by step</p>
-  <h2>Every step of the workflow</h2>
-  <p class="lede">Your end-to-end workflow, from scoping to support. Each step costs people's time; move the slider or switch on automation for a step and watch the hours move from people to the factory.</p>
-  <div class="pipeframe"><iframe id="pipeFrame" src="pipeline.html" title="End-to-end workflow pipeline" loading="lazy"></iframe></div>
-</section>
-
-<!-- 4 CAPACITY -->
 <section id="capacity">
   <p class="eyebrow">Capacity</p>
   <h2>How much your teams can take</h2>
@@ -465,8 +387,6 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   <div class="grid g3" id="caps" style="margin-top:16px"></div>
   <p class="src" style="margin-top:14px">Model: 66 people from your team map, each with their time split across teams; ticket arrivals and effort fitted to six months of Jira; 12 simulated runs. Load = engineer hours spent on the team's tickets ÷ hours the team has for tickets (about 35% of a 40-hour week; the rest is meetings, planning and other work). Estimate.</p>
 </section>
-
-<!-- 5 WHAT IF -->
 <section id="whatif">
   <p class="eyebrow">Simulations</p>
   <h2>When the floor gets hit</h2>
@@ -508,7 +428,72 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   </details>
 </section>
 
-<!-- 7 NEXT -->
+<div class="part" id="p3"><span class="pn">3</span><div><h2>How to roll it out</h2><p>The order to switch it on, what breaks next, and what a stuck roll-out costs.</p></div></div>
+<section id="rollout">
+  <p class="eyebrow">Rolling it out</p>
+  <h2>Where to start, what breaks next, how it gets better</h2>
+  <p class="lede">Each answer comes from the same simulation of your 66 people: 100 simulated half-years per setting, with the same random seeds on every side. The plans differ only in what goes live, in which team, and when.</p>
+  
+
+  <div class="card ro" id="ro1">
+    <p class="roq-n">Where do we start, and in what order?</p>
+    <h3 class="roh">Start with the overloaded teams, and switch on the whole flow there, not one tool at a time</h3>
+    <div class="grid g2" style="margin-top:14px">
+      <div><p class="small" style="margin:0 0 10px">Share of the full benefit each plan captures in its first 90 days. Stages go live every six weeks.</p><div id="roPlans"></div></div>
+      <div><p class="small" style="margin:0 0 6px">Typical request across all engineering teams, by the week it was created. Week 0 is go-live.</p><div class="seg" id="roPSeg"></div><div id="roCurve" style="margin-top:8px"></div></div>
+    </div>
+    <ul class="small roi" id="roI1"></ul>
+    <span class="src">Plans run 100 times each over 26 weeks after go-live, all teams' requests counted, including any still open at the end. "Full benefit" is everything switched on at once in week 0; the model does not include the learning a team needs, so a staged plan carries less risk for a few points less. <span class="est">model</span></span>
+  </div>
+
+  <div class="card ro" id="ro2">
+    <p class="roq-n">What breaks next?</p>
+    <h3 class="roh">Not the engineers. The partner, and then the people who approve the factory's work</h3>
+    <div class="grid g2" style="margin-top:14px">
+      <div><p class="small" style="margin:0 0 10px">Where a typical integration request's time goes.</p><div id="roWait"></div></div>
+      <div><p class="small" style="margin:0 0 10px">Typical request across the four engineering teams as the workload grows, same 66 people. Today's line stops at 1.5×: past that the backlog never clears.</p><div id="roGrow"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div><p class="small" style="margin:0 0 10px">If only senior engineers may approve factory work: typical integration request by size of the approver bench.</p><div id="roRev"></div></div>
+      <div><p class="small" style="margin:0 0 10px">If partners get slower: slowest 1 in 10 integration requests, with the factory.</p><div id="roPart"></div></div>
+    </div>
+    <ul class="small roi" id="roI2"></ul>
+    <span class="src">Factory on from week 14 of each run; requests created in weeks 14 to 30; 100 runs per setting. Workload grows evenly across teams. Approvers are the most senior engineering, QA and architect titles in each team map; support has none and is unaffected. <span class="est">model</span></span>
+  </div>
+
+  <div class="card ro" id="ro3">
+    <p class="roq-n">How do operations get better from there?</p>
+    <h3 class="roh">Speed up the partner hand-off and keep a bench of approvers; process rules alone change little</h3>
+    <div class="tw" style="margin-top:14px"><table class="rt st" id="roOps"></table></div>
+    <ul class="small roi" id="roI3"></ul>
+    <span class="src">"Finish before you start": review and QA work always goes ahead of new work in the queue. Faster partner: partner turnaround halved (sandboxes and contract tests, our assumption). 100 runs per setting; p from Welch's t-test against the row it changes. <span class="est">model</span></span>
+  </div>
+
+  <div class="card ro" id="ro5">
+    <p class="roq-n">If the roll-out gets stuck</p>
+    <h3 class="roh">A six-week slip costs more than any single failure: about $29k of engineer time</h3>
+    <p class="small" style="margin:8px 0 0;max-width:820px">Each problem hits the recommended plan (store apps and platform first, integrations at week 6, GC3 and support at week 12) during the first 12 weeks. Days added are to a typical integration request in the first 90 days; cost is the extra engineer time.</p>
+    <div class="tw" style="margin-top:14px"><table class="rt st stk" id="stkTab"></table></div>
+    <span class="src">100 runs per row, paired with the plan on the same random seeds; requests created in the 20 weeks after go-live, including any still open. Engineer cost at $13.25 an hour (monthly pay ÷ 66 people ÷ 160 h). Problems are our scenarios. The model has no loss of system knowledge when people leave. <span class="est">model</span></span>
+  </div>
+
+</section>
+
+<div class="part" id="p4"><span class="pn">4</span><div><h2>What can go wrong</h2><p>Six problems after go-live, each with its fix.</p></div></div>
+<section id="risks">
+  <p class="eyebrow">What can go wrong</p>
+  <h2>Six things that can go wrong after go-live, and the fix for each</h2>
+  <p class="lede">Each problem played through the same simulation on top of the full factory. None of them takes the flow back to today.</p>
+  <div class="card ro" id="ro4">
+    
+    <div class="rk-sum" id="rkSum"></div>
+    <div class="rkg" id="rkGrid"></div>
+    <span class="src">Each problem is our assumption, applied on top of the full factory, 100 simulated half-years each; the fixes are tested the same way. Typical = median integration request. "Watch" plays the problem in the theatre: today on the left, the factory with the problem on the right. <span class="est">model</span></span>
+  </div>
+
+</section>
+
+<div class="part" id="p5"><span class="pn">5</span><div><h2>See it happen</h2><p>Every scenario as a film: today on the left, the factory on the right.</p></div></div>
 <section id="theatre">
   <p class="eyebrow">Simulation</p>
   <h2>The office, live</h2>
@@ -516,6 +501,49 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   <div class="thwrap"><div class="thposter" id="thPoster"><p>The theatre loads when you start it, so the rest of this page stays fast.</p><button class="btn pri" id="thStart" type="button">▶ Start the theatre</button></div><div class="thbar"><span>What-if theatre</span><button class="btn thfs" id="thFs" type="button">Expand to full window</button></div><iframe id="thFrame" title="What-if theatre" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
 </section>
 
+<div class="part" id="ev"><span class="pn">+</span><div><h2>Evidence</h2><p>For anyone who asks how we know: the patterns behind the averages, the statistics, the full workflow, every simulation and the method.</p></div></div>
+<section id="patterns">
+  <p class="eyebrow">Patterns the simulation found</p>
+  <h2>Eight things the averages hide</h2>
+  <p class="lede">We ran your 66 engineers through <b>100 simulated half-years</b> for every setting below, with the same random seeds on each side, and compared the results statistically. These patterns don't show in a Jira report, because they come from how the queues interact.</p>
+  <div class="grid g2" id="pats"></div>
+</section>
+<section id="stats">
+  <p class="eyebrow">The statistics</p>
+  <h2>Lead times as distributions, not single numbers</h2>
+  <p class="lede">An average hides what matters to a partner waiting on a fix: how wide the spread is and how long the tail runs. These charts show the whole distribution, from the simulation.</p>
+  <div class="card">
+    <h3>Integration lead time per request, on a log scale</h3>
+    <p class="small" style="margin:4px 0 10px">Bars are every simulated request; the curve is the fitted normal distribution of log lead time (a log-normal fit). The dashed lines mark the median and the slowest 10%. Hover the chart for the share of requests at each length.</p>
+    <div class="seg" id="hSeg"><button data-k="base" class="on">Today</button><button data-k="full">With the factory</button><button data-k="partner">Factory + faster partner turnaround</button><button data-k="cmp">Compare all three</button></div>
+    <div id="hist" style="margin-top:10px"></div>
+    <div class="grid g3 hstat" id="hStat"></div>
+    <span class="src">About 37,000 simulated integration requests per setting (100 runs). <span class="est">model</span></span>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>How much a result moves from run to run</h3><p class="small" style="margin:4px 0 10px">Each curve is the normal approximation of the typical (median) integration lead time over 100 simulated half-years; the ticks under it are the 100 actual results. Curves that don't overlap are clearly different. Pick a team, hover a curve for its numbers, and click a legend item to hide it.</p><div class="seg" id="nSeg" style="margin-bottom:8px"></div><div id="norms"></div><div class="legend" id="nLeg" style="margin-top:8px"></div>
+      <span class="src">Normal curve with each setting's mean and standard deviation. The real results lean slightly right (Shapiro–Wilk p &lt; 0.05), so the ticks are shown too. <span class="est">model</span></span></div>
+    <div class="card"><h3>More automation, diminishing returns</h3><p class="small" style="margin:4px 0 10px">Every lever scaled together from none to the full factory. The shaded band is the 95% confidence interval. Drag the slider or click a point.</p><div id="dose"></div><div class="dsl"><input type="range" id="dSl" min="0" max="5" step="1" value="5" aria-label="Automation level"><p class="small" id="dRead" style="margin:6px 0 0"></p></div>
+      <span class="src">50 runs per level. <span class="est">model</span></span></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Every team, today and with the factory</h3><div class="tw"><table class="rt st" id="tmTab"></table></div>
+    <span class="src">Median and p90 lead time in calendar days, averaged over 100 runs each. Change is the median, with its 95% confidence interval. <span class="est">model</span></span></div>
+</section>
+<section id="pipeline">
+  <p class="eyebrow">Your workflow, step by step</p>
+  <h2>Every step of the workflow</h2>
+  <p class="lede">Your end-to-end workflow, from scoping to support. Each step costs people's time; move the slider or switch on automation for a step and watch the hours move from people to the factory.</p>
+  <div class="pipeframe"><iframe id="pipeFrame" src="pipeline.html" title="End-to-end workflow pipeline" loading="lazy"></iframe></div>
+</section>
+<section id="library">
+  <p class="eyebrow">Simulation library</p>
+  <h2>Every simulation behind this page</h2>
+  <p class="lede">One list of every setting we ran through the model of your 66 people, what we changed, and what came out. Pick a group, or open the section where each one is explained.</p>
+  <div class="lib-k" id="libK"></div>
+  <div class="seg" id="libSeg"></div>
+  <div class="card" style="margin-top:12px"><div class="tw"><table class="rt lib-t" id="libTab"></table></div>
+    <span class="src">All settings use the same model, fitted to six months of your Jira and your team map, and the same random seeds on every side. Films use 12 runs; everything else 100 (50 for the automation-level curve). <span class="est">model</span></span></div>
+</section>
 <section id="method">
   <p class="eyebrow">Method</p>
   <h2>How this was measured</h2>
@@ -532,7 +560,6 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
       <li>Differences tested with Welch's t-test, with 95% confidence intervals and Cohen's d; ticket lead times fitted with a log-normal distribution. The scenario films use 12 runs, so their figures differ slightly from the 100-run figures, within the run-to-run spread.</li></ul></div>
   </div>
 </section>
-
 <footer>
   <p><b>How to read the numbers.</b> <span class="fact">fact</span> numbers come straight from your Jira export or team map. <span class="est">estimate</span> or <span class="est">model</span> numbers come from our simulation (a discrete-event model of your 66 people, fitted to your Jira, 12 runs per scene) or from our workflow estimates. The model reproduces the real 2025 Keeta build: 68 simulated days against 73 real days.</p>
   <p>Job titles and team structure supplied by GrubTech. No individual names are used. Prepared by XSIDL, November 2026.</p>
@@ -755,12 +782,13 @@ function render3d(){if(!G||!window.__FLV)return;if(flyT){G.cam.position.lerp(fly
 
 
 /* ---------- grow: map, regions, sales pipeline ---------- */
-const RESM={"market_spain":{"today":{"proj":{"days":67.9,"hours":2208},"market":{"open":67.87602719680575,"all":80.39455965968689,"l60":0,"l90":180,"l120":250},"win":{"Integrations":75.82,"GC3":4.5,"Store apps":11.19,"Support":0.91,"Other":5.93},"median":{"Integrations":60.13,"GC3":4.32,"Store apps":14,"Support":0.91,"Other":7.81}},"auto":{"proj":{"days":15.5,"hours":556},"market":{"open":15.545191649226473,"all":29.394980547407634,"l60":130,"l90":200,"l120":250},"win":{"Integrations":1.78,"GC3":0.8,"Store apps":1.27,"Support":0.24,"Other":1.04},"median":{"Integrations":1.7,"GC3":0.8,"Store apps":1.23,"Support":0.24,"Other":1.02}}},"market_portugal":{"today":{"proj":{"days":66.1,"hours":1928},"market":{"open":66.09637517176277,"all":80.42320007707642,"l60":0,"l90":90,"l120":120},"win":{"Integrations":71.42,"GC3":6.04,"Store apps":9.1,"Support":0.94,"Other":9},"median":{"Integrations":47.46,"GC3":7.56,"Store apps":9.56,"Support":0.94,"Other":8.29}},"auto":{"proj":{"days":15.4,"hours":450},"market":{"open":15.36063183241448,"all":29.48036722452297,"l60":70,"l90":100,"l120":120},"win":{"Integrations":1.88,"GC3":0.78,"Store apps":1.32,"Support":0.25,"Other":1},"median":{"Integrations":1.69,"GC3":0.78,"Store apps":1.24,"Support":0.24,"Other":1.01}}},"market_uk":{"today":{"proj":{"days":67.5,"hours":2382},"market":{"open":67.45911329048475,"all":81.34018522358522,"l60":0,"l90":210,"l120":300},"win":{"Integrations":79.94,"GC3":6.64,"Store apps":17.48,"Support":0.95,"Other":6.18},"median":{"Integrations":64.74,"GC3":5.82,"Store apps":20.26,"Support":0.95,"Other":7.11}},"auto":{"proj":{"days":15.6,"hours":580},"market":{"open":15.55221850209964,"all":29.110530060240308,"l60":150,"l90":240,"l120":300},"win":{"Integrations":1.69,"GC3":0.83,"Store apps":1.27,"Support":0.24,"Other":1.03},"median":{"Integrations":1.66,"GC3":0.79,"Store apps":1.24,"Support":0.24,"Other":1.01}}},"market_germany":{"today":{"proj":{"days":66.4,"hours":2087},"market":{"open":66.42860486955436,"all":80.39340881628235,"l60":0,"l90":140,"l120":200},"win":{"Integrations":71.91,"GC3":6.94,"Store apps":10,"Support":0.9,"Other":9.02},"median":{"Integrations":61.67,"GC3":5.94,"Store apps":11.23,"Support":0.92,"Other":9.72}},"auto":{"proj":{"days":15.5,"hours":508},"market":{"open":15.545191649226473,"all":29.429335944634488,"l60":110,"l90":170,"l120":200},"win":{"Integrations":1.71,"GC3":0.78,"Store apps":1.29,"Support":0.25,"Other":1.01},"median":{"Integrations":1.64,"GC3":0.78,"Store apps":1.25,"Support":0.24,"Other":0.99}}}},RESX={"new_app":{"t":67.7,"a":15,"wt":17.81,"wa":1.8},"api_change":{"t":14.4,"a":13.9,"wt":8.27,"wa":1.73},"chain":{"t":32.9,"a":21.8,"wt":8.23,"wa":1.53},"country":{"t":77.2,"a":25.3,"wt":70.29,"wa":1.53},"ramadan":{"t":null,"a":null,"wt":7.92,"wa":1.62},"outage":{"t":13.3,"a":8.5,"wt":7.92,"wa":1.62},"leaves":{"t":null,"a":null,"wt":7.38,"wa":1.62},"gc3":{"t":96.5,"a":34.7,"wt":60.04,"wa":1.78},"support":{"t":null,"a":null,"wt":7.22,"wa":1.51},"webhooks":{"t":16.8,"a":10.7,"wt":7.57,"wa":1.6},"hire":{"t":null,"a":null,"wt":6.54,"wa":1.67},"market_spain":{"t":67.9,"a":15.5,"wt":75.82,"wa":1.78},"market_portugal":{"t":66.1,"a":15.4,"wt":71.42,"wa":1.88},"market_uk":{"t":67.5,"a":15.6,"wt":79.94,"wa":1.69},"market_germany":{"t":66.4,"a":15.5,"wt":71.91,"wa":1.71}};
+const RESM={"market_spain":{"today":{"proj":{"days":67.9,"hours":2208},"market":{"open":67.87602719680575,"all":80.39455965968689,"l60":0,"l90":180,"l120":250},"win":{"Integrations":75.82,"GC3":4.5,"Store apps":11.19,"Support":0.91,"Other":5.93},"median":{"Integrations":60.13,"GC3":4.32,"Store apps":14,"Support":0.91,"Other":7.81}},"auto":{"proj":{"days":15.5,"hours":556},"market":{"open":15.545191649226473,"all":29.394980547407634,"l60":130,"l90":200,"l120":250},"win":{"Integrations":1.78,"GC3":0.8,"Store apps":1.27,"Support":0.24,"Other":1.04},"median":{"Integrations":1.7,"GC3":0.8,"Store apps":1.23,"Support":0.24,"Other":1.02}}},"market_portugal":{"today":{"proj":{"days":66.1,"hours":1928},"market":{"open":66.09637517176277,"all":80.42320007707642,"l60":0,"l90":90,"l120":120},"win":{"Integrations":71.42,"GC3":6.04,"Store apps":9.1,"Support":0.94,"Other":9},"median":{"Integrations":47.46,"GC3":7.56,"Store apps":9.56,"Support":0.94,"Other":8.29}},"auto":{"proj":{"days":15.4,"hours":450},"market":{"open":15.36063183241448,"all":29.48036722452297,"l60":70,"l90":100,"l120":120},"win":{"Integrations":1.88,"GC3":0.78,"Store apps":1.32,"Support":0.25,"Other":1},"median":{"Integrations":1.69,"GC3":0.78,"Store apps":1.24,"Support":0.24,"Other":1.01}}},"market_uk":{"today":{"proj":{"days":67.5,"hours":2382},"market":{"open":67.45911329048475,"all":81.34018522358522,"l60":0,"l90":210,"l120":300},"win":{"Integrations":79.94,"GC3":6.64,"Store apps":17.48,"Support":0.95,"Other":6.18},"median":{"Integrations":64.74,"GC3":5.82,"Store apps":20.26,"Support":0.95,"Other":7.11}},"auto":{"proj":{"days":15.6,"hours":580},"market":{"open":15.55221850209964,"all":29.110530060240308,"l60":150,"l90":240,"l120":300},"win":{"Integrations":1.69,"GC3":0.83,"Store apps":1.27,"Support":0.24,"Other":1.03},"median":{"Integrations":1.66,"GC3":0.79,"Store apps":1.24,"Support":0.24,"Other":1.01}}},"market_germany":{"today":{"proj":{"days":66.4,"hours":2087},"market":{"open":66.42860486955436,"all":80.39340881628235,"l60":0,"l90":140,"l120":200},"win":{"Integrations":71.91,"GC3":6.94,"Store apps":10,"Support":0.9,"Other":9.02},"median":{"Integrations":61.67,"GC3":5.94,"Store apps":11.23,"Support":0.92,"Other":9.72}},"auto":{"proj":{"days":15.5,"hours":508},"market":{"open":15.545191649226473,"all":29.429335944634488,"l60":110,"l90":170,"l120":200},"win":{"Integrations":1.71,"GC3":0.78,"Store apps":1.29,"Support":0.25,"Other":1.01},"median":{"Integrations":1.64,"GC3":0.78,"Store apps":1.25,"Support":0.24,"Other":0.99}}}},RESX={"fac_down":{"wt":7.27,"wa":2.16},"fac_approvers":{"wt":7.27,"wa":2.06},"fac_partner":{"wt":9.14,"wa":1.74},"fac_trust":{"wt":7.27,"wa":1.7},"new_app":{"t":67.7,"a":15,"wt":17.81,"wa":1.8},"api_change":{"t":14.4,"a":13.9,"wt":8.27,"wa":1.73},"chain":{"t":32.9,"a":21.8,"wt":8.23,"wa":1.53},"country":{"t":77.2,"a":25.3,"wt":70.29,"wa":1.53},"ramadan":{"t":null,"a":null,"wt":7.92,"wa":1.62},"outage":{"t":13.3,"a":8.5,"wt":7.92,"wa":1.62},"leaves":{"t":null,"a":null,"wt":7.38,"wa":1.62},"gc3":{"t":96.5,"a":34.7,"wt":60.04,"wa":1.78},"support":{"t":null,"a":null,"wt":7.22,"wa":1.51},"webhooks":{"t":16.8,"a":10.7,"wt":7.57,"wa":1.6},"hire":{"t":null,"a":null,"wt":6.54,"wa":1.67},"market_spain":{"t":67.9,"a":15.5,"wt":75.82,"wa":1.78},"market_portugal":{"t":66.1,"a":15.4,"wt":71.42,"wa":1.88},"market_uk":{"t":67.5,"a":15.6,"wt":79.94,"wa":1.69},"market_germany":{"t":66.4,"a":15.5,"wt":71.91,"wa":1.71}};
 (function(){const sp=RESM.market_spain;
   const TH="theatre.html?s=";
   const F=[["grow","Grow",[["market_spain","Enter a European market","Spain, Portugal, UK or Germany",()=>`Opens in ${Math.round(sp.auto.market.open)} days, not ${Math.round(sp.today.market.open)}`],["new_app","A new delivery app launches","A connector the size of the 2025 Keeta build",x=>`Live in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["chain","A big restaurant chain signs","40 store-app tickets and 10 integration tickets",x=>`Done in ${Math.round(x.a)} days, not ${Math.round(x.t)}`]]],
     ["save","Save",[["gc3","Moving partners to GC3","1,910 hours of adaptation work",x=>`Done in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["support","A support ticket surge","Three times the normal incidents for two weeks",x=>`Integration requests: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days`],["ramadan","Ramadan peak","Twice the incidents for four weeks",x=>`Integration requests: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days`],["hire","Hire two engineers, or automate","The same budget question, played out",x=>`${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request, no hires`]]],
-    ["win","Win",[["outage","A major outage on a big app","Ten urgent fixes on top of four times the incidents",x=>`Fixed in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["api_change","A delivery app changes its API","Fifteen fixes in one week",x=>`Other work: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`],["webhooks","Securing the order webhooks","Twelve webhooks without caller checks",x=>`Secured in ${Math.round(x.a)} days, not ${Math.round(x.t)}`]]]];
+    ["win","Win",[["outage","A major outage on a big app","Ten urgent fixes on top of four times the incidents",x=>`Fixed in ${Math.round(x.a)} days, not ${Math.round(x.t)}`],["api_change","A delivery app changes its API","Fifteen fixes in one week",x=>`Other work: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`],["webhooks","Securing the order webhooks","Twelve webhooks without caller checks",x=>`Secured in ${Math.round(x.a)} days, not ${Math.round(x.t)}`]]],
+    ["fac","What can go wrong",[["fac_down","The factory goes down","Two weeks back to building by hand",x=>`Even so: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`],["fac_approvers","Only one approver a team","Four people sign off all factory work",x=>`Even so: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`],["fac_partner","Partners take twice as long","The partner sets the pace",x=>`Even so: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`],["fac_trust","Engineers don't trust it yet","Reviews take three times as long at first",x=>`Even so: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`]]]];
   const card=([id,t,sub,f])=>`<a class="film" href="#theatre" data-film="${id}"><span class="pl" aria-hidden="true">▶</span><span><b>${t}</b><span>${sub}</span><em>${f(RESX[id])}</em></span></a>`;
   F[0][1]="New market";F[1][1]="Workload";F[2][1]="Reliability";
   $("films").innerHTML=F.map(([g,h,L])=>`<div class="fcol ${g}"><h3>${h}</h3>${L.map(([id,t,sub,f])=>`<a class="film" href="#theatre" data-film="${id}"><span class="pl" aria-hidden="true">▶</span><span><b>${t}</b><span>${sub}</span><em>${f(RESX[id])}</em></span></a>`).join("")}</div>`).join("");
@@ -926,6 +954,7 @@ $("alTab").innerHTML=`<tr><th>Step</th><th>Automated</th></tr>`+AL.map(([a,v])=>
  addEventListener("message",e=>{if(e.data&&e.data.gtGo){const t=document.getElementById(e.data.gtGo)||document.getElementById("overview");t.scrollIntoView({behavior:"smooth"})}});
 })();
 </script>
+<script>window.__STK={"rate":13.251988636363638,"reps":100,"plan":{"Integrations":2.6981574425503516,"GC3":1.8137153590654096,"Store apps":1.344808712976427,"Support":0.48112814717961727,"Other":1.0186971117858539},"today":{"Integrations":8.138651056292733,"GC3":6.86164844508351,"Store apps":11.309553744840722,"Support":0.9406437489611907,"Other":10.279594715388397},"rows":{"today":{"dInt":{"mean":5.440493613742381,"lo":5.0124998242484144,"hi":5.868487403236348},"pInt":6.779877286683461e-45,"dReqDays":{"mean":58720.54947595126,"lo":56726.989390671275,"hi":60714.10956123124},"dHrs":{"mean":7373.236631058267,"lo":7247.434720232653,"hi":7499.038541883882},"cost":97710.04804800428,"team":{"Integrations":5.440493613742381,"GC3":5.047933086018101,"Store apps":9.964745031864295,"Support":0.45951560178157347,"Other":9.260897603602544},"hit":["Integrations","GC3","Store apps","Support","Other"],"m1":{"Integrations":8.138651056292733,"GC3":6.86164844508351,"Store apps":11.309553744840722,"Support":0.9406437489611907,"Other":10.279594715388397}},"partner":{"dInt":{"mean":0.4639347452133792,"lo":0.3656177219205885,"hi":0.5622517685061699},"pInt":2.682532313288194e-15,"dReqDays":{"mean":2643.915623954513,"lo":2519.4849677527804,"hi":2768.346280156246},"dHrs":{"mean":-40.501532016754666,"lo":-135.92797789060245,"hi":54.9249138570931},"cost":-536.7258420413509,"team":{"Integrations":0.4639347452133792,"GC3":0.04766468305988625,"Store apps":-0.03227482752625903,"Support":-0.005965242847490571,"Other":-0.0012565035974964355},"hit":["Integrations"],"m1":{"Integrations":3.1620921877637307,"GC3":1.8613800421252957,"Store apps":1.312533885450168,"Support":0.4751629043321267,"Other":1.0174406081883574}},"approvers":{"dInt":{"mean":-0.00557350286066205,"lo":-0.08275920987422455,"hi":0.07161220415290045},"pInt":0.8863615984660934,"dReqDays":{"mean":567.4434790375433,"lo":424.7290654681417,"hi":710.1578926069449},"dHrs":{"mean":-56.427252482170736,"lo":-148.47027899599178,"hi":35.6157740316503},"cost":-747.7733086749485,"team":{"Integrations":-0.00557350286066205,"GC3":-0.03845713572320728,"Store apps":0.370545074969714,"Support":0.001958193275250014,"Other":0.3342556499657889},"hit":["Store apps","Other"],"m1":{"Integrations":2.6925839396896896,"GC3":1.7752582233422023,"Store apps":1.7153537879461411,"Support":0.4830863404548673,"Other":1.3529527617516426}},"down":{"dInt":{"mean":0.6339247819204086,"lo":0.566572737029169,"hi":0.7012768268116482},"pInt":3.253012763742243e-34,"dReqDays":{"mean":803.7492920620025,"lo":715.247209994772,"hi":892.251374129233},"dHrs":{"mean":1237.5801065706046,"lo":1171.9715604511503,"hi":1303.188652690059},"cost":16400.397508863352,"team":{"Integrations":0.6339247819204086,"GC3":0.12124877845109411,"Store apps":0.3526032922517684,"Support":0.030295257783505346,"Other":0.17547618174752677},"hit":["Integrations","Store apps"],"m1":{"Integrations":3.3320822244707604,"GC3":1.9349641375165036,"Store apps":1.6974120052281956,"Support":0.5114234049631227,"Other":1.1941732935333806}},"slip":{"dInt":{"mean":1.2519271075045868,"lo":1.1831979262841148,"hi":1.3206562887250588},"pInt":7.716589113018783e-59,"dReqDays":{"mean":846.9117468844227,"lo":763.1734142706114,"hi":930.6500794982339},"dHrs":{"mean":2166.6825345230045,"lo":2090.4107551229395,"hi":2242.9543139230695},"cost":28712.852326106422,"team":{"Integrations":1.2519271075045868,"GC3":0.11656269952001184,"Store apps":-0.0041894447085150735,"Support":0.026113916944269778,"Other":0.006026421005437816},"hit":["Integrations"],"m1":{"Integrations":3.9500845500549384,"GC3":1.9302780585854213,"Store apps":1.3406192682679121,"Support":0.5072420641238871,"Other":1.0247235327912916}},"leads":{"dInt":{"mean":0.008230886602226227,"lo":-0.0647015054325833,"hi":0.08116327863703574},"pInt":0.8232720251261986,"dReqDays":{"mean":54.882498843199066,"lo":-44.08053465599017,"hi":153.8455323423883},"dHrs":{"mean":-16.31630702569526,"lo":-112.92406191815004,"hi":80.29144786675954},"cost":-216.22351529193378,"team":{"Integrations":0.008230886602226227,"GC3":-0.006481073392446138,"Store apps":-0.033736703029520525,"Support":-0.0034439127990571884,"Other":0.0005853898106575972},"hit":[],"m1":{"Integrations":2.7063883291525777,"GC3":1.8072342856729633,"Store apps":1.3110720099469066,"Support":0.47768423438056007,"Other":1.0192825015965115}},"trust":{"dInt":{"mean":0.0996342826529285,"lo":0.020722021274330066,"hi":0.17854654403152692},"pInt":0.013867574642109673,"dReqDays":{"mean":114.26377970190974,"lo":13.6695939907774,"hi":214.85796541304208},"dHrs":{"mean":282.131520878862,"lo":184.56709665858438,"hi":379.6959450991396},"cost":3738.8037086466693,"team":{"Integrations":0.0996342826529285,"GC3":0.020086948737982065,"Store apps":0.06792204450099239,"Support":-0.009950033411334686,"Other":0.08096877782230444},"hit":[],"m1":{"Integrations":2.7977917252032802,"GC3":1.8338023078033916,"Store apps":1.4127307574774195,"Support":0.4711781137682826,"Other":1.0996658896081581}},"rework":{"dInt":{"mean":0.1045048504860985,"lo":0.02953708051991255,"hi":0.17947262045228446},"pInt":0.006771517400451155,"dReqDays":{"mean":19.928040676681267,"lo":-71.17165179710265,"hi":111.02773315046518},"dHrs":{"mean":238.58223026984177,"lo":144.60434099347364,"hi":332.5601195462099},"cost":3161.689004374236,"team":{"Integrations":0.1045048504860985,"GC3":0.0012766932398839948,"Store apps":0.009086202631613374,"Support":0.0007591869084640901,"Other":0.025637027565882396},"hit":[],"m1":{"Integrations":2.80266229303645,"GC3":1.8149920523052936,"Store apps":1.3538949156080404,"Support":0.4818873340880814,"Other":1.0443341393517362}},"surge":{"dInt":{"mean":-0.025966938006444486,"lo":-0.09348210743801236,"hi":0.04154823142512339},"pInt":0.4471901022332357,"dReqDays":{"mean":50.780834163180174,"lo":-36.29007530829293,"hi":137.85174363465327},"dHrs":{"mean":145.48515456515008,"lo":65.32874066004645,"hi":225.64156847025373},"cost":1927.9676150569765,"team":{"Integrations":-0.025966938006444486,"GC3":3.999200778354917e-05,"Store apps":-0.03417837210345677,"Support":-0.009058134475184701,"Other":0.0012371375208426517},"hit":[],"m1":{"Integrations":2.672190504543907,"GC3":1.8137553510731932,"Store apps":1.3106303408729703,"Support":0.47207001270443255,"Other":1.0199342493066965}}}};</script>
 <script>window.__RO={"reps":100,"plans":[{"id":"bigbang","name":"Everything, everywhere at once","desc":"All levers in all teams from week 1.","share90":1.0,"share6":1.0,"wk":[7.55,6.35,1.88,1.1,1.02,1.01,1.03,1.02,1.01,1.03,1.02,1.03,1.01,1.04,1.02,1.02,1.01,1.03,1.02,1.04,1.03,1.04],"m1":{"Integrations":1.57,"GC3":0.77,"Store apps":1.28,"Support":0.24,"Other":1.02}},{"id":"overloaded_first","name":"Overloaded teams first","desc":"Whole flow in store apps and platform first, integrations at week 6, GC3 and support at week 12.","share90":0.9266838470207923,"share6":0.9771971938461619,"wk":[7.61,6.62,3.26,2.18,1.8,1.67,1.63,1.62,1.33,1.35,1.33,1.37,1.33,1.36,1.02,1.02,1.01,1.02,1.02,1.02,1.02,1.03],"m1":{"Integrations":2.7,"GC3":1.81,"Store apps":1.34,"Support":0.48,"Other":1.02},"pPrev":5.5144565106227725e-59},{"id":"flow_by_team","name":"Free time everywhere, then team by team","desc":"Coordination time freed in all teams at once; whole flow in integrations, then store apps and platform, then GC3.","share90":0.860231029982639,"share6":0.9568732253092701,"wk":[7.57,6.73,4.28,3.59,3.01,2.71,2.5,2.43,1.4,1.31,1.34,1.34,1.34,1.33,1.02,1.02,1.01,1.01,1.02,1.04,1.02,1.03],"m1":{"Integrations":1.57,"GC3":1.9,"Store apps":2.4,"Support":0.51,"Other":1.71},"pPrev":8.50663657901608e-45},{"id":"drafting_first","name":"Factory drafting first","desc":"Factory writes spec and code in all teams first; automated QA at week 6; review, coordination and support at week 12.","share90":0.8602010277520247,"share6":0.9609336369774152,"wk":[7.65,7.06,4.2,3.3,2.76,2.47,2.35,2.23,1.56,1.58,1.52,1.54,1.55,1.52,1.04,1.02,1.0,1.02,1.04,1.03,1.01,1.01],"m1":{"Integrations":2.8,"GC3":1.29,"Store apps":2.45,"Support":0.62,"Other":1.9},"pPrev":0.9903146719661423},{"id":"integrations_first","name":"Integrations first","desc":"Whole flow in integrations first, GC3 at week 6, everyone else at week 12.","share90":0.8246075233321584,"share6":0.9438897897079758,"wk":[7.57,6.73,4.28,3.59,3.01,2.71,2.5,2.43,1.93,1.91,1.89,1.95,1.9,1.9,1.01,1.01,1.0,1.04,1.04,1.03,1.03,1.01],"m1":{"Integrations":1.57,"GC3":1.26,"Store apps":3.64,"Support":0.51,"Other":3.19},"pPrev":1.950204079830303e-25},{"id":"pilot_then_all","name":"Half-strength pilot, then all","desc":"Integrations at half strength for six weeks, then the full factory everywhere.","share90":0.7792650690619475,"share6":0.9304199915673991,"wk":[7.63,7.31,5.74,5.27,4.76,4.44,4.17,3.74,1.1,1.01,1.03,1.01,1.04,1.05,1.01,1.01,1.02,1.01,1.01,1.02,1.0,1.02],"m1":{"Integrations":2.48,"GC3":1.67,"Store apps":3.08,"Support":0.35,"Other":2.1},"pPrev":1.313388341971821e-13},{"id":"time_first","name":"Coordination and triage first","desc":"Free coordination time and automate support triage first; QA and review at week 6; drafting at week 12.","share90":0.728206377866508,"share6":0.9145966651831705,"wk":[7.62,6.93,5.28,4.71,4.33,4.02,3.8,3.61,2.52,2.29,2.18,2.2,2.12,2.18,1.0,1.03,1.02,1.03,1.03,1.04,1.03,1.02],"m1":{"Integrations":3.74,"GC3":1.89,"Store apps":3.66,"Support":0.29,"Other":2.98},"pPrev":1.7523259344621725e-14},{"id":"tests_first","name":"Tests and QA first","desc":"Automated QA first, automated review at week 6, factory drafting at week 12.","share90":0.6028478228272995,"share6":0.8495196035937433,"wk":[7.72,7.83,6.52,5.91,5.31,4.88,4.47,4.27,3.87,3.54,3.34,3.08,3.11,2.93,1.02,1.01,1.02,1.01,1.03,1.04,1.03,1.01],"m1":{"Integrations":4.33,"GC3":2.69,"Store apps":5.23,"Support":0.76,"Other":4.17},"pPrev":1.3275581940378848e-27}],"today":{"wk":[7.72,7.76,7.72,7.86,8.17,8.4,8.14,8.61,8.6,8.74,8.63,8.63,8.64,8.92,8.9,9.1,9.4,9.32,9.51,9.52,9.34,9.57],"m1":{"Integrations":8.14,"GC3":6.86,"Store apps":11.31,"Support":0.94,"Other":10.28}},"spill":{"today":{"Int":8.18,"GC3":6.4},"overloaded":{"Int":4.37,"GC3":2.17}},"waits":{"base":{"dev":0.156,"review":0.135,"qa":0.116,"partner":0.218},"full":{"dev":0.007,"review":0.002,"qa":0.001,"partner":0.692},"partner05":{"dev":0.015,"review":0.005,"qa":0.003,"partner":0.529},"partner2":{"dev":0.006,"review":0.001,"qa":0.001,"partner":0.805}},"growth":{"today":{"1":{"Integrations":6.83,"GC3":5.54,"Store apps":9.87,"Support":0.93,"Other":8.0},"1.25":{"Integrations":12.02,"GC3":17.7,"Store apps":21.08,"Support":0.94,"Other":20.77},"1.5":{"Integrations":20.33,"GC3":20.86,"Store apps":22.13,"Support":0.97,"Other":22.02}},"factory":{"1":{"Integrations":1.58,"GC3":0.77,"Store apps":1.27,"Support":0.24,"Other":1.0},"1.5":{"Integrations":1.56,"GC3":0.77,"Store apps":1.27,"Support":0.24,"Other":1.01},"2":{"Integrations":1.57,"GC3":0.77,"Store apps":1.29,"Support":0.24,"Other":1.01},"2.5":{"Integrations":1.58,"GC3":0.77,"Store apps":1.32,"Support":0.24,"Other":1.03},"3":{"Integrations":1.59,"GC3":0.78,"Store apps":1.34,"Support":0.24,"Other":1.03},"4":{"Integrations":1.59,"GC3":0.83,"Store apps":1.53,"Support":0.26,"Other":1.1}}},"reviewers":{"pools":{"rev1":4,"rev2":8,"rev3":12,"revAll":41},"r":{"rev1":{"Int":2.05,"p90":10.2,"p":3.7775171762287897e-19,"rev":0.107,"all":{"Integrations":2.05,"GC3":1.11,"Store apps":1.69,"Support":0.24,"Other":1.47}},"rev2":{"Int":1.66,"p90":9.57,"p":0.0013647689742748265,"rev":0.02,"all":{"Integrations":1.66,"GC3":0.8,"Store apps":1.34,"Support":0.24,"Other":1.06}},"rev3":{"Int":1.61,"p90":9.26,"p":0.2666625262899939,"rev":0.01,"all":{"Integrations":1.61,"GC3":0.78,"Store apps":1.3,"Support":0.24,"Other":1.04}},"revAll":{"Int":1.56,"p90":9.22,"p":0.29867470654480793,"rev":0.003,"all":{"Integrations":1.56,"GC3":0.77,"Store apps":1.26,"Support":0.24,"Other":1.01}},"rev2_grow2":{"Int":1.87,"p90":9.92,"p":4.2795865019616943e-23,"rev":0.086,"all":{"Integrations":1.87,"GC3":0.94,"Store apps":1.57,"Support":0.24,"Other":1.43}},"revAll_grow2":{"Int":1.59,"p90":9.49,"p":0.6235771829219513,"rev":0.005,"all":{"Integrations":1.59,"GC3":0.77,"Store apps":1.29,"Support":0.24,"Other":1.01}},"full":{"Int":1.58,"p90":9.54,"p":null,"rev":0.002,"all":{"Integrations":1.58,"GC3":0.77,"Store apps":1.27,"Support":0.24,"Other":1.0}}}},"partner":{"partner05":{"med":1.42,"p90":5.61,"share":0.53},"full":{"med":1.58,"p90":9.54,"share":0.69},"partner15":{"med":1.64,"p90":12.92,"share":0.76},"partner2":{"med":1.63,"p90":16.43,"share":0.81}},"risks":{"base":{"Int":6.83,"p90":30.65,"all":{"Integrations":6.83,"GC3":5.54,"Store apps":9.87,"Support":0.93,"Other":8.0},"vsBase":null,"vsFull":2.4084311104102406e-84},"full":{"Int":1.58,"p90":9.54,"all":{"Integrations":1.58,"GC3":0.77,"Store apps":1.27,"Support":0.24,"Other":1.0},"vsBase":2.4084311104102406e-84,"vsFull":null},"halfStrength":{"Int":3.29,"p90":12.76,"all":{"Integrations":3.29,"GC3":1.55,"Store apps":2.89,"Support":0.43,"Other":2.47},"vsBase":6.742121810768932e-70,"vsFull":9.837868258568804e-113},"trust":{"Int":1.67,"p90":9.55,"all":{"Integrations":1.67,"GC3":0.8,"Store apps":1.36,"Support":0.24,"Other":1.07},"vsBase":2.700760737482408e-83,"vsFull":9.511976069713402e-05},"rework15":{"Int":1.64,"p90":9.67,"all":{"Integrations":1.64,"GC3":0.78,"Store apps":1.27,"Support":0.24,"Other":1.03},"vsBase":1.2866161746987012e-84,"vsFull":0.013006713446893465},"rework2":{"Int":1.75,"p90":9.53,"all":{"Integrations":1.75,"GC3":0.79,"Store apps":1.29,"Support":0.24,"Other":1.04},"vsBase":1.398187554366822e-83,"vsFull":1.514429667546555e-11},"rework3":{"Int":1.91,"p90":9.76,"all":{"Integrations":1.91,"GC3":0.82,"Store apps":1.34,"Support":0.24,"Other":1.07},"vsBase":7.557894782699715e-82,"vsFull":9.088798255736179e-32},"outage":{"Int":1.92,"p90":10.72,"all":{"Integrations":1.92,"GC3":0.86,"Store apps":1.51,"Support":0.25,"Other":1.14},"vsBase":1.7142573844628647e-83,"vsFull":2.109110315186646e-27},"surge_today":{"Int":7.01,"p90":31.32,"all":{"Integrations":7.01,"GC3":6.13,"Store apps":10.31,"Support":1.18,"Other":8.55},"vsBase":0.17296739813602688,"vsFull":1.0257110056750141e-79},"surge":{"Int":1.55,"p90":9.41,"all":{"Integrations":1.55,"GC3":0.77,"Store apps":1.28,"Support":0.23,"Other":1.01},"vsBase":6.932320749897912e-84,"vsFull":0.125887006273697},"pessimistic":{"Int":4.09,"p90":17.82,"all":{"Integrations":4.09,"GC3":1.78,"Store apps":3.44,"Support":0.45,"Other":2.76},"vsBase":1.131361642085343e-61,"vsFull":4.048736291436569e-96}},"outageWk":{"full":{"12":7.56,"13":6.41,"14":2.05,"15":1.72,"16":1.88,"17":1.8,"18":1.64,"19":1.77,"20":1.66,"21":1.64,"22":1.74,"23":1.82,"24":1.7,"25":1.63,"26":1.78,"27":1.58,"28":1.78,"29":1.66},"outage":{"12":7.56,"13":6.41,"14":2.05,"15":1.72,"16":1.88,"17":1.82,"18":5.01,"19":4.77,"20":1.78,"21":1.7,"22":1.73,"23":1.79,"24":1.63,"25":1.79,"26":1.75,"27":1.87,"28":1.7,"29":1.65},"trust":{"12":7.58,"13":6.5,"14":2.46,"15":1.94,"16":1.91,"17":1.88,"18":1.86,"19":1.82,"20":1.85,"21":1.87,"22":1.83,"23":1.9,"24":1.69,"25":1.65,"26":1.7,"27":1.67,"28":1.74,"29":1.62}},"ops":{"base":{"Int":6.83,"p90":30.65,"all":{"Integrations":6.83,"GC3":5.54,"Store apps":9.87,"Support":0.93,"Other":8.0},"vsBase":null,"vsFull":2.4084311104102406e-84,"dev":0.16},"finish_today":{"Int":7.88,"p90":31.64,"all":{"Integrations":7.88,"GC3":6.47,"Store apps":9.59,"Support":0.96,"Other":8.06},"vsBase":1.6721610930986281e-09,"vsFull":1.2399453060981869e-68,"dev":0.4},"full":{"Int":1.58,"p90":9.54,"all":{"Integrations":1.58,"GC3":0.77,"Store apps":1.27,"Support":0.24,"Other":1.0},"vsBase":2.4084311104102406e-84,"vsFull":null,"dev":0.01},"finish":{"Int":1.57,"p90":9.45,"all":{"Integrations":1.57,"GC3":0.78,"Store apps":1.29,"Support":0.24,"Other":1.02},"vsBase":1.1310096517615607e-84,"vsFull":0.7359225637429843,"dev":0.02},"partner05":{"Int":1.42,"p90":5.61,"all":{"Integrations":1.42,"GC3":0.77,"Store apps":1.2,"Support":0.24,"Other":1.01},"vsBase":5.021646285999131e-84,"vsFull":6.328003486484562e-14,"dev":0.01},"finish_partner":{"Int":1.44,"p90":5.63,"all":{"Integrations":1.44,"GC3":0.77,"Store apps":1.21,"Support":0.24,"Other":1.01},"vsBase":2.8077679297742933e-83,"vsFull":2.6127341029054887e-12,"dev":0.03}}};</script>
 <script>(function(){const R=window.__RO,$=id=>document.getElementById(id);if(!R)return;
 const TS=["Integrations","GC3","Store apps","Support","Other"],TN={Integrations:"Integrations",GC3:"GC3 / gOnline","Store apps":"Store apps",Support:"Support",Other:"Platform and data"};
@@ -940,7 +969,6 @@ const SUM=[["1 · Where do we start?","Overloaded teams first",pc(OF.share90),"o
  ["2 · What breaks next?","The partner, then the approvers",pc(WT.full.partner),"of a request's remaining time is with the partner. Today it is "+pc(WT.base.partner)+"."],
  ["3 · How do operations improve?","Faster partner hand-off",f1(PA.full.p90)+" → "+f1(PA.partner05.p90)+" days","for the slowest 1 in 10 integration requests when partner turnaround halves."],
  ["4 · What can go wrong?","Even all at once, still faster",f1(RK.pessimistic.Int)+" days","typical integration request if the factory is half as good, trusted slowly, loops back more and partners slow down. Today: "+f1(base.Int)+"."]];
-$("roSum").innerHTML=SUM.map(s=>`<div class="card"><p class="roq-n">${s[0]}</p><b>${s[1]}</b><b class="n">${s[2]}</b><span class="small">${s[3]}</span></div>`).join("");
 /* 1: plan bars */
 $("roPlans").innerHTML=PL.map(p=>`<div class="rpb${p.id==="overloaded_first"?" hl":""}" title="${p.desc}"><span>${p.name}</span><span class="rbar"><i style="width:${p.share90*100}%"></i></span><span class="v">${pc(p.share90)}</span><span class="ds">${p.desc}</span></div>`).join("");
 const CK=[["overloaded_first","Overloaded teams first"],["integrations_first","Integrations first"],["drafting_first","Drafting first"],["tests_first","Tests and QA first"]];let cur="overloaded_first";
@@ -988,23 +1016,65 @@ $("roI3").innerHTML=[
  `<b>Keep at least three approvers a team.</b> With three, the flow runs as fast as with no limit (p = ${pv(RV.rev3.p)}); add more as the workload grows.`,
  `<b>A process rule doesn't fix a capacity problem.</b> Putting review and QA ahead of new work makes integrations slower today (${f1(OP.base.Int)} → ${f1(OP.finish_today.Int)} days): the wait just moves to the backlog. With the factory it makes no difference (p = ${pv(OP.finish.vsFull)}).`,
  `<b>Support is a separate fix.</b> Support triage halves support time but does not speed up engineering (see "Each fix tested on its own").`].map(x=>`<li>${x}</li>`).join("");
-/* 4: risks */
-const RKL=[["base","Today, no factory"],["full","Full factory, as planned"],["trust","Approvers triple-check for 12 weeks"],["rework2","Factory work loops back twice as often"],["rework3","… three times as often"],["outage","Factory down for two weeks"],["surge","Support surge (today: "+f1(RK.surge_today.Int)+" d)"],["halfStrength","Factory only half as good"],["pessimistic","All of it at once, and slower partners"]];
-$("roRisk").innerHTML=`<tr><th>What goes wrong</th><th>Typical integration</th><th>Slowest 1 in 10</th><th>vs today</th></tr>`+RKL.map(([k,l])=>{const o=RK[k];return `<tr><td>${l}</td><td>${f1(o.Int)} d</td><td>${f1(o.p90)} d</td><td class="${k==="base"?"dn":"d"}">${k==="base"?"":"−"+pc(1-o.Int/base.Int)}</td></tr>`}).join("");
-(()=>{const S_=[["full","As planned","var(--blue)"],["trust","Triple checks","var(--ps)"],["outage","Factory down weeks 4–5","var(--red)"]];$("roOLeg").innerHTML=S_.map(s=>`<span style="--c:${s[2]}">${s[1]}</span>`).join("");
-  const ks=Object.keys(R.outageWk.full).map(Number).sort((a,b)=>a-b),w=520,h=200,x0=34,y0=12,x1=w-10,y1=h-28,ym=8,X=v=>x0+(x1-x0)*(v-ks[0])/(ks[ks.length-1]-ks[0]),Yv=v=>y1-(y1-y0)*Math.min(v,ym)/ym;let b="";
-  [0,2,4,6,8].forEach(v=>b+=`<line x1="${x0}" x2="${x1}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--hair)"/><text x="${x0-6}" y="${Yv(v)+4}" text-anchor="end">${v} d</text>`);
-  [14,18,22,26].forEach(v=>b+=`<text x="${X(v)}" y="${h-10}" text-anchor="middle">${v===14?"go-live":"week "+(v-14)}</text>`);
-  b+=`<rect x="${X(18)}" y="${y0}" width="${X(20)-X(18)}" height="${y1-y0}" fill="var(--red)" opacity=".07"/>`;
-  S_.forEach(s=>{const a=ks.map(k=>[k,R.outageWk[s[0]][k]]);b+=`<path d="${a.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Yv(p[1]).toFixed(1)).join("")}" fill="none" stroke="${s[2]}" stroke-width="2"/>`});
-  $("roOut").innerHTML=svg(w,h,b)})();
-$("roI4").innerHTML=[
- `<b>If the factory is only half as good as planned,</b> integration requests still take ${f1(RK.halfStrength.Int)} days instead of ${f1(base.Int)}: ${pc(1-RK.halfStrength.Int/base.Int)} faster.`,
- `<b>Slow trust costs little.</b> If approvers triple-check everything at go-live, the first weeks run at ${f1(R.outageWk.trust[14])} days and settle within a quarter; over the half-year it is ${pc(RK.trust.Int/full.Int-1)} slower than planned.`,
- `<b>A factory outage does not leave a backlog.</b> Requests raised while it is down take about ${f1(Math.max(R.outageWk.outage[18],R.outageWk.outage[19]))} days, close to today's, and the flow is back to normal the week it returns: the freed capacity absorbs the catch-up.`,
- `<b>Peaks stop hurting engineering.</b> A three-times support surge leaves integration requests at ${f1(RK.surge.Int)} days.`,
- `<b>Everything at once</b> (half strength, triple checks, 1.5 times more loops, partners 1.5 times slower): ${f1(RK.pessimistic.Int)} days, ${pc(1-RK.pessimistic.Int/base.Int)} faster than today, and the slowest 1 in 10 at ${f1(RK.pessimistic.p90)} days instead of ${f1(base.p90)}.`].map(x=>`<li>${x}</li>`).join("");
+/* 4: risks as problem -> fix cards */
+const asP=full.Int,td=base.Int,mx=td;
+const mb=(l,v,c)=>`<span>${l}</span><span class="rb"><i style="width:${Math.min(100,v/mx*100)}%;background:${c}"></i></span><b>${f1(v)} d</b>`;
+const RC=[
+ {t:"Partners slow down",p:`Partners take twice as long to answer and certify. Inside GrubTech the queues are gone, so the partner is most of what's left.`,v:PA.partner2.med,extra:`Slowest 1 in 10: ${f1(PA.full.p90)} → ${f1(PA.partner2.p90)} days`,
+  fx:"Give partners sandboxes and automatic contract tests.",g:`Halving partner turnaround: slowest 1 in 10 at ${f1(PA.partner05.p90)} days`,film:"fac_partner"},
+ {t:"Too few approvers",p:`Only the most senior person in each team may approve factory work: ${PO.rev1} approvers for the floor.`,v:RV.rev1.Int,extra:`${pc(RV.rev1.Int/asP-1)} slower than planned`,
+  fx:"Name at least three approvers in every team before go-live, more as volume grows.",g:`Three a team: ${f1(RV.rev3.Int)} days, as fast as no limit`,film:"fac_approvers"},
+ {t:"Engineers don't trust it yet",p:"At go-live, approvers re-check everything and take three times as long, easing over 12 weeks.",v:RK.trust.Int,extra:`First weeks at ${f1(R.outageWk.trust[14])} days`,
+  fx:"Start in the overloaded teams, and approve against test results instead of redoing the work.",g:`Back to plan within a quarter (${f1(R.outageWk.trust[24])} days by week 10)`,film:"fac_trust"},
+ {t:"The factory goes down",p:"Two weeks without the factory: every request is built by hand again.",v:Math.max(R.outageWk.outage[18],R.outageWk.outage[19]),vl:"During the outage",extra:`Over the half-year: ${f1(RK.outage.Int)} days`,
+  fx:"Keep a manual path ready and the factory's work in version control.",g:"No lasting backlog: normal again the week it returns",film:"fac_down"},
+ {t:"Factory work keeps coming back",p:"Factory drafts fail review or QA twice or three times as often as planned.",v:RK.rework3.Int,vl:"Three times the loops",extra:`Twice the loops: ${f1(RK.rework2.Int)} days`,
+  fx:"Tests from the partner's documents before code; track the loop-back rate from week one.",g:"With tests first, loops fall from 23% to 14% of requests"},
+ {t:"The factory is only half as good",p:"Every automation level is half what we planned.",v:RK.halfStrength.Int,extra:`Slowest 1 in 10: ${f1(RK.halfStrength.p90)} days`,
+  fx:"Start small and early: the first 20% of automation does the most.",g:"The first 20% cuts integration requests from 7.2 to 4.9 days"}];
+$("rkSum").innerHTML=`<div><span>Today</span><b>${f1(td)} days</b></div><div><span>Factory, as planned</span><b style="color:var(--green)">${f1(asP)} days</b></div><div><span>Everything below at once</span><b>${f1(RK.pessimistic.Int)} days</b><span>still ${pc(1-RK.pessimistic.Int/td)} faster than today</span></div>`;
+$("rkGrid").innerHTML=RC.map(c=>`<div class="rkc"><h4>${c.t}</h4><p class="p">${c.p}</p><div class="rkm">${mb("Today",td,"var(--grey)")}${mb("As planned",asP,"var(--green)")}${mb(c.vl||"With this problem",c.v,"var(--red)")}</div><p class="p" style="font-size:12.5px">${c.extra}</p><div class="rkf"><b>What to do</b>${c.fx}<em>${c.g}</em></div>${c.film?`<a class="w" href="#theatre" data-film="${c.film}">▶ Watch it in the theatre</a>`:""}</div>`).join("");
+
+/* stuck roll-out table */
+(()=>{const X=window.__STK;if(!X||!$("stkTab"))return;const R=X.rows,TN={Integrations:"Integrations",GC3:"GC3","Store apps":"Store apps",Support:"Support",Other:"Platform"};
+ const money=v=>(v<0?"−":"")+"$"+(Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(1)+"k":Math.round(Math.abs(v)));
+ const L=[["slip","A stage slips six weeks","Integrations goes live at week 12 instead of 6","Lock the stage dates; write integrations' tests and partner documents during stage one."],
+  ["down","The factory goes down mid-roll-out","Two weeks by hand, just as integrations goes live","Keep a manual path ready and the factory's work in version control."],
+  ["partner","A partner drags its feet on certification","Partners twice as slow for the first 12 weeks","Agree sandboxes and contract tests with partners before go-live."],
+  ["approvers","Approvers aren't named in time","One approver a team for the first 12 weeks","Name three approvers a team before each stage goes live."],
+  ["trust","Engineers don't trust the factory","Reviews three times as long, easing over 12 weeks","Approve against test results instead of redoing the work."],
+  ["rework","Factory work keeps coming back","Twice the loops back from review and QA","Tests from partner documents before code; track the loop-back rate."],
+  ["leads","Two senior leads leave at go-live","The most senior lead in integrations and in platform","No speed loss in the model: the freed time covers it. The real risk is knowledge: pair and document before they go."],
+  ["surge","An incident surge mid-roll-out","Three times the support incidents for four weeks","None needed for speed: incidents no longer pull engineers off integrations."]];
+ const dd=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1)+" d";
+ let h=`<tr><th>What gets stuck</th><th>Teams hit</th><th>Typical integration</th><th>Extra engineer time</th><th>Delay to requests</th><th>What to do</th></tr>`;
+ L.forEach(([k,t,c,fx])=>{const o=R[k];const sig=o.pInt<0.05;h+=`<tr><td>${t}<br><span class="small" style="font-weight:400">${c}</span></td><td>${o.hit.length?o.hit.map(s=>TN[s]).join(", "):"None"}</td><td>${sig?dd(o.dInt.mean):"no change"}</td><td>${o.cost>500?money(o.cost):"none"}</td><td>${o.dReqDays.mean>200?Math.round(o.dReqDays.mean).toLocaleString()+" request-days":"none"}</td><td>${fx}</td></tr>`});
+ const T=R.today;h+=`<tr class="ref"><td>For scale: not rolling out at all</td><td>All teams</td><td>${dd(T.dInt.mean)}</td><td>${money(T.cost)}</td><td>${Math.round(T.dReqDays.mean).toLocaleString()} request-days</td><td>About ${money(T.cost/20)} of engineer time for every week without the factory.</td></tr>`;
+ $("stkTab").innerHTML=h})();
+/* library */
+(()=>{const PX=window.__PX,LV=PX?PX.lev:null,RX=typeof RESX!=="undefined"?RESX:{};const rows=[];const add=(g,n,ch,res,href,film)=>rows.push({g,n,ch,res,href,film});
+ const ln=d=>`${f1(d)} days a typical integration request`;
+ if(LV){const N=[["base","Today","Nothing changed"],["review","Automated code review","Review effort −70%"],["qa","Automated QA","QA and product checks automated"],["build","Factory drafts spec and code","Scoping −77%, coding −95%"],["coord","Coordination time freed","About 10% of each week given back"],["support","Support triage","Support effort −86%"],["full","Full software factory","Every lever at once"],["partner","Factory + faster partner","Partner turnaround halved"]];
+  N.forEach(([k,n,c])=>LV[k]&&add("Fixes tested one at a time",n,c,ln(LV[k].Integrations.m),"#levers"))}
+ add("Fixes tested one at a time","Automation level, 0 to 100%","Every lever scaled together","7.2 → 1.6 days, most of it in the first 20%","#stats");
+ PL.forEach(p=>add("Roll-out plans",p.name,p.desc,`${pc(p.share90)} of the full benefit in 90 days`,"#rollout"));
+ add("Roll-out plans","Only store apps and platform automated","Spill-over to the other teams",`Integrations ${f1(R.spill.today.Int)} → ${f1(R.spill.overloaded.Int)} days, GC3 ${f1(R.spill.today.GC3)} → ${f1(R.spill.overloaded.GC3)}`,"#rollout");
+ Object.keys(G.today).forEach(m=>{if(+m>1)add("Workload growth",`${m}× today's work, today`,"Same 66 people, no factory",`${f1(eng(G.today[m]))} days a typical request, all engineering teams`,"#ro2")});
+ Object.keys(G.factory).forEach(m=>{if(+m>1)add("Workload growth",`${m}× today's work, with the factory`,"Same 66 people",`${f1(eng(G.factory[m]))} days a typical request, all engineering teams`,"#ro2")});
+ [["rev1",`${PO.rev1} approvers (1 a team)`],["rev2",`${PO.rev2} approvers (2 a team)`],["rev3",`${PO.rev3} approvers (3 a team)`],["revAll",`All ${PO.revAll} senior people`],["rev2_grow2",`${PO.rev2} approvers, twice the work`],["revAll_grow2",`All senior people, twice the work`]].forEach(([k,n])=>add("Approvers",n,"Only these people may approve factory work",ln(RV[k].Int),"#ro2"));
+ [["partner05","Partners twice as fast"],["partner15","Partners 1.5 times slower"],["partner2","Partners twice as slow"]].forEach(([k,n])=>add("Partner speed",n,"Partner turnaround, with the factory",`Slowest 1 in 10: ${f1(PA[k].p90)} days`,"#ro2"));
+ [["halfStrength","Factory only half as good","Every automation level halved"],["trust","Approvers triple-check","Review ×3 at go-live, normal after 12 weeks"],["rework15","More loops back (1.5×)","Factory work fails review or QA more often"],["rework2","More loops back (2×)",""],["rework3","More loops back (3×)",""],["outage","Factory down two weeks","Weeks 4 and 5 after go-live by hand"],["surge","Support surge, with the factory","Three times the incidents for four weeks"],["surge_today","Support surge, today","Three times the incidents for four weeks"],["pessimistic","Everything at once","Half strength, triple checks, 1.5× loops, slower partners"]].forEach(([k,n,c])=>add("What can go wrong",n,c,ln(RK[k].Int),"#ro4"));
+ [["finish_today","Finish before you start, today","Review and QA ahead of new work"],["finish","Finish before you start, with the factory",""],["finish_partner","Finish first + faster partner, with the factory",""]].forEach(([k,n,c])=>add("Operating rules",n,c,ln(OP[k].Int),"#ro3"));
+ const FL=[["market_spain","Enter Spain"],["market_portugal","Enter Portugal"],["market_uk","Enter the UK"],["market_germany","Enter Germany"],["new_app","A new delivery app launches"],["chain","A big restaurant chain signs"],["country","Three apps in a new country"],["gc3","Moving partners to GC3"],["support","A support ticket surge"],["ramadan","Ramadan peak"],["hire","Hire two engineers, or automate"],["leaves","A key engineer leaves"],["outage","A major outage on a big app"],["api_change","A delivery app changes its API"],["webhooks","Securing the order webhooks"],["fac_down","The factory goes down"],["fac_approvers","Only one approver a team"],["fac_partner","Partners take twice as long"],["fac_trust","Engineers don't trust it yet"]];
+ FL.forEach(([id,n])=>{const x=RX[id];const r=x?(x.t!=null&&x.a!=null?`${Math.round(x.t)} → ${Math.round(x.a)} days to finish`:`Other work: ${x.wt.toFixed(1)} → ${x.wa.toFixed(1)} days a request`):"Today vs with the factory";add("Theatre films",n,"Today on the left, the factory on the right",r,"#theatre",id)});
+ const GR=[...new Set(rows.map(r=>r.g))];const runs={"Fixes tested one at a time":100,"Roll-out plans":100,"Workload growth":100,"Approvers":100,"Partner speed":100,"What can go wrong":100,"Operating rules":100,"Theatre films":12};
+ const nRuns=rows.reduce((a,r)=>a+(r.n.startsWith("Automation level")?300:(runs[r.g]||100)*(r.g==="Theatre films"?2:1)),0);
+ $("libK").innerHTML=`<div class="card"><b>${rows.length}</b><span>settings simulated</span></div><div class="card"><b>${nRuns.toLocaleString()}</b><span>simulated half-years</span></div><div class="card"><b>66</b><span>people modelled, by job title</span></div><div class="card"><b>${FL.length}</b><span>films in the theatre</span></div>`;
+ let cur="all";const seg=$("libSeg");seg.innerHTML=[["all","All"]].concat(GR.map(g=>[g,g])).map(([k,l])=>`<button data-k="${k}"${k===cur?' class="on"':""}>${l}</button>`).join("");
+ const draw=()=>{let h=`<tr><th>Simulation</th><th>What we changed</th><th>Result</th><th></th></tr>`;GR.filter(g=>cur==="all"||g===cur).forEach(g=>{h+=`<tr class="grp"><td colspan="4">${g}</td></tr>`;rows.filter(r=>r.g===g).forEach(r=>h+=`<tr><td>${r.n}</td><td>${r.ch}</td><td>${r.res}</td><td>${r.film?`<a href="#theatre" data-film="${r.film}">▶ Watch</a>`:`<a href="${r.href}">See section</a>`}</td></tr>`)});$("libTab").innerHTML=h};
+ seg.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;cur=k;[...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));draw()};draw()})();
 })();
+
 </script>
 </body>
 </html>

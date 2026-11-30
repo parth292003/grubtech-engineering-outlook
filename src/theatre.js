@@ -344,15 +344,15 @@ function worldLabels(w){const S=P.S,t=P.simT,E=EV*WK;
   const ev=W.L.ev;ev.show=t>=E&&t<E+2.5*WK;if(ev.show){ev.d.innerHTML=S.sc.title;ev.pos.set(ZX(S.evZ),W.boards[S.evZ].scale.y+6,BZ(S.evZ))}
   let bz=0,bc=0,bv=0;ZN.forEach((s,j)=>{for(let c=0;c<3;c++){const n=VS.cols[j][c].length;if(n>bv){bv=n;bz=j;bc=c}}});
   const pk=W.L.peak;pk.show=bv>=12&&!ev.show;if(pk.show){pk.d.innerHTML=`Longest queue: <b>${bv}</b>`;pk.pos.set(ZX(bz)+colX(bz,bc),Math.ceil(bv/6)*1.18+2.4,BZ(bz))}
-  const auto=w.side==="auto",on=auto&&t>=E;W.L.room2.show=true;W.fac.visible=false;W.L.fac.show=false;
+  const auto=w.side==="auto",DN=auto&&P.S&&P.S.autoCfg&&P.S.autoCfg.facDown,down=!!(DN&&t>=DN[0]*WK&&t<DN[1]*WK),on=auto&&t>=E&&!down;W.L.room2.show=true;W.fac.visible=false;W.L.fac.show=false;
   if(!VS.zfa)VS.zfa=[0,0,0,0,0];const tn=performance.now()/1000;W.zf.forEach((u,z)=>{u.g.visible=auto;W.L.zf[z].show=auto;if(!auto)return;const a=VS.zfa[z]=Math.max(0,VS.zfa[z]-.012);let nf=0;for(const tk of VS.tk.values())if(tk.st==="f"&&tk.z===z)nf++;const act=on?Math.max(a,Math.min(1,nf/2)):0;
     u.gear.rotation.z+=on?.02+act*.22:0;u.scrM.color.setHex(on?(act>.05?0x0f3a34:0x1b2a2a):0x26303c);u.bars.forEach((b,k)=>{b.visible=on;b.scale.y=on?.25+act*(.6+.5*Math.abs(Math.sin(tn*6+k*1.7))):0;b.position.y=1.7+b.scale.y*.5});u.lampM.color.setHex(!on?0x777777:act>.05?0x3ddc84:0xe0b040);
     u.act=act;u.pist.forEach((c,k)=>{c.position.y=3.9+(on?Math.sin(tn*(4+act*10)+k*Math.PI)*(.15+act*.45):0)});
     u.rain.forEach(sp=>{const d=sp.userData;sp.visible=on&&act>.05;if(!sp.visible)return;d.y-=d.v*.016*(1+act);if(d.y<3.6){d.y=11+Math.random()*3;d.x=(Math.random()-.5)*4.4}sp.position.set(d.x,d.y,d.z);sp.material.opacity=Math.min(1,(d.y-3.6)/2)});
     const cb=W.cables[z];cb.tube.visible=auto;cb.m.color.setHex(!on?0x55606a:act>.05?0x3ddc84:(dark?0x1d4d3a:0x2f7d5a));cb.pulses.forEach((pp,k)=>{pp.visible=on&&act>.05;if(!pp.visible)return;const f=((tn*.35*(1+act)+cb.ph+k/3)%1);cb.path.getPointAt(f,pp.position)});
-    {const tx=on?(act>.05?"Factory · drafting":"Factory · ready"):"Factory · off until the event";if(W.L.zf[z].d.textContent!==tx)W.L.zf[z].d.textContent=tx}});
-  W.core.visible=auto;W.mtable.visible=!auto;{const tx=auto?"AI core":"Meeting room";if(W.L.room2.d.textContent!==tx)W.L.room2.d.textContent=tx}
-  if(auto){const C=W.coreParts,busy=W.zf.reduce((a,u)=>a+(u.act||0),0);C.gem.rotation.y+=on?.01+busy*.02:0;C.gem.rotation.x+=on?.004:0;C.gin.rotation.y-=on?.02+busy*.03:0;C.ring.rotation.z+=on?.015+busy*.02:0;C.gemM.color.setHex(on?0x3ddc84:0x6b7480);C.gin.material.color.setHex(on?(busy>.05?0x39ff88:0x1f9e5c):0x4a5058);const sc=1+(on?Math.sin(tn*3)*.04*(1+busy):0);C.gin.scale.setScalar(sc)}
+    {const tx=down?"Factory · down":on?(act>.05?"Factory · drafting":"Factory · ready"):"Factory · off until the event";if(W.L.zf[z].d.textContent!==tx)W.L.zf[z].d.textContent=tx}});
+  W.core.visible=auto;W.mtable.visible=!auto;{const tx=auto?(down?"AI core · down":"AI core"):"Meeting room";if(W.L.room2.d.textContent!==tx)W.L.room2.d.textContent=tx}
+  if(auto){const C=W.coreParts,busy=W.zf.reduce((a,u)=>a+(u.act||0),0);C.gem.rotation.y+=on?.01+busy*.02:0;C.gem.rotation.x+=on?.004:0;C.gin.rotation.y-=on?.02+busy*.03:0;C.ring.rotation.z+=on?.015+busy*.02:0;C.gemM.color.setHex(down?0xd70015:on?0x3ddc84:0x6b7480);C.gin.material.color.setHex(on?(busy>.05?0x39ff88:0x1f9e5c):0x4a5058);const sc=1+(on?Math.sin(tn*3)*.04*(1+busy):0);C.gin.scale.setScalar(sc)}
   VS.fact=Math.max(0,VS.fact-.02);W.goldM.emissive.setHex(on?0x5a3c00:0x120c00);W.ring.rotation.z+=on?.04+VS.fact*.1:.005;W.ring.position.y=5.9+(on?Math.sin(performance.now()/400)*.25:0);W.glow.intensity=on?1.2+VS.fact*2:0;
   W.L.fac.d.textContent=on?"Software factory · on":"Software factory · off until the event";
   const hd=(t%8)/8,a=-1.1+2.2*hd;G.sunRel.set(Math.sin(a)*160,130+40*Math.cos(a),90);W.sun.color.setHSL(.1,.5*(1-Math.cos(a)*.7)*.5,dark?.7:.98)}
@@ -424,10 +424,16 @@ const sc=SCN.find(s=>s.id===id);const area=ZN.indexOf(VIEW[id]||sc.area),evZ=ZN.
   S.today.ch=buildChapters(S,"today");S.auto.ch=buildAutoChapters(S);S.splitCh=buildSplitChapters(S);
   if(sc.custom)sc.evs.slice(1).forEach(e=>{const t=(EV+e.w-1)*WK,d=BE[e.id],txt=d.what(e.p),c={t,at:t,key:"ev2",shot:"pressure",card:true,title:"Week "+e.w+": "+(e.id==="market"?"Enter "+MKTS[e.p.m][0]:d.name),text:txt,say:"Week "+e.w+". "+txt};
     [S.today.ch,S.auto.ch,S.splitCh].forEach(L=>{L.push(Object.assign({},c));L.sort((x,y)=>x.t-y.t)})});
-  addIntro(S);addFillers(S);addStaff(S);
+  addIntro(S);addFillers(S);addStaff(S);addRisk(S);
   P.S=S;P.counted=false;$("tScene").textContent=sc.title;["lobby","result","finale"].forEach(x=>$(x).classList.remove("on"));
   buildTimeline();start();titleCard(GROUP[id].k+" · what if",sc.title,3.2);P.slowUntil=performance.now()+2600;if(cb)cb()}
 function staffTot(){let n=0,t=0,e=0,p=0;Object.values(STAFF.staff).forEach(o=>{n+=o.N+o.prod;t+=o.tech+o.prod;e+=o.N;p+=o.prod});return{n,t,e,p,f:t-n}}
+function addRisk(S){const rk=S.sc.risk;if(!rk)return;const id=S.sc.id,E=EV*WK;
+  const put=(L,m,t,key,title,text,say)=>{for(let i=L.length-1;i>=0;i--)if(L[i].key==="fill"&&Math.abs(L[i].t-t)<40)L.splice(i,1);L.forEach(c=>{if(c.key!=="intro"&&c.key!=="end"&&c.key!==key&&Math.abs(c.t-t)<24)c.t=t+26,c.at=c.t});
+    L.push({t,at:t,key,shot:"establish",card:true,title,text,say,vk:id+"/"+m+"/"+key});L.sort((a,b)=>a.t-b.t)};
+  const t1=rk.w*WK+.3*WK;
+  [["auto",S.auto.ch],["split",S.splitCh]].forEach(([m,L])=>{put(L,m,t1,"risk",rk.title,rk.text,rk.text);const e=L.find(c=>c.key==="end"),t2=(e?e.t:S.W1*WK-34)-.6;
+    for(let i=L.length-1;i>=0;i--)if(L[i].key==="fill"&&Math.abs(L[i].t-t2)<40)L.splice(i,1);L.push({t:t2,at:t2,key:"fix",shot:"establish",card:true,title:"What to do about it",text:rk.fix,say:"What to do about it. "+rk.fix,vk:id+"/"+m+"/fix"});L.sort((a,b)=>a.t-b.t)})}
 function addStaff(S){const fT=freeT("auto",S);if(!isFinite(fT)||fT>=S.W1*WK-60)return;const id=S.sc.id,T=staffTot();
   const text=`With the factory running, the floor needs <b>${T.n}</b> of its ${T.t} people at under 80% load: ${T.e} in engineering and QA (senior engineers who build with the factory, technical leads who review and approve, QA leads who test and release) plus the ${T.p} product and delivery roles. The other <b>${T.f}</b>, shown in grey, are free for new work. They are called in only when a queue backs up.`;
   const say=`Who's needed now. With the factory running, the floor needs ${T.n} of its ${T.t} people: ${T.e} in engineering and Q A, plus the ${T.p} product and delivery roles. The engineers kept are the senior ones who build with the factory, the technical leads who review and approve, and the Q A leads who test and release. The other ${T.f}, shown in grey, are free for new work. They're called in only when a queue backs up.`;
@@ -631,8 +637,9 @@ const GROUP={new_app:{g:"grow",k:"New market"},chain:{g:"grow",k:"New market"},c
   gc3:{g:"save",k:"Operations"},support:{g:"save",k:"Operations"},ramadan:{g:"save",k:"Operations"},hire:{g:"save",k:"Operations"},leaves:{g:"save",k:"Operations"},
   outage:{g:"win",k:"Operations"},api_change:{g:"win",k:"Operations"},webhooks:{g:"win",k:"Operations"}};
 ["spain","portugal","uk","germany"].forEach(k=>GROUP["market_"+k]={g:"grow",k:"New market"});
+["fac_down","fac_approvers","fac_partner","fac_trust"].forEach(k=>GROUP[k]={g:"fac",k:"Factory risk"});
 let MKT="spain";try{MKT=localStorage.getItem("gt_mkt")||"spain"}catch(e){}
-const ORDER_BASE=["MARKET","new_app","chain","gc3","support","ramadan","hire","leaves","outage","api_change","webhooks"];
+const ORDER_BASE=["MARKET","new_app","chain","gc3","support","ramadan","hire","leaves","outage","api_change","webhooks","fac_down","fac_approvers","fac_partner","fac_trust"];
 const ORDER_IDS=()=>ORDER_BASE.map(x=>x==="MARKET"?"market_"+MKT:x);
 function assumpInit(){}
 const isWin=id=>["new_app","chain","country"].includes(id);
@@ -697,19 +704,21 @@ function showResult(){const S=P.S,sc=S.sc,r=RES.sc[sc.id],z=S.area,vz=VIEW[sc.id
     row("Restaurant locations live by day 90",T.l90+" of "+L,U.l90+" of "+L,"+"+(U.l90-T.l90),U.l90>T.l90)}
   else if(r.today.proj){const T=r.today.proj,U=r.auto.proj;row(g==="grow"?"Days until it goes live (90% of the work done)":"Days until the work is 90% done",T.days.toFixed(0),U.days.toFixed(0),(T.days-U.days>=1?"−"+(T.days-U.days).toFixed(0)+" days":"about the same"),T.days-U.days>=1);
     row("Engineer hours on the event work",T.hours.toLocaleString(),U.hours.toLocaleString(),"−"+(T.hours-U.hours).toLocaleString()+" h",true)}
+  if(g==="fac")row("Typical integrations request if nothing goes wrong (days)",RES.base.win.Integrations.toFixed(1),RES.autoBase.win.Integrations.toFixed(1),"for reference",false);
   const zs=[z];if(vz!==z)zs.unshift(vz);
   zs.forEach(j=>{const s=ZN[j],x=r.today.win[s],y=r.auto.win[s];row(`Typical other ${ZNAME[j].toLowerCase()} request, next 10 weeks (days)`,x.toFixed(1),y.toFixed(1),(x-y>.05?"−":"+")+Math.abs(x-y).toFixed(1)+" days",x-y>.05)});
   const C1=costCmp(S,S.W1*WK-1);
   let head="";if(sc.market)head=`Open in <b>${r.auto.market.open.toFixed(0)} days</b>, not ${r.today.market.open.toFixed(0)} · by day 60, <b class="g">${r.auto.market.l60}</b> locations live against ${r.today.market.l60}`;
   else if(g==="grow")head=`Live <b>${daysSooner(id).toFixed(0)} days sooner</b>`;
   else if(g==="win"&&r.today.proj&&daysSooner(id)>=2)head=`Fixed <b>${daysSooner(id).toFixed(0)} days sooner</b> · fewer broken days for restaurants`;
+  else if(g==="fac")head=`Even with this problem: <b>${r.today.win.Integrations.toFixed(1)} → ${r.auto.win.Integrations.toFixed(1)} days</b> a request`;
   else if(g==="win")head=`Everything behind the fixes: <b>${r.today.win.Integrations.toFixed(1)} → ${r.auto.win.Integrations.toFixed(1)} days</b> a request`;
   else if(hire)head=`Automation beats two hires: <b>${r.today.win.Integrations.toFixed(1)} → ${r.auto.win.Integrations.toFixed(1)} days</b> a request`;
   else head=`<b class="g">${k$(C1?Math.max(0,C1.tot):0)}</b> of engineer time saved in ${S.W1-EV} weeks`;
-  $("rG").textContent={grow:"New market",save:"Operations: workload",win:"Operations: reliability"}[g];
+  $("rG").textContent={grow:"New market",save:"Operations: workload",win:"Operations: reliability",fac:"What can go wrong"}[g];
   $("rH").innerHTML=head;$("rT").textContent=sc.title;$("rTab").innerHTML=rows;
   const N={new_app:"The model checks out against reality: the real 2025 Keeta build took 73 days; the model gives 68.",gc3:"The migration crowds out other integration work today; with the factory it runs alongside it.",leaves:"One leaver stays within the model's normal variation. The risk is two or three leaving, or one leaving mid-launch.",hire:"Two more engineers shave under a day off a typical request. Automation takes it under two days, with no new hires.",ramadan:"Store apps feel the peak most; support itself copes.",support:"A support surge spills into GC3 and store apps, where the fixes land.",outage:"Urgent fixes jump the queue either way; the factory clears them faster and protects the work behind them.",webhooks:"Small job, real risk: worth doing now either way.",api_change:"The fixes finish in about two weeks either way; the difference is everything queued behind them.",chain:"A big chain mostly loads store apps; integrations carries the connector part."};
-  $("rN").innerHTML=(sc.market?`Today, opening a market stops other integration work for months. With the factory, it runs alongside it. ${sc.src}`:(N[id]||""))+(C1?`<br><span class="sub2">In this film the work done with the factory would have cost ${k$(C1.base.reduce((a,b)=>a+b,0))} of engineer time the old way; it took ${k$(C1.F.reduce((a,b)=>a+b,0))}, including the factory's running cost.</span>`:"");
+  $("rN").innerHTML=(sc.risk?`<b>What to do about it.</b> ${sc.risk.fix}<br>`:"")+(sc.market?`Today, opening a market stops other integration work for months. With the factory, it runs alongside it. ${sc.src}`:(N[id]||""))+(C1?`<br><span class="sub2">In this film the work done with the factory would have cost ${k$(C1.base.reduce((a,b)=>a+b,0))} of engineer time the old way; it took ${k$(C1.F.reduce((a,b)=>a+b,0))}, including the factory's running cost.</span>`:"");
   $("result").classList.add("on")}
 /* lobby */
 function buildLobby(){const T=totals();
@@ -718,15 +727,16 @@ function buildLobby(){const T=totals();
     if(g==="grow")return `Live ${daysSooner(id).toFixed(0)} days sooner`;
     if(g==="win"&&r.today.proj&&daysSooner(id)>=2)return `Fixed ${daysSooner(id).toFixed(0)} days sooner`;
     if(g==="win")return `Other work: ${r.today.win.Integrations.toFixed(1)} → ${r.auto.win.Integrations.toFixed(1)} days a request`;
+    if(g==="fac")return `Even so: ${r.today.win.Integrations.toFixed(1)} → ${r.auto.win.Integrations.toFixed(1)} days a request`;
     if(id==="hire")return `${r.today.win.Integrations.toFixed(1)} → ${r.auto.win.Integrations.toFixed(1)} days a request, no hires`;
     return PRE[id]?`${k$(Math.max(0,PRE[id].saved))} engineer time saved in ${PRE[id].weeks} weeks`:"working out the saving…"};
   const card=id=>{const s=SCN.find(x=>x.id===id),g=GROUP[id].g;
     const sel=s.market?`<span class="mks">${["spain","portugal","uk","germany"].map(k=>`<i data-mk="${k}" class="${k===MKT?"on":""}">${SCN.find(x=>x.id==="market_"+k).market.name.replace("the United Kingdom","UK")}</i>`).join("")}</span>`:"";
     return `<button class="lcard${s.market?" hero":""}" data-id="${id}"><small>${s.market?"The new-market case":GROUP[id].k}</small><b>${s.market?"Enter a new European market":s.title}</b>${sel}<span>${s.what}</span><em class="${g}">${head(id)}</em><span class="go">▶ Watch${TOT.films[id]?" again":" film"}</span></button>`};
   const col=(g,title,sub)=>`<div class="lcol ${g}"><h2>${title}</h2><p>${sub}</p><div class="lcards">${ORDER_IDS().filter(id=>GROUP[id].g===g).map(card).join("")}</div></div>`;
-  $("lgrid").innerHTML=col("grow","New market","New markets, new apps and new chains: how fast engineering can take them on.")+col("save","Operations: workload","Heavy loads and team changes: where engineer time goes.")+col("win","Operations: reliability","When things break: how fast fixes reach restaurants.");
+  $("lgrid").innerHTML=col("grow","New market","New markets, new apps and new chains: how fast engineering can take them on.")+col("save","Operations: workload","Heavy loads and team changes: where engineer time goes.")+col("win","Operations: reliability","When things break: how fast fixes reach restaurants.")+col("fac","What can go wrong with the factory","Problems after go-live: the problem plays on the right, today on the left, and each film ends on the fix.");
   $("lgrid").querySelectorAll(".lcard").forEach(b=>b.onclick=e=>{const mk=e.target.closest("[data-mk]");if(mk){e.stopPropagation();MKT=mk.dataset.mk;try{localStorage.setItem("gt_mkt",MKT)}catch(_){}buildLobby();return}loadScene(b.dataset.id)});
-  $("ltot").innerHTML=`<div><span>Films watched</span><b>${T.n} of 11</b></div><div><span>Engineer time saved in those films</span><b class="g">${k$(T.cost)}</b></div><div><span>The workflow, step by step</span><b><a href="${PIPE}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">Workflow pipeline ↗</a></b></div>`;
+  $("ltot").innerHTML=`<div><span>Films watched</span><b>${T.n} of ${ORDER_IDS().length}</b></div><div><span>Engineer time saved in those films</span><b class="g">${k$(T.cost)}</b></div><div><span>The workflow, step by step</span><b><a href="${PIPE}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">Workflow pipeline ↗</a></b></div>`;
   precompute()}
 
 /* ================= HUD ================= */
