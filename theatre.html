@@ -1297,6 +1297,11 @@ const BE={
  leaves:{name:"Integration engineers leave",area:"Integrations",kind:"risk",ps:[["n","How many",opt([1,2,3]),1]],what:p=>`${p.n===1?"An integration engineer leaves":p.n+" integration engineers leave"}, with no replacement.`,build:(W,s,p)=>({hc:[{s:"Integrations",d:-p.n,week:W}]})},
  hire:{name:"Hire engineers (today's side only)",area:"Integrations",kind:"choice",only:"today",ps:[["n","How many",opt([1,2,3]),2]],what:p=>`Today's side hires ${p.n} integration ${p.n===1?"engineer":"engineers"}; the factory side hires no one.`,build:(W,s,p)=>({hc:[{s:"Integrations",d:p.n,week:W}]})},
  pull:{name:"Engineers pulled onto GC3",area:"Integrations",kind:"load",ps:[["n","How many",opt([2,3,4,5]),3]],what:p=>`${p.n} integration engineers work only on GC3 for six weeks.`,build:(W,s,p)=>({pulls:[{n:p.n,week:W,dur:6}]})},
+ f_down:{name:"Factory problem: it goes down for two weeks",area:"Integrations",kind:"risk",only:"auto",what:()=>"The factory stops for two weeks; every request on the factory side is built by hand.",build:W=>({facDown:[W,W+2]})},
+ f_rev:{name:"Factory problem: one approver a team",area:"Integrations",kind:"risk",only:"auto",what:()=>"Only the most senior person in each team may approve factory work: four approvers in all.",build:()=>({rev:[25,6,0,26]})},
+ f_partner:{name:"Partners take twice as long",area:"Integrations",kind:"risk",what:()=>"From this week, partners take twice as long to answer, test and certify, on both sides.",build:W=>({partnerX:2,partnerFrom:W})},
+ f_trust:{name:"Factory problem: engineers don't trust it",area:"Integrations",kind:"risk",only:"auto",what:()=>"Approvers re-check all factory work at three times the effort, easing over 12 weeks.",build:W=>({trust:{m:3,weeks:12,from:W}})},
+ f_rework:{name:"Factory problem: its work loops back twice as often",area:"Integrations",kind:"risk",only:"auto",what:()=>"Factory drafts fail review or QA twice as often as planned.",build:()=>({fq:2})},
  custom:{name:"Your own event",area:null,kind:"load",ps:[["s","Team",ZN.map((z,i)=>[z,ZNAME[i]]),"Integrations"],["n","Requests",opt([5,10,20,40,80]),20],["h","Hours each",opt([2,4,8,16,40]),8],["sp","Over",opt([[1,"1 week"],[2,"2 weeks"],[4,"4 weeks"],[6,"6 weeks"]]),2]],
   what:p=>`${p.n} requests for ${ZNAME[ZN.indexOf(p.s)]}, about ${p.h} hours each, arriving over ${p.sp} ${p.sp===1?"week":"weeks"}.`,build:(W,s,p)=>({inject:[{s:p.s,n:p.n,week:W,spread:p.sp,hours:p.n*p.h,tag:"ev"}]})}};
 let BEVS=[{id:"market",w:1,p:{m:"spain"}}];
@@ -1307,7 +1312,7 @@ function bRender(){const L=$("bEv");
   L.querySelectorAll(".bx").forEach(b=>b.onclick=()=>{BEVS.splice(+b.dataset.k,1);bRender()});$("bRun").disabled=!BEVS.length}
 function customScene(){
   const evs=BEVS.slice().sort((a,b)=>a.w-b.w),first=evs[0],today={inject:[],mult:[],hc:[],pulls:[]},autoC={inject:[],mult:[],hc:[],pulls:[]};
-  evs.forEach(e=>{const d=BE[e.id],W=EV+e.w-1;[["today",today],["auto",autoC]].forEach(([side,c])=>{if(d.only&&d.only!==side)return;const b=d.build(W,side,e.p);for(const k in b)c[k]=c[k].concat(b[k])})});
+  evs.forEach(e=>{const d=BE[e.id],W=EV+e.w-1;[["today",today],["auto",autoC]].forEach(([side,c])=>{if(d.only&&d.only!==side)return;const b=d.build(W,side,e.p);for(const k in b)c[k]=Array.isArray(c[k])?c[k].concat(b[k]):b[k]})});
   const mk=evs.find(e=>e.id==="market");const fd=BE[first.id],area=fd.area||first.p.s;
   const title=evs.length===1?(first.id==="market"?"Enter "+MKTS[first.p.m][0]:fd.name):evs.map(e=>e.id==="market"?"Enter "+MKTS[e.p.m][0]:BE[e.id].name).join(", then ");
   const sc={id:"custom",custom:true,title,kind:fd.kind,area,what:BE[first.id].what(first.p),today,autoCfg:autoC,evs,firstW:EV+first.w-1,lastW:EV+evs[evs.length-1].w-1,

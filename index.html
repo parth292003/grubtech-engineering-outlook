@@ -281,6 +281,25 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 .howto span{display:inline-flex;align-items:center;gap:6px}.howto i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .stk td:nth-child(1){text-align:left;font-weight:600}.stk td:nth-child(2),.stk td:nth-child(6){text-align:left;font-weight:400;color:var(--sub)}.stk th:nth-child(2),.stk th:nth-child(6){text-align:left}
 .stk td:nth-child(6){min-width:240px}.stk tr.ref td{color:var(--sub);font-weight:400;border-top:2px solid var(--line)}
+.ex .exc{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:16px}
+.exs{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);min-width:min(360px,100%)}
+.exs select{font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.exr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);flex-wrap:wrap}.exr input{width:min(220px,50vw);accent-color:var(--blue)}
+.exr>button,.exq button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:5px 10px;cursor:pointer}
+.exr b{font-size:20px;color:var(--text);min-width:34px;font-variant-numeric:tabular-nums}.exq{display:inline-flex;gap:6px;margin-left:6px}
+.exk{display:grid;grid-template-columns:1fr 1fr;gap:12px}.exk div{border:1px solid var(--hair);border-radius:12px;padding:12px 14px}.exk span{display:block;font-size:12.5px;color:var(--sub)}
+.exk b{font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.exk em{display:block;font-style:normal;font-size:13px;color:var(--sub);margin-top:2px}
+.ext{display:grid;grid-template-columns:110px 1fr 46px;gap:3px 10px;align-items:center;font-size:12.5px;margin-bottom:6px}.ext .b{height:7px;border-radius:4px;background:var(--hair);overflow:hidden}.ext .b i{display:block;height:100%;border-radius:4px}
+.ext b{text-align:right;font-variant-numeric:tabular-nums}.ext .n{grid-row:span 2}
+.tour-hole{position:fixed;z-index:9000;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,12,16,.62);pointer-events:none;transition:all .45s cubic-bezier(.3,.7,.2,1);outline:2px solid #fff;outline-offset:3px}
+.tour-cap{position:fixed;z-index:9002;width:min(380px,calc(100vw - 32px));background:var(--card);color:var(--text);border-radius:14px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:top .45s,left .45s}
+.tour-cap small{color:var(--blue);font-weight:600;font-size:12px}.tour-cap h4{margin:2px 0 6px;font-size:18px}.tour-cap p{margin:0;font-size:14px;line-height:1.45;color:var(--sub)}
+.tour-arrow{position:fixed;z-index:9001;pointer-events:none;transition:all .45s}.tour-arrow path{stroke:#0a84ff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tour-bar{position:fixed;z-index:9003;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:var(--card);border-radius:999px;padding:6px 8px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13px}
+.tour-bar button{font:inherit;border:0;background:var(--hair);color:var(--text);border-radius:999px;min-width:34px;height:34px;padding:0 12px;cursor:pointer}.tour-bar button:hover{background:var(--line)}
+.tour-bar span{padding:0 8px;color:var(--sub);font-variant-numeric:tabular-nums}.tour-prog{position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--hair);border-radius:2px;overflow:hidden}.tour-prog i{display:block;height:100%;background:var(--blue);width:0}
+.tourend{margin:28px 0 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.tourend p{margin:0;color:var(--sub);font-size:14px}
+@media (prefers-reduced-motion:reduce){.tour-hole,.tour-cap,.tour-arrow{transition:none}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -288,7 +307,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <body>
 <nav><div class="wrap" id="nav">
   <b>Engineering Outlook</b>
-  <a href="#overview">The answer</a><a href="#p1">What's wrong</a><a href="#p2">What changes</a><a href="#p3">Roll-out</a><a href="#p4">Risks</a><a href="#p5">Theatre</a><a href="#ev">Evidence</a>
+  <a href="#overview">The answer</a><a href="#p1">What's wrong</a><a href="#p2">What changes</a><a href="#p3">Roll-out</a><a href="#p4">Risks</a><a href="#explore">Explore</a><a href="#p5">Theatre</a><a href="#ev">Evidence</a>
   <a href="review.html" target="_blank" rel="noopener">Review pack ↗</a>
   <button id="themeBtn" class="thm" type="button" aria-label="Switch theme"></button>
 </div></nav>
@@ -479,7 +498,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 
 </section>
 
-<div class="part" id="p4"><span class="pn">4</span><div><h2>What can go wrong</h2><p>Six problems after go-live, each with its fix.</p></div></div>
+<div class="part" id="p4"><span class="pn">4</span><div><h2>What can go wrong</h2><p>Six problems after go-live, each with its fix, and every simulation run to explore yourself.</p></div></div>
 <section id="risks">
   <p class="eyebrow">What can go wrong</p>
   <h2>Six things that can go wrong after go-live, and the fix for each</h2>
@@ -492,6 +511,27 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   </div>
 
 </section>
+
+<section id="explore">
+  <p class="eyebrow">Try it yourself</p>
+  <h2>Pick any simulation, and any one of its 100 runs</h2>
+  <p class="lede">Every roll-out plan, problem and bottleneck on this page ran 100 times, each a different half-year of arrivals and luck. Choose one and step through its runs to see how it played out, next to the same half-year without the factory.</p>
+  <div class="card ex">
+    <div class="seg" id="exG"></div>
+    <div class="exc">
+      <label class="exs"><span>Simulation</span><select id="exS"></select></label>
+      <div class="exr"><span>Run</span><button type="button" id="exPrev" aria-label="Previous run">‹</button><input type="range" id="exR" min="1" max="100" value="1" aria-label="Run number"><button type="button" id="exNext" aria-label="Next run">›</button><b id="exRn">1</b>
+        <span class="exq"><button type="button" data-q="typ">Typical run</button><button type="button" data-q="best">Best</button><button type="button" data-q="worst">Worst</button></span></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div><div class="exk" id="exK"></div><p class="small" style="margin:14px 0 6px">Typical request by team in this run</p><div id="exT"></div></div>
+      <div><p class="small" style="margin:0 0 6px" id="exCt">This run, week by week</p><div id="exC"></div><p class="small" style="margin:14px 0 6px">All 100 runs of this simulation: typical integration request</p><div id="exD"></div></div>
+    </div>
+    <p class="small" id="exNote" style="margin:14px 0 0"></p>
+    <span class="src">Each run is one simulated half-year of your 66 people with its own random arrivals and effort; the comparison run uses the same random seed. <span class="est">model</span></span>
+  </div>
+</section>
+
 
 <div class="part" id="p5"><span class="pn">5</span><div><h2>See it happen</h2><p>Every scenario as a film: today on the left, the factory on the right.</p></div></div>
 <section id="theatre">
@@ -563,6 +603,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <footer>
   <p><b>How to read the numbers.</b> <span class="fact">fact</span> numbers come straight from your Jira export or team map. <span class="est">estimate</span> or <span class="est">model</span> numbers come from our simulation (a discrete-event model of your 66 people, fitted to your Jira, 12 runs per scene) or from our workflow estimates. The model reproduces the real 2025 Keeta build: 68 simulated days against 73 real days.</p>
   <p>Job titles and team structure supplied by GrubTech. No individual names are used. Prepared by XSIDL, November 2026.</p>
+<div class="tourend"><button type="button" class="btn pri" id="tourBtn">▶ Take a tour</button><p>A two-minute guided walk through this page, with a voice: what each part shows and how to read it.</p></div>
 </footer>
 </main>
 <div class="tip" id="tip" hidden></div>
@@ -1075,6 +1116,79 @@ $("rkGrid").innerHTML=RC.map(c=>`<div class="rkc"><h4>${c.t}</h4><p class="p">${
  seg.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;cur=k;[...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));draw()};draw()})();
 })();
 
+</script>
+<script>/* simulation explorer: loads explore.json when the section comes near */
+(()=>{const $=id=>document.getElementById(id),sec=$("explore");if(!sec)return;let X=null,g=0,si=0,run=0,loading=false;
+const TN=["Integrations","GC3","Store apps","Support","Platform"],f1=v=>v==null?"–":v>=10?v.toFixed(0):v.toFixed(1),money=v=>(v<0?"−":"")+"$"+(Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(1)+"k":Math.round(Math.abs(v)));
+const svg=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" width="100%" class="rgt" style="display:block;overflow:visible">${b}</svg>`;
+function load(){if(X||loading)return;loading=true;fetch("explore.json").then(r=>r.json()).then(j=>{X=j;init()}).catch(()=>{$("exK").textContent="Could not load the simulation runs."})}
+new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){load();o.disconnect()}},{rootMargin:"600px"}).observe(sec);
+const G=()=>X.groups[g],S=()=>G().items[si];
+function order(){const r=S().runs.map((x,i)=>[x.t[0],i]).filter(a=>a[0]!=null).sort((a,b)=>a[0]-b[0]);return r}
+function init(){$("exG").innerHTML=X.groups.map((x,i)=>`<button data-i="${i}"${i===g?' class="on"':""}>${x.name}</button>`).join("");
+ $("exG").onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null)return;g=+i;si=G().id==="risks"||G().id==="stuck"?1:0;[...$("exG").children].forEach((b,k)=>b.classList.toggle("on",k===g));fillS();draw()};
+ $("exS").onchange=()=>{si=+$("exS").value;draw()};$("exR").oninput=()=>{run=$("exR").value-1;draw()};
+ $("exPrev").onclick=()=>{run=(run+99)%100;draw()};$("exNext").onclick=()=>{run=(run+1)%100;draw()};
+ document.querySelector(".exq").onclick=e=>{const q=e.target.dataset&&e.target.dataset.q;if(!q)return;const o=order();run=q==="best"?o[0][1]:q==="worst"?o[o.length-1][1]:o[o.length>>1][1];draw()};
+ fillS();const o=order();run=o[o.length>>1][1];draw()}
+function fillS(){$("exS").innerHTML=G().items.map((x,i)=>`<option value="${i}"${i===si?" selected":""}>${x.name}</option>`).join("")}
+function draw(){if(!X)return;const gr=G(),it=S(),r=it.runs[run],ref=gr.ref.runs[run];$("exR").value=run+1;$("exRn").textContent=run+1;
+ const o=order(),rank=o.findIndex(a=>a[1]===run)+1;
+ let k=`<div><span>Typical integration request</span><b>${f1(r.t[0])} d</b><em> without the factory: ${f1(ref.t[0])} d</em></div>`;
+ if(gr.id==="stuck")k+=`<div><span>Extra engineer time vs the plan</span><b>${r.cost>0?money(r.cost):"none"}</b><em> ${r.rd>0?Math.round(r.rd).toLocaleString()+" request-days of delay":"no extra delay"}</em></div>`;
+ else if(r.p90!=null)k+=`<div><span>Slowest 1 in 10 integration requests</span><b>${f1(r.p90)} d</b><em> without the factory: ${f1(ref.p90)} d</em></div>`;
+ else{const a=r.t.filter((v,i)=>i!==3),b=ref.t.filter((v,i)=>i!==3),m=a.reduce((x,y)=>x+y,0)/4,n=b.reduce((x,y)=>x+y,0)/4;k+=`<div><span>All four engineering teams, average</span><b>${f1(m)} d</b><em> without the factory: ${f1(n)} d</em></div>`}
+ $("exK").innerHTML=k;
+ const mx=Math.max(...r.t.concat(ref.t).filter(v=>v!=null),1);
+ $("exT").innerHTML=r.t.map((v,i)=>`<div class="ext"><span class="n">${TN[i]}</span><span class="b"><i style="width:${(ref.t[i]||0)/mx*100}%;background:var(--grey)"></i></span><b style="color:var(--sub)">${f1(ref.t[i])}</b><span class="b"><i style="width:${(v||0)/mx*100}%;background:var(--green)"></i></span><b>${f1(v)}</b></div>`).join("")+`<div class="legend"><span style="--c:var(--grey)">${gr.ref.name}</span><span style="--c:var(--green)">${it.name}</span></div>`;
+ /* curve */
+ if(r.w){const w=520,h=200,x0=34,y0=12,x1=w-10,y1=h-26,n=r.w.length,all=r.w.concat(ref.w).filter(v=>v!=null),ym=Math.max(4,Math.ceil(Math.min(30,Math.max(...all))/2)*2),X_=i=>x0+(x1-x0)*i/(n-1),Y=v=>y1-(y1-y0)*Math.min(v,ym)/ym;
+  let b="";for(let v=0;v<=ym;v+=ym/4)b+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--hair)"/><text x="${x0-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)} d</text>`;
+  const g0=14-gr.wk0;[0,4,8,12,16].forEach(k=>{const i=g0+k;if(i<n)b+=`<line x1="${X_(i)}" x2="${X_(i)}" y1="${y0}" y2="${y1}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${X_(i)}" y="${h-8}" text-anchor="middle">${k?"week "+k:"go-live"}</text>`});
+  const pl=(a,c,wd)=>{let d="",pen=false;a.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+X_(i).toFixed(1)+" "+Y(v).toFixed(1);pen=true});return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${wd}"/>`};
+  b+=pl(ref.w,"var(--grey)",1.8)+pl(r.w,"var(--green)",2.6);$("exC").innerHTML=svg(w,h,b);$("exCt").textContent=gr.id==="plans"?"This run, week by week: typical request across engineering, by the week it was raised":"This run, week by week: typical integration request, by the week it was raised"}
+ else{$("exC").innerHTML=`<p class="small">No weekly curve for this group; see the numbers on the left.</p>`;$("exCt").textContent="This run"}
+ /* dots */
+ const vals=it.runs.map(x=>x.t[0]).filter(v=>v!=null),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.08||.5,a=lo-pad,z=hi+pad,w=520,h=70,Xd=v=>14+(w-28)*(v-a)/(z-a);
+ const sorted=[...vals].sort((p,q)=>p-q),med=sorted[sorted.length>>1];
+ let d=`<line x1="14" x2="${w-14}" y1="34" y2="34" stroke="var(--hair)"/><line x1="${Xd(med)}" x2="${Xd(med)}" y1="14" y2="54" stroke="var(--sub)" stroke-dasharray="3 3"/><text x="${Xd(med)}" y="10" text-anchor="middle">median ${f1(med)} d</text>`;
+ it.runs.forEach((x,i)=>{if(x.t[0]==null||i===run)return;const jy=34+((i*37)%17-8);d+=`<circle cx="${Xd(x.t[0])}" cy="${jy}" r="3" fill="var(--green)" opacity=".35"/>`});
+ d+=`<circle cx="${Xd(r.t[0])}" cy="34" r="7" fill="var(--green)" stroke="var(--bg)" stroke-width="2"/><text x="${Xd(lo)}" y="${h-2}">${f1(lo)} d</text><text x="${Xd(hi)}" y="${h-2}" text-anchor="end">${f1(hi)} d</text>`;
+ $("exD").innerHTML=svg(w,h,d);
+ $("exNote").innerHTML=`Run ${run+1} is the ${rank===1?"fastest":rank===o.length?"slowest":rank+(rank%10===1&&rank!==11?"st":rank%10===2&&rank!==12?"nd":rank%10===3&&rank!==13?"rd":"th")+" fastest"} of ${o.length} for this simulation.`+(it.film?` <a href="#theatre" data-film="${it.film}">▶ Watch this problem in the theatre</a>`:"")}
+})();
+</script>
+<script>window.__TOUR=[{"sel": "#overview .led", "t": "The answer", "s": "This page asks one question: where does GrubTech's engineering lose time? Start here. Each row is today on top, and with the software factory below. Shorter bars are better. A typical integration request takes about seven days today, and about one with the factory."}, {"sel": "#finds", "t": "What's wrong today", "s": "Part one: six facts from your own Jira. Each card says what the problem costs, in red when it is money, and what automation changes. Read the big number first, then the line under it."}, {"sel": "#moneyBars", "t": "Where the money goes", "s": "Each bar is one team's monthly pay. The red part is time spent fixing things that broke. Across the teams, that is about a fifth of all engineering pay."}, {"sel": "#flow .card", "t": "What the factory changes", "s": "Part two. The same request, today and with the factory. The gaps are waiting: for an engineer, for review, for testing. With the factory, most of the waiting disappears."}, {"sel": "#levers .card", "t": "Each fix on its own", "s": "Here every fix was tested on its own, a hundred times. Compare the bars to today's. No single tool does it. The full flow, switched on together, is what removes the queues."}, {"sel": "#caps", "t": "How full each team is", "s": "How full each team is. Past eighty percent, waits grow fast; over a hundred, the team borrows time from its neighbours. Switch to 'with automation' to see the headroom."}, {"sel": "#ro1", "t": "How to roll it out", "s": "Part three: the roll-out. Each bar is one plan, and how much of the benefit it gets in the first ninety days. Longer is better. Starting with the overloaded teams gets almost all of it."}, {"sel": "#ro2", "t": "What breaks next", "s": "Once the factory runs, the partner becomes the main wait, and then the people who approve the factory's work. Watch the right-hand chart: with the factory, the same team carries three times today's work."}, {"sel": "#ro5", "t": "If the roll-out gets stuck", "s": "Each row is something that can stall the roll-out: which teams it hits, the days it adds, and what it costs. A six-week slip costs the most."}, {"sel": "#rkGrid", "t": "What can go wrong", "s": "Part four: six problems after go-live. Each card shows today, the plan, and the problem in red, then the fix. Even if everything goes wrong at once, it is still about forty percent faster than today."}, {"sel": "#explore .card", "t": "Try it yourself", "s": "Pick any simulation here, a plan, a problem or a bottleneck, and step through its hundred runs. Each run is a different half-year. The dot shows where your run sits among all hundred."}, {"sel": "#theatre .thwrap", "t": "See it happen", "s": "Part five: the theatre. Every scenario as a film, today on the left and the factory on the right, with a narrator."}, {"sel": "#ev", "t": "Evidence", "s": "And at the bottom, the evidence: the statistics, every simulation we ran, and the method. Anything marked 'model' comes from the simulation; anything marked 'estimate' is our assumption. That's the tour."}];
+/* guided tour: one button at the bottom of the page */
+(()=>{const B=document.getElementById("tourBtn");if(!B)return;const STEPS=window.__TOUR;let i=-1,on=false,paused=false,au=null,tm=null,els={};
+const mk=(c,h)=>{const d=document.createElement("div");d.className=c;if(h)d.innerHTML=h;document.body.appendChild(d);return d};
+function place(){if(!on)return;const st=STEPS[i],t=document.querySelector(st.sel);if(!t)return;const r=t.getBoundingClientRect(),vh=innerHeight,vw=innerWidth,p=8;
+ const top=Math.max(64,r.top-p),bot=Math.min(vh-70,r.bottom+p),left=Math.max(8,r.left-p),right=Math.min(vw-8,r.right+p);
+ Object.assign(els.h.style,{top:top+"px",left:left+"px",width:(right-left)+"px",height:Math.max(40,bot-top)+"px"});
+ const cw=els.c.offsetWidth,ch=els.c.offsetHeight;let cx,cy,ax1,ay1,ax2,ay2;
+ if(vh-70-bot>ch+40){cy=bot+46;cx=Math.min(vw-cw-16,Math.max(16,left+30));ax1=cx+40;ay1=cy-4;ax2=cx+40;ay2=bot+6}
+ else if(top-64>ch+40){cy=top-ch-46;cx=Math.min(vw-cw-16,Math.max(16,left+30));ax1=cx+40;ay1=cy+ch+4;ax2=cx+40;ay2=top-6}
+ else{cx=Math.max(16,right-cw-24);cy=Math.max(80,bot-ch-24);ax1="d"}
+ Object.assign(els.c.style,{left:cx+"px",top:cy+"px"});
+ if(ax1==="d"){els.a.style.cssText=`left:${cx-58}px;top:${cy-58}px;display:block`;els.a.innerHTML=`<svg width="64" height="64"><path d="M60 60 L8 8 M8 26 L8 8 L26 8"/></svg>`}
+ else if(ax1!=null){const x=Math.min(ax1,ax2)-12,y=Math.min(ay1,ay2),hgt=Math.abs(ay2-ay1),dn=ay2>ay1;
+  els.a.style.cssText=`left:${x}px;top:${y}px;display:block`;els.a.innerHTML=`<svg width="24" height="${hgt}"><path d="M12 ${dn?2:hgt-2} L12 ${dn?hgt-4:4} M5 ${dn?hgt-11:11} L12 ${dn?hgt-3:3} L19 ${dn?hgt-11:11}"/></svg>`}else els.a.style.display="none"}
+function show(n){clearTimeout(tm);if(au){au.pause();au=null}i=n;if(i>=STEPS.length)return end();const st=STEPS[i],t=document.querySelector(st.sel);
+ els.c.innerHTML=`<small>${i+1} of ${STEPS.length}</small><h4>${st.t}</h4><p>${st.s}</p>`;els.n.textContent=`${i+1} / ${STEPS.length}`;
+ if(t){const r=t.getBoundingClientRect(),y=r.top+scrollY-(r.height<innerHeight-260?(innerHeight-r.height)/2-60:90);scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+ setTimeout(place,60);setTimeout(place,500);setTimeout(place,900);
+ au=new Audio(`tour/${String(i).padStart(2,"0")}.mp3`);const fallback=()=>{tm=setTimeout(()=>{if(!paused)show(i+1)},Math.max(5000,st.s.length*62))};
+ au.onended=()=>{if(!paused)tm=setTimeout(()=>show(i+1),900)};au.ontimeupdate=()=>{if(au&&au.duration)els.p.style.width=(au.currentTime/au.duration*100)+"%"};
+ if(!paused)au.play().catch(fallback)}
+function end(){on=false;clearTimeout(tm);if(au){au.pause();au=null}Object.values(els).forEach(e=>e.remove&&e.remove());els={};removeEventListener("scroll",place);removeEventListener("resize",place);removeEventListener("keydown",key)}
+function key(e){if(e.key==="Escape")end();else if(e.key==="ArrowRight")show(i+1);else if(e.key==="ArrowLeft")show(Math.max(0,i-1));else if(e.key===" "){e.preventDefault();toggle()}}
+function toggle(){paused=!paused;els.pp.textContent=paused?"▶":"❚❚";els.pp.setAttribute("aria-label",paused?"Play":"Pause");if(paused){clearTimeout(tm);au&&au.pause()}else{au&&!au.ended?au.play().catch(()=>{}):show(i+1)}}
+B.onclick=()=>{if(on)return;on=true;paused=false;els.h=mk("tour-hole");els.a=mk("tour-arrow");els.c=mk("tour-cap");
+ const bar=mk("tour-bar",`<button type="button" aria-label="Back">‹</button><button type="button" aria-label="Pause">❚❚</button><button type="button" aria-label="Next">›</button><span></span><button type="button" aria-label="End the tour">✕ End</button><div class="tour-prog"><i></i></div>`);
+ els.b=bar;const bs=bar.querySelectorAll("button");els.pp=bs[1];els.n=bar.querySelector("span");els.p=bar.querySelector(".tour-prog i");
+ bs[0].onclick=()=>show(Math.max(0,i-1));bs[1].onclick=toggle;bs[2].onclick=()=>show(i+1);bs[3].onclick=end;
+ addEventListener("scroll",place,{passive:true});addEventListener("resize",place);addEventListener("keydown",key);show(0)};
+})();
 </script>
 </body>
 </html>

@@ -13,3 +13,6 @@ The simulator gained, all optional and off by default: `sched` (automation level
 
 Stuck roll-out (table "If the roll-out gets stuck"): `node stuck.js 100` then `python3 stuck.py` writes `stuck.json`, embedded as `window.__STK`. New simulator options: `leave` (named people leave at a week), `revUntil` (approver limit ends at a week), `partnerX/partnerFrom/partnerTo` (partner slow-down window).
 Factory-risk films: scenes `fac_*` in `scenedefs.js`; `src/addrisk.js` adds their 12-run results and seeds to the theatre build.
+
+Explorer (section "Try it yourself"): `python3 explore.py` writes `explore.json` (per-run results, copied to the site root and loaded when the section scrolls into view).
+Tour: `tour/script.json` holds the stops; `src/tour_gen.py` records `tour/NN.mp3` with Kokoro.

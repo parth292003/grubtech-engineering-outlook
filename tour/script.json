@@ -1,0 +1,15 @@
+[
+ {"sel":"#overview .led","t":"The answer","s":"This page asks one question: where does GrubTech's engineering lose time? Start here. Each row is today on top, and with the software factory below. Shorter bars are better. A typical integration request takes about seven days today, and about one with the factory."},
+ {"sel":"#finds","t":"What's wrong today","s":"Part one: six facts from your own Jira. Each card says what the problem costs, in red when it is money, and what automation changes. Read the big number first, then the line under it."},
+ {"sel":"#moneyBars","t":"Where the money goes","s":"Each bar is one team's monthly pay. The red part is time spent fixing things that broke. Across the teams, that is about a fifth of all engineering pay."},
+ {"sel":"#flow .card","t":"What the factory changes","s":"Part two. The same request, today and with the factory. The gaps are waiting: for an engineer, for review, for testing. With the factory, most of the waiting disappears."},
+ {"sel":"#levers .card","t":"Each fix on its own","s":"Here every fix was tested on its own, a hundred times. Compare the bars to today's. No single tool does it. The full flow, switched on together, is what removes the queues."},
+ {"sel":"#caps","t":"How full each team is","s":"How full each team is. Past eighty percent, waits grow fast; over a hundred, the team borrows time from its neighbours. Switch to 'with automation' to see the headroom."},
+ {"sel":"#ro1","t":"How to roll it out","s":"Part three: the roll-out. Each bar is one plan, and how much of the benefit it gets in the first ninety days. Longer is better. Starting with the overloaded teams gets almost all of it."},
+ {"sel":"#ro2","t":"What breaks next","s":"Once the factory runs, the partner becomes the main wait, and then the people who approve the factory's work. Watch the right-hand chart: with the factory, the same team carries three times today's work."},
+ {"sel":"#ro5","t":"If the roll-out gets stuck","s":"Each row is something that can stall the roll-out: which teams it hits, the days it adds, and what it costs. A six-week slip costs the most."},
+ {"sel":"#rkGrid","t":"What can go wrong","s":"Part four: six problems after go-live. Each card shows today, the plan, and the problem in red, then the fix. Even if everything goes wrong at once, it is still about forty percent faster than today."},
+ {"sel":"#explore .card","t":"Try it yourself","s":"Pick any simulation here, a plan, a problem or a bottleneck, and step through its hundred runs. Each run is a different half-year. The dot shows where your run sits among all hundred."},
+ {"sel":"#theatre .thwrap","t":"See it happen","s":"Part five: the theatre. Every scenario as a film, today on the left and the factory on the right, with a narrator."},
+ {"sel":"#ev","t":"Evidence","s":"And at the bottom, the evidence: the statistics, every simulation we ran, and the method. Anything marked 'model' comes from the simulation; anything marked 'estimate' is our assumption. That's the tour."}
+]
