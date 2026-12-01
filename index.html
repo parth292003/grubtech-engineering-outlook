@@ -316,7 +316,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <section id="overview" class="hero">
   <p class="eyebrow">GrubTech engineering: a process analysis</p>
   <h1>Where your engineering<br>process loses time</h1>
-  <p class="lede">An analysis of six months of your Jira, your team map and your end-to-end workflow, with a discrete-event simulation of your 66 engineers working through it. It finds where requests wait, loop back and stall, tests each fix on its own over 100 simulated half-years, and shows how an automated engineering flow should run.</p>
+  <p class="lede">An analysis of six months of your Jira, your team map and your end-to-end workflow, with a discrete-event simulation of your 66 people working through it. It finds where requests wait, loop back and stall, tests each fix on its own over 100 simulated half-years, and shows how an automated engineering flow should run.</p>
   <div class="card led">
     <div class="lr">
       <div class="lh"><h3>Speed</h3><p>Days for a typical integration request, from ticket to done</p></div>
@@ -325,8 +325,8 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
     </div>
     <div class="lr">
       <div class="lh"><h3>Predictability</h3><p>Days for the slowest 1 in 10 integration requests</p></div>
-      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i style="width:100%"></i></div><b><span id="oP90T">87+</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lpF"></i></div><b><span id="oP90F">9.4</span> days</b></div></div>
-      <p class="src">Today: GrubTech Jira. With the factory: our simulation of the whole flow, partner waits included, 100 runs. <span class="est">model</span></p>
+      <div class="lb"><div class="ln t"><span>Today</span><div class="tr"><i style="width:100%"></i></div><b><span id="oP90T">31</span> days</b></div><div class="ln f"><span>With the factory</span><div class="tr"><i id="lpF"></i></div><b><span id="oP90F">9.4</span> days</b></div></div>
+      <p class="src">Both from our simulation of the whole flow, partner waits included, 100 runs each, so the two are like for like. In the raw Jira, the slowest 1 in 10 took 87 days or more, because it includes tickets parked for months. <span class="est">model</span></p>
     </div>
     <div class="lr">
       <div class="lh"><h3>Waiting</h3><p>Days a typical integration ticket spends waiting</p></div>
@@ -392,9 +392,10 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
   <h2>How much engineering time automation frees</h2>
   <p class="lede">From your end-to-end workflow pipeline: every step from scoping to support, how much time it takes today, and what the factory takes over. Two settings: a realistic first year, and the mature end state.</p>
   <div class="grid g2">
-    <div class="card"><h3 style="margin:0">Year one</h3><div class="big gold">32%<span style="font-size:.45em"> of engineering work automated</span></div><div class="k">21 people's time freed for new work · worth $43.1k a month of engineering time</div></div>
-    <div class="card"><h3 style="margin:0">Mature</h3><div class="big green">76%<span style="font-size:.45em"> of engineering work automated</span></div><div class="k">50 people's time freed for new work · worth $101.8k a month of engineering time</div></div>
+    <div class="card"><h3 style="margin:0">Year one</h3><div class="big gold">32%<span style="font-size:.45em"> of engineering work automated</span></div><div class="k">Time worth 21 full-time people freed for new work · worth $43.1k a month of engineering time</div></div>
+    <div class="card"><h3 style="margin:0">Mature</h3><div class="big green">76%<span style="font-size:.45em"> of engineering work automated</span></div><div class="k">Time worth 50 full-time people freed for new work · worth $101.8k a month of engineering time</div></div>
   </div>
+  <p class="small" style="margin-top:14px"><b>Counting whole people instead:</b> with every team kept under 80% load, the simulation needs 39 of the 66 people once the factory runs, so 27 are free for new work (see "Who the factory needs" in the theatre). The figures above add up freed hours across everyone, including part-days, from the workflow pipeline estimate.</p>
   <p class="small" style="margin-top:14px">Freed time is capacity, not a headcount cut: it is what lets the same team open new markets in weeks.</p>
   <span class="src">Figures after the factory's running cost (4.3% of pay). Steps and time shares: GrubTech workflow map (BPMN part 2); automation levels: our estimates. <span class="est">estimate</span></span>
 </section>
@@ -537,7 +538,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <section id="theatre">
   <p class="eyebrow">Simulation</p>
   <h2>The office, live</h2>
-  <p class="lede">GrubTech's 66 engineers in their teams, simulated request by request. Pick a film, build your own what-if, or walk the floor as the CEO.</p>
+  <p class="lede">GrubTech's 66 people in their teams, simulated request by request. Pick a film, build your own what-if, or walk the floor as the CEO.</p>
   <div class="thwrap"><div class="thposter" id="thPoster"><p>The theatre loads when you start it, so the rest of this page stays fast.</p><button class="btn pri" id="thStart" type="button">▶ Start the theatre</button></div><div class="thbar"><span>What-if theatre</span><button class="btn thfs" id="thFs" type="button">Expand to full window</button></div><iframe id="thFrame" title="What-if theatre" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
 </section>
 
@@ -545,7 +546,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
 <section id="patterns">
   <p class="eyebrow">Patterns the simulation found</p>
   <h2>Eight things the averages hide</h2>
-  <p class="lede">We ran your 66 engineers through <b>100 simulated half-years</b> for every setting below, with the same random seeds on each side, and compared the results statistically. These patterns don't show in a Jira report, because they come from how the queues interact.</p>
+  <p class="lede">We ran your 66 people through <b>100 simulated half-years</b> for every setting below, with the same random seeds on each side, and compared the results statistically. These patterns don't show in a Jira report, because they come from how the queues interact.</p>
   <div class="grid g2" id="pats"></div>
 </section>
 <section id="stats">
@@ -594,7 +595,7 @@ html,body{overflow-x:clip}.thposter[hidden]{display:none!important}
       <li>The end-to-end workflow (BPMN), from scoping to support, with time shares per step.</li>
       <li>Lever tests: 100 simulated half-years per setting (34 weeks each, requests created in weeks 14 to 30 measured), with the same random seeds on every side.</li><li>Roll-out tests: 8 rollout plans, 100 runs each over 26 weeks after go-live, counting requests still open at the end; plus workload growth, approver limits, partner speed, five failure cases and two operating rules, 100 runs each. Paired and Welch t-tests on the same random seeds.</li></ul></div>
     <div class="card"><h3>Model</h3><ul class="small" style="margin:8px 0 0;padding-left:18px">
-      <li>A discrete-event simulation of the 66 engineers, tuned so it reproduces Jira's lead times.</li>
+      <li>A discrete-event simulation of the 66 people, tuned so it reproduces Jira's lead times.</li>
       <li>Each scenario runs 12 times with the same random seeds on both sides; figures are the middle result.</li>
       <li>Software factory figures are modelled estimates, marked as such on the page.</li>
       <li>Differences tested with Welch's t-test, with 95% confidence intervals and Cohen's d; ticket lead times fitted with a log-normal distribution. The scenario films use 12 runs, so their figures differ slightly from the 100-run figures, within the run-to-run spread.</li></ul></div>
@@ -857,7 +858,7 @@ const b=L.base[I],f=L.full[I],pp=L.partner[I];
 
 /* hero */
 $("lwT").style.width="100%";$("lwF").style.width=(1/6.9*100)+"%";
-$("oP90F").textContent=f1(f.p90);$("lpF").style.width=(f.p90/87*100)+"%";
+$("oP90T").textContent=f1(b.p90);$("oP90F").textContent=f1(f.p90);$("lpF").style.width=(f.p90/b.p90*100)+"%";
 const qd=k=>L[k][I].st.backlog+L[k][I].st.review+L[k][I].st.qa;
 $("lqF").style.width=(1/6.5*100)+"%";
 
