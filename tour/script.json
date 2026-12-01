@@ -1,9 +1,9 @@
 [
- {"sel":"#overview .led","t":"The answer","s":"Grey is today, blue is with the software factory. Shorter is better."},
- {"sel":"#finds","t":"What's wrong today","s":"Part one: six facts from your own Jira, and what each one costs."},
- {"sel":"#flow .card","t":"What the factory changes","s":"Part two: the same request, today and with the factory. Most of the waiting disappears."},
- {"sel":"#ro1","t":"How to roll it out","s":"Part three: the roll-out. Longer bars mean more of the benefit in the first ninety days."},
- {"sel":"#rkGrid","t":"What can go wrong","s":"Part four: what can go wrong after go-live, each with its fix."},
- {"sel":"#explore .card","t":"Try it yourself","s":"Pick any simulation and step through its hundred runs."},
- {"sel":"#theatre .thwrap","t":"See it happen","s":"Or watch it all happen in the theatre."}
+ {"sel":"#overview .led","t":"The answer","s":"The answer: a typical request takes about seven days today, and about one with the factory."},
+ {"sel":"#finds","t":"What's wrong today","s":"What's wrong: requests spend most of their time waiting, and a fifth of pay goes on fixing things."},
+ {"sel":"#flow .card","t":"What the factory changes","s":"What changes: the factory removes the queues between build, review and testing."},
+ {"sel":"#ro1","t":"How to roll it out","s":"The roll-out: start with store apps and platform for the fastest gains."},
+ {"sel":"#rkGrid","t":"What can go wrong","s":"What can go wrong, and the fix for each. Even all at once, it stays faster than today."},
+ {"sel":"#explore .card","t":"Try it yourself","s":"Here, explore any of the simulations."},
+ {"sel":"#theatre .thwrap","t":"See it happen","s":"And the theatre plays each one as a film."}
 ]
