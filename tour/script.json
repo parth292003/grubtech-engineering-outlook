@@ -1,9 +1,9 @@
 [
- {"sel":"#overview .led","t":"The answer","s":"The answer: a typical request takes about seven days today, and about one with the factory."},
- {"sel":"#finds","t":"What's wrong today","s":"What's wrong: requests spend most of their time waiting, and a fifth of pay goes on fixing things."},
- {"sel":"#flow .card","t":"What the factory changes","s":"What changes: the factory removes the queues between build, review and testing."},
- {"sel":"#ro1","t":"How to roll it out","s":"The roll-out: start with store apps and platform for the fastest gains."},
- {"sel":"#rkGrid","t":"What can go wrong","s":"What can go wrong, and the fix for each. Even all at once, it stays faster than today."},
- {"sel":"#explore .card","t":"Try it yourself","s":"Here, explore any of the simulations."},
- {"sel":"#theatre .thwrap","t":"See it happen","s":"And the theatre plays each one as a film."}
+ {"sel":"#overview","t":"This dashboard","s":"This dashboard shows where GrubTech's engineering loses time, and what the software factory would change. This top panel is the summary: today against the factory. The page then has five parts."},
+ {"sel":"#finds","t":"1 · What's wrong today","s":"Part one, what's wrong today: the problems we found in your Jira, and what each one costs."},
+ {"sel":"#flow .card","t":"2 · What the factory changes","s":"Part two, what the factory changes: one request step by step, today and with the factory, and which fix matters most."},
+ {"sel":"#ro1","t":"3 · How to roll it out","s":"Part three, how to roll it out: which teams to start with, what slows down next, and what a stuck roll-out costs."},
+ {"sel":"#rkGrid","t":"4 · What can go wrong","s":"Part four, what can go wrong after go-live, with the fix for each. Below it, you can explore every simulated run yourself."},
+ {"sel":"#theatre .thwrap","t":"5 · See it happen","s":"Part five, the theatre, plays each scenario as a short film."},
+ {"sel":"#ev","t":"Evidence","s":"And at the bottom is the evidence: the statistics, every simulation we ran, and the method."}
 ]
